@@ -1,186 +1,114 @@
-##⟁ Vexanium Viewer - Laboratório J.A.V.I.S.
-
-O Visualizador 3D definitivo para texturas e entidades do mod Vexanium. Renderize, inspecione e valide suas criações de armadura e modelos 3D em tempo real, direto do seu navegador, impulsionado por Three.js e skinview3d.
-
----
-
-##🌐 Acesse o Laboratório Online
-
-https://sergio810.github.io/vexanium-armor-viewer/
-
----
-
-##🌑 O que é o Vexanium?
-
-Vexanium é um mod NeoForge revolucionário que introduz a Armadura Parasita Alienígena e a inteligência de silício J.A.V.I.S. — uma fusão letal de tecnologia militar avançada com matéria orgânica extraterrestre do Deep Dark.
-
-Este laboratório web foi construído para a comunidade e desenvolvedores testarem rapidamente recursos visuais antes de implementá-los no motor do Minecraft.
-
----
-
-### ✨ Recursos Exclusivos do Laboratório
-
-Para garantir a melhor experiência de design, o nosso terminal foi equipado com tecnologia de ponta:
-
-### 👁‍🗨 Renderização 360° em Tempo Real
-
-Inspecione cada pixel da sua armadura ou entidade com controles de órbita fluidos, pausa de rotação, captura de ecrã (screenshot) e zoom de precisão.
-
-### 🛡️ Modo Armadura e Estúdio UV
-
-Suporte completo para moldes padrão e HD (High Definition). Possui um Bloco Operatório (Estúdio Livre) integrado com IA para recortar imagens, remover fundos mágicos e alinhar as peças (Snap Magnético) diretamente no navegador.
-
-### 👾 Modo Entidade e Armas (GLTF/GLB)
-
-Trouxemos a bancada do Blockbench para a web! Faça upload de modelos 3D de novas armas ou monstros e o sistema ajustará a escala e iluminação automaticamente.
-
-## 📖 Manual de Operação (Forjando Armaduras)
-
----
-
-Siga estes passos táticos para construir a sua primeira simbiose visual:
-
-Iniciação: Abra o Laboratório e vá ao ✂️ ESTÚDIO.
-
-Arte Base: Faça upload de uma imagem do seu PC ou use o botão ✨ 0. Gerar Arte Base (IA) para que a Rede Neural crie uma textura do zero baseada no seu texto.
-
-Limpeza: Caso a sua imagem tenha um fundo sólido indesejado, clique em ✨ 2. Remover Fundo Inteligente.
-
-Fatiamento: Use a ✂️ Varinha Mágica ou a 📐 Seleção Manual para isolar e extrair peças específicas (Capacete, Peito, Botas, Calças).
-
-Montagem UV: Arraste e posicione as peças rigorosamente para dentro da Zona Laranja de Exportação (1024x512), alinhando com as guias verdes.
-
-Simbiose: Clique no botão verde ✅ Fundir Textura Final ao 3D. O manequim vestirá a sua criação instantaneamente.
-
-Empacotamento: Na aba principal, clique em 💾 EXPORTAR L1/L2 para baixar a imagem perfeita, ou baixe o ZIP completo no Estúdio.
-
----
-
-##🧩 Como Integrar o Widget no Seu Site ou Fórum
-
-Quer disponibilizar o terminal J.A.V.I.S. diretamente no site da sua comunidade de jogadores, num Wiki ou num fórum do mod? Criámos uma versão compacta e adaptável.
-
-Basta copiar e colar o seguinte código HTML no seu site:
-
-<iframe
-    src="[https://sergio810.github.io/vexanium-armor-viewer/javis_widget.html](https://sergio810.github.io/vexanium-armor-viewer/javis_widget.html)"
-    width="100%"
-    height="750px"
-    style="border: 2px solid #13c9c9; border-radius: 8px; background: #030508;"
-    allow="clipboard-write"
-    allowfullscreen>
-</iframe>
-
----
-
-Nota de Segurança: O nosso sistema possui proteção anti-clone. Para que o widget funcione em domínios fora do localhost ou github.io, o desenvolvedor principal precisa de adicionar o seu site à lista de allowedDomains no código genético.
-
----
-
-##📐 Especificações de Textura (Armaduras)
----
-Para que a armadura se encaixe perfeitamente, a zona de exportação respeita as regras rigorosas do Minecraft:
-
-Especificação
-
-Valor
-
-Formato de Saída
-
-.PNG ou pacote .ZIP com metadata.json
-
-Proporção
-
-Estritamente 2:1 (A largura deve ser o dobro da altura)
-
-Resolução Exportada
-
-1024x512 pixels (HD Scaled)
-
-Estrutura
-
-Camada 1: Capacete, Peitoral, Botas 
-
-Camada 2: Calças
-
----
-
-##🌐 Comunidade e Conexões
-
-Junte-se à iniciativa Vexanium. Compartilhe os seus designs de armadura, sugira ideias para o mod e interaja com os desenvolvedores:
-
-Plataforma
-
-Link
-
----
-
-##🎮 CurseForge
-
-[Aguardando Link]
-
-##💬 Discord Oficial
-
-[Aguardando Link]
-
-##📺 YouTube
-
-[Aguardando Link]
-
-##💜 Apoie o Projeto (Patreon)
-
-[Aguardando Link]
-
-##🙏 Tecnologias e Créditos
-
----
-
-O Laboratório J.A.V.I.S. foi construído com arquitetura de código aberto:
-
-Three.js — O poderoso motor WebGL que dá vida aos modelos 3D
-
-skinview3d — Renderizador perfeito da anatomia do Minecraft
-
-OpenCV / JSZip — Motores e bibliotecas de fatiamento e compactação
-
-Vexanium Team — Pelos conceitos e design de interface
-
-"A carne alienígena é forte, mas o silício é perfeito." — Dr. Aldrich
-
----
-
-##🚀 Desenvolvimento Local
-
----
-
-Para testar o visualizador localmente no seu computador:
-
-# 1. Clone o repositório
-git clone [https://github.com/seu-usuario/vexanium-armor-viewer.git](https://github.com/seu-usuario/vexanium-armor-viewer.git)
-cd vexanium-armor-viewer
-
-# 2. Abra o arquivo index.html em um navegador
-# Opção A: Duplo clique no arquivo
-# Opção B: Use um servidor local (recomendado)
-python -m http.server 8000
-# Acesse no navegador: http://localhost:8000
-
----
-
-##🔮 Roadmap Futuro
-
-[x] Mesa de Trabalho Gigante (Full HD)
-
-[x] Integração com IA Generativa via Base64
-
-[x] Sistema Anti-Clone por Domínio
-
-[ ] Suporte para animações de modelos 3D
-
-[ ] Editor de cores em tempo real (Paleta HSL)
-
-[ ] Integração nativa com a API do CurseForge
-
----
-
-Desenvolvido com ⚔️ para a comunidade Vexanium
+# ⟁ Vexanium — Fábrica de Armaduras Automática
+
+Gerador e editor de armaduras Minecraft **em escala real**, direto no navegador.
+O núcleo é nativo **64×32**: cada pixel da tela é um pixel Minecraft — sem canvas
+1024×512 como fonte da verdade, sem imagem de IA esticada virando textura.
+
+**Acesse:** https://sergio810.github.io/vexanium-armor-viewer/
+
+## O que a fábrica faz
+
+- **Gerador automático parametrizado** — material/preset (incluindo o tema
+  ASJ NET / Evangeline preto-azul-ciano e materiais clássicos), cores primária,
+  secundária e de acento, padrão/estilo (placas, runas, cristal, orgânico,
+  listras) e **semente determinística**: mesma semente, mesmo conjunto.
+  O botão “Gerar variação” sorteia uma nova semente.
+- **Layer 1 e layer 2 em 64×32** no layout UV humanoid do Minecraft:
+  layer 1 = capacete (+ camada externa), peitoral, braços e botas;
+  layer 2 = cinto e calça. Regiões não usadas ficam transparentes.
+- **Ícones 16×16** das quatro peças, desenhados por mapa de pixels a partir
+  da mesma paleta (sem copiar assets do jogo).
+- **Editor pixel a pixel** na grade nativa, com zoom inteiro e
+  `image-rendering: pixelated`, pincel de 1 pixel Minecraft, borracha,
+  conta-gotas, preencher, desfazer/refazer e guias UV rotuladas de todas as
+  faces (topo, base, direita, frente, esquerda, trás de cada caixa).
+- **Modelo pronto 3D girável** montado direto das layers 64×32:
+  arrastar gira, roda do mouse dá zoom, botões fixam frente/costas/
+  direita/esquerda/3/4 e há giro automático opcional. As caixas usam
+  o inflate da armadura (layer 1 = 1, camada externa do capacete = 1,5,
+  layer 2 = 0,5) e atualizam ao gerar, editar ou importar referência.
+  É o reaproveitamento da visualização do site anterior (que usava
+  skinview3d com uma skin 64×64 composta e upscale), agora sem CDN,
+  sem WebGL e sem sair da textura nativa.
+- **Preview frente/costas (2D)** montado das faces UV reais, sem borrão.
+  Braço e perna esquerdos reutilizam o direito espelhado, como no jogo.
+- **Comparação com modelo de referência** — a fábrica já traz o modelo
+  **Evangeline ASJ NET (modelo gerado)** embutido (pixels exatos das layers
+  64×32, em paleta + RLE textual) para comparar lado a lado. Também dá para
+  enviar layer 1 e layer 2 próprias em PNG **exatamente 64×32**, só para
+  visualização: carregar/trocar/remover a referência **não sobrescreve** a
+  armadura em edição. Os dois modelos 3D giram sincronizados (mesmo ângulo e
+  zoom) e as layers aparecem lado a lado com a diferença em magenta.
+- **Gerar novo a partir do modelo selecionado** — deriva uma armadura nova
+  mantendo as bases iguais: mesma estrutura UV, silhueta/máscara e
+  distribuição das peças do modelo de referência. Mudam a paleta
+  (cores/material), detalhes do estilo e a variação determinística da
+  semente, com controle de fidelidade à base. O modelo de referência
+  permanece intacto para comparar. É derivação procedural dos pixels da
+  base, não IA generativa.
+- **Referência externa/IA com quantização** — a imagem é reduzida para 64×32,
+  quantizada para uma paleta limitada e recortada pela máscara UV da layer.
+  Referência é referência: nunca é esticada como textura final.
+- **Exportação** — PNG layer 1 e layer 2 exatamente 64×32, PNGs dos ícones
+  16×16 e **pacote de recursos Java (.zip)** gerado no navegador, sem
+  dependência externa (ZIP “store” implementado no próprio código).
+
+## Pacote de recursos Java
+
+O `.zip` substitui o visual do conjunto de **diamante** e inclui os caminhos
+atuais (1.21.2+, `entity/equipment/humanoid[_leggings]/`) e os legados
+(`models/armor/<material>_layer_1/2.png`), além dos ícones em `textures/item/`.
+Para usar: coloque o arquivo em `.minecraft/resourcepacks` e ative no jogo.
+
+Compatibilidade **Bedrock não é prometida**. As texturas 64×32 também abrem
+no Blockbench (formato Minecraft Skin, presets Armor Main/Leggings).
+
+## Estrutura
+
+| Arquivo | Papel |
+|---|---|
+| `index.html` | Entrada principal: a fábrica |
+| `styles.css` | Interface (responsiva, acessível, em português) |
+| `src/armor-core.js` | Núcleo puro: UV, gerador, ícones, quantização, ZIP — testável em Node |
+| `src/model3d.js` | Modelo pronto 3D: geometria, UV, mirror, rasterizador e fixture diagnóstica |
+| `src/reference-models.js` | Biblioteca de modelos de referência (Evangeline ASJ NET embutido, paleta + RLE) |
+| `src/app.js` | Interface: editor, modelo 3D, preview, importação e exportação |
+| `tests/armor-core.test.js` | Testes automatizados da lógica pura |
+| `tests/model3d.test.js` | Testes de batimento do modelo 3D (geometria, UV, fixture) |
+| `tests/reference-compare.test.js` | Testes de referência/comparação/derivação a partir da base |
+| `tools/render-model-proof.js` | Gera a imagem de prova do modelo 3D sem navegador |
+| `tools/render-compare-proof.js` | Gera a imagem de prova da comparação de modelos |
+| `tools/build-standalone.js` | Gera o HTML autocontido para testar sem servidor |
+| `javis_widget.html` | Apenas incorpora `index.html` (embed), sem código divergente |
+
+O antigo laboratório 1024×512 (J.A.V.I.S.) foi substituído por esta fábrica;
+o código anterior permanece no histórico do Git. Ele foi aposentado porque a
+arquitetura dele — imagem livre esticada em canvas grande, coordenadas de
+prompt e exportação 1024×512 sem quantização — impedia a precisão pixel art
+da escala real do jogo.
+
+## Testes
+
+Sem dependências; basta Node 18+:
+
+```bash
+node --test "tests/*.test.js"
+```
+
+Os testes cobrem dimensões, determinismo por semente, coordenadas UV dentro
+dos limites e sem sobreposição, máscaras das layers, quantização/paleta,
+ícones, plano de exportação, o ZIP gerado e o **batimento do modelo 3D**:
+geometria/inflate das caixas, correspondência face geométrica → retângulo
+UV (com mirror nos membros esquerdos) e uma fixture diagnóstica com cor
+única por caixa/face renderizada de frente, costas, laterais, topo e 3/4,
+provando que cada face UV cai na face 3D certa, sem troca de lado/layer.
+
+Para gerar a imagem de prova do modelo (ASJ NET + fixture diagnóstica):
+
+```bash
+node tools/render-model-proof.js preview-modelo-3d.png
+node tools/build-standalone.js fabrica-de-armaduras.html
+```
+
+Para rodar localmente, sirva a pasta com qualquer servidor estático, por
+exemplo `python3 -m http.server 8000`, e abra `http://localhost:8000`.
