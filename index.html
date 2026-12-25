@@ -69,6 +69,19 @@
           <button id="modo-avancada" type="button" aria-pressed="true">Avançada com espessura</button>
         </div>
       </div>
+      <div class="simbionte-destaque">
+        <div>
+          <p class="selo">★ NOVO PRESET EM DESTAQUE</p>
+          <h3>Simbionte Parasita — Alma do Warden</h3>
+          <p class="nota">Armadura simbionte original inspirada na referência enviada:
+          casca quase preta/azul-petróleo, maw com dentes de osso, costelas claras,
+          tentáculos, garras e veias de alma. O núcleo do peito, as veias e os olhos
+          <strong>pulsam de cor como o peito do Warden</strong> (ciano → azul profundo →
+          turquesa claro), com almas subindo e aura negra saindo no preview.
+          Nenhum pixel da imagem de referência é copiado.</p>
+        </div>
+        <button id="btn-simbionte" class="primario" type="button">Aplicar Simbionte Parasita</button>
+      </div>
       <p class="nota"><strong>A fábrica atual continua sendo a principal.</strong>
       Aqui ela ganha uma camada de design com placas grossas e peças fora da silhueta
       vanilla — ombreiras, mochila/jetpack, núcleo de energia, antenas e aletas —
@@ -89,6 +102,25 @@
           <input id="espessura" type="range" min="0.5" max="3" step="0.25" value="1.5">
           <output id="espessura-valor">1,5 px de espessura</output>
         </label>
+        <div class="efeitos-controles">
+          <label>Velocidade do pulso
+            <input id="pulso-velocidade" type="range" min="0.1" max="3" step="0.1" value="1">
+            <output id="pulso-velocidade-valor">1,0×</output>
+          </label>
+          <label>Intensidade do pulso
+            <input id="pulso-intensidade" type="range" min="0" max="2" step="0.1" value="1">
+            <output id="pulso-intensidade-valor">100%</output>
+          </label>
+          <label>Intensidade da aura negra
+            <input id="aura-intensidade" type="range" min="0" max="2" step="0.1" value="0.85">
+            <output id="aura-intensidade-valor">85%</output>
+          </label>
+          <label>Intensidade das almas
+            <input id="almas-intensidade" type="range" min="0" max="2" step="0.1" value="0.9">
+            <output id="almas-intensidade-valor">90%</output>
+          </label>
+          <button id="btn-pausar-animacao" type="button" aria-pressed="false">Pausar animação</button>
+        </div>
         <div class="avancado-acoes">
           <button id="btn-variacao-avancada" class="primario" type="button">Gerar variação volumétrica</button>
           <button id="btn-aplicar-vanilla" type="button">Aplicar espessura simulada na textura vanilla 64×32</button>
@@ -124,6 +156,12 @@
         <button type="button" data-vista-avancada="tresQuartos">3/4</button>
       </div>
       <p id="avancado-resumo" class="nota" aria-live="polite"></p>
+      <p class="nota"><strong>Pulso, almas e aura:</strong> no preset Simbionte Parasita,
+      o preview anima o núcleo/veias/olhos, as almas ciano subindo e a aura negra.
+      Isso é garantido aqui no preview. Para o jogo, exporte frames de pulso, atlas
+      emissivo e configuração de partículas como base para mod/add-on/emissive —
+      resource pack Java vanilla <strong>não garante</strong> animar a layer da armadura
+      nem criar partículas sozinho.</p>
 
       <h3>Exportar design avançado</h3>
       <div class="exportacoes avancado-exportacoes">
@@ -132,6 +170,11 @@
         <button id="exp-bedrock" type="button">Geometria Bedrock (.geo.json)</button>
         <button id="exp-geckolib" type="button">Geometria GeckoLib (.geo.json)</button>
         <button id="exp-receita" type="button">Receita/design JSON</button>
+        <button id="exp-emissivo" type="button">Atlas emissivo PNG · núcleo/veias/olhos</button>
+        <button id="exp-frames-atlas" type="button">Frames de pulso do atlas PNG</button>
+        <button id="exp-frames-layers" type="button">Frames de pulso layer 1 + 2 PNG</button>
+        <button id="exp-mcmeta" type="button">Animação .mcmeta + flipbook JSON</button>
+        <button id="exp-particulas" type="button">Partículas/aura JSON</button>
       </div>
       <p class="nota">Blockbench abre o modelo para editar. Bedrock/GeckoLib são bases de
       geometria para add-on/mod correspondente; sem esse add-on/mod, o jogo vanilla não
@@ -315,6 +358,7 @@
   <script src="src/reference-models.js"></script>
   <script src="src/model3d.js"></script>
   <script src="src/advanced-armor.js"></script>
+  <script src="src/symbiont-armor.js"></script>
   <script src="src/app.js"></script>
 </body>
 </html>

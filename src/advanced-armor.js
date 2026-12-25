@@ -36,10 +36,25 @@
     kneePads: 'Joelheiras salientes',
     waistSkirts: 'Saias laterais da cintura',
     reinforcedBoots: 'Botas reforçadas',
-    backFins: 'Aletas nas costas'
+    backFins: 'Aletas nas costas',
+    maw: 'Boca / maw com dentes de osso',
+    ribcage: 'Costelas claras e núcleo de alma',
+    tentacles: 'Tentáculos nas costas e ombros',
+    soulVeins: 'Veias de alma luminosas',
+    clawBoots: 'Botas com garras',
+    tornSkirts: 'Saias rasgadas de casca'
   });
 
   const ADVANCED_PRESETS = Object.freeze({
+    simbionteParasita: {
+      label: '★ Simbionte Parasita — Alma do Warden',
+      primary: '#052a33', secondary: '#020a0e', accent: '#25e6cf',
+      style: 'simbionte', thickness: 1.6,
+      modules: ['pauldrons', 'core', 'gauntlets', 'kneePads', 'waistSkirts',
+        'reinforcedBoots', 'backFins', 'maw', 'ribcage', 'tentacles',
+        'soulVeins', 'clawBoots', 'tornSkirts'],
+      effects: { pulseSpeed: 1, pulseIntensity: 1, auraIntensity: 0.85, soulIntensity: 0.9 }
+    },
     evangelineMeka: {
       label: 'Evangeline Meka · ASJ NET',
       primary: '#1e40af', secondary: '#0f172a', accent: '#22d3ee',
@@ -204,11 +219,16 @@
 
     if (modules.pauldrons) {
       for (const s of sides) {
+        const asym = opts.preset === 'simbionteParasita' ? (s.sign > 0 ? 0.95 : 0.82) : 1;
         for (let i = 0; i < 3; i++) {
           add('pauldron_' + s.key.toLowerCase() + '_' + i,
             'Ombreira ' + s.label + ' camada ' + (i + 1), 'modulos',
             [s.sign * (7.2 + i * 1.15), 24.6 - i * 1.55, 0],
-            [6.8 - i * 0.8 + t * 0.5, 2.2, 7.2 - i * 0.7], i === 1 ? 'secondary' : 'primary', 'pauldrons');
+            [(6.8 - i * 0.8 + t * 0.5) * asym, 2.2 * asym, 7.2 - i * 0.7], i === 1 ? 'secondary' : 'primary', 'pauldrons');
+        }
+        if (opts.preset === 'simbionteParasita') {
+          add('pauldron_spike_' + s.key.toLowerCase(), 'Espinho da ombreira ' + s.label, 'modulos',
+            [s.sign * 9.6, 27.4 + (s.sign > 0 ? 0.8 : 0), -1.8], [0.9, 3.8, 0.9], 'bone', 'pauldrons');
         }
         add('pauldron_light_' + s.key.toLowerCase(), 'Luz da ombreira ' + s.label, 'modulos',
           [s.sign * 9.8, 25.2, 3.2], [1.4, 1, 0.7], 'accent', 'pauldrons');
@@ -267,6 +287,13 @@
           [s.sign * 6, 10.2, 3.2 + t * 0.5], [5.2, 1.6, 1.2], 'primary', 'gauntlets');
         add('gauntlet_light_' + s.key.toLowerCase(), 'Luz da manopla ' + s.label, 'modulos',
           [s.sign * (8.8 + t * 0.5), 12.2, 0], [0.6, 1.4, 2.2], 'accent', 'gauntlets');
+        if (opts.preset === 'simbionteParasita') {
+          for (let claw = -1; claw <= 1; claw++) {
+            add('gauntlet_claw_' + s.key.toLowerCase() + '_' + (claw + 1),
+              'Garra da manopla ' + s.label, 'modulos',
+              [s.sign * 6 + claw * 1.7, 8.4, 1.8], [0.75, 3.2, 0.75], 'bone', 'gauntlets');
+          }
+        }
       }
     }
 
@@ -315,6 +342,109 @@
       }
     }
 
+    if (modules.maw) {
+      add('maw_dark', 'Boca escura do capacete', 'simbionte', [0, 25.4, 4.35 + t], [5.6, 3.4, 0.9], 'maw', 'maw');
+      add('maw_eye_right', 'Olho de alma direito', 'simbionte', [-2.1, 29.2, 4.45 + t], [1.5, 1.1, 0.65], 'soul', 'maw');
+      add('maw_eye_left', 'Olho de alma esquerdo', 'simbionte', [2.1, 29.2, 4.45 + t], [1.5, 1.1, 0.65], 'soul', 'maw');
+      for (let i = -2; i <= 2; i++) {
+        add('maw_tooth_top_' + (i + 2), 'Dente superior da maw', 'simbionte',
+          [i * 1.25, 27.35, 4.75 + t], [0.72, 1.5 - Math.abs(i) * 0.18, 0.65], 'bone', 'maw');
+        add('maw_tooth_bottom_' + (i + 2), 'Dente inferior da maw', 'simbionte',
+          [i * 1.25, 23.65, 4.75 + t], [0.72, 1.35 - Math.abs(i) * 0.15, 0.65], 'bone', 'maw');
+      }
+      for (const s of sides) {
+        add('maw_fang_' + s.key.toLowerCase(), 'Presa lateral da maw ' + s.label, 'simbionte',
+          [s.sign * 3.25, 25.5, 4.7 + t], [0.85, 3.4, 0.7], 'bone', 'maw');
+        add('helmet_horn_' + s.key.toLowerCase(), 'Chifre de casca ' + s.label, 'simbionte',
+          [s.sign * (4.4 + t * 0.35), 33.2 + t, -1.2], [0.85, 4.2 + (s.sign > 0 ? 0.9 : 0), 0.85], 'bone', 'maw');
+      }
+    }
+
+    if (modules.ribcage) {
+      for (let i = 0; i < 5; i++) {
+        const y = 22.2 - i * 1.85;
+        const w = 3.7 - Math.abs(i - 2) * 0.32;
+        for (const s of sides) {
+          add('rib_' + s.key.toLowerCase() + '_' + i, 'Costela ' + s.label + ' ' + (i + 1), 'simbionte',
+            [s.sign * (1.35 + w / 2), y, 3.15 + t], [w, 0.78, 0.72], 'bone', 'ribcage');
+          add('rib_tip_' + s.key.toLowerCase() + '_' + i, 'Ponta da costela ' + s.label, 'simbionte',
+            [s.sign * (4.25 - i * 0.12), y - 0.55, 2.9 + t], [0.72, 1.35, 0.68], 'bone', 'ribcage');
+        }
+      }
+      add('soul_core_outer', 'Núcleo de alma do peito', 'simbionte', [0, 19.35, 3.95 + t], [3.1, 4.1, 1], 'soul', 'ribcage');
+      add('soul_core_inner', 'Centro pulsante da alma', 'simbionte', [0, 19.35, 4.65 + t], [1.55, 2.35, 0.8], 'soulLight', 'ribcage');
+      for (let i = 0; i < 5; i++) {
+        add('spine_bone_' + i, 'Vértebra das costas ' + (i + 1), 'simbionte',
+          [0, 22.4 - i * 2.15, -3.25 - t], [1.65, 1.25, 0.75], 'bone', 'ribcage');
+      }
+      add('soul_spine_light', 'Veia de alma da coluna', 'simbionte', [0, 18.2, -3.75 - t], [0.72, 8.6, 0.55], 'soul', 'ribcage');
+    }
+
+    if (modules.tentacles) {
+      for (const s of sides) {
+        const longer = s.sign > 0 ? 2 : 0; // assimetria controlada
+        for (let chain = 0; chain < 2; chain++) {
+          const segments = 5 + longer - chain;
+          for (let i = 0; i < segments; i++) {
+            const bend = Math.sin(i * 0.85 + chain) * 1.15;
+            add('tentacle_' + s.key.toLowerCase() + '_' + chain + '_' + i,
+              'Tentáculo ' + s.label + ' segmento ' + (i + 1), 'simbionte',
+              [s.sign * (6.4 + chain * 1.7 + i * 0.62), 25.2 - i * 1.72 + bend * 0.22,
+               -3.4 - chain * 1.15 - i * 0.28],
+              [1.12 - i * 0.09, 1.9, 1.12 - i * 0.09],
+              i % 2 ? 'secondary' : 'primary', 'tentacles');
+          }
+          add('tentacle_tip_' + s.key.toLowerCase() + '_' + chain,
+            'Ponta luminosa do tentáculo ' + s.label, 'simbionte',
+            [s.sign * (6.4 + chain * 1.7 + segments * 0.62), 25.2 - segments * 1.72,
+             -3.4 - chain * 1.15 - segments * 0.28],
+            [0.82, 1.25, 0.82], 'soul', 'tentacles');
+        }
+      }
+    }
+
+    if (modules.soulVeins) {
+      for (const s of sides) {
+        add('soul_vein_arm_' + s.key.toLowerCase(), 'Veia de alma do braço ' + s.label, 'simbionte',
+          [s.sign * 6, 17.4, 2.25 + t], [0.72, 9.6, 0.55], 'soul', 'soulVeins');
+        add('soul_vein_arm_branch_' + s.key.toLowerCase(), 'Ramo da veia do braço ' + s.label, 'simbionte',
+          [s.sign * 7.25, 15.2, 2.2 + t], [0.55, 4.8, 0.5], 'soul', 'soulVeins');
+        add('soul_vein_leg_' + s.key.toLowerCase(), 'Veia de alma da perna ' + s.label, 'simbionte',
+          [s.sign * 2, 6.2, 2.75 + t * 0.85], [0.68, 9.8, 0.55], 'soul', 'soulVeins');
+        add('soul_vein_chest_' + s.key.toLowerCase(), 'Veia de alma do peito ' + s.label, 'simbionte',
+          [s.sign * 3.15, 17.1, 3.35 + t], [0.58, 6.4, 0.5], 'soul', 'soulVeins');
+      }
+    }
+
+    if (modules.clawBoots) {
+      for (const s of sides) {
+        for (let claw = -1; claw <= 1; claw++) {
+          add('boot_claw_' + s.key.toLowerCase() + '_' + (claw + 1),
+            'Garra da bota ' + s.label, 'simbionte',
+            [s.sign * 2 + claw * 1.65, 0.85, 5.9 + t * 0.4], [0.78, 1.35, 2.5], 'bone', 'clawBoots');
+        }
+        add('boot_soul_light_' + s.key.toLowerCase(), 'Alma da bota ' + s.label, 'simbionte',
+          [s.sign * 2, 2.55, 4.9 + t * 0.4], [1.35, 0.72, 0.55], 'soul', 'clawBoots');
+      }
+    }
+
+    if (modules.tornSkirts) {
+      for (let i = -3; i <= 3; i++) {
+        const len = 2.1 + ((i + 5) % 3) * 0.75 + (i === 2 ? 0.8 : 0);
+        add('torn_skirt_front_' + (i + 3), 'Tira rasgada frontal da cintura', 'simbionte',
+          [i * 1.45, 9.2 - len / 2, 3.15 + t * 0.5], [1.05, len, 0.62],
+          i % 2 ? 'secondary' : 'primary', 'tornSkirts');
+        add('torn_skirt_back_' + (i + 3), 'Tira rasgada traseira da cintura', 'simbionte',
+          [i * 1.45, 9.0 - len / 2, -3.15 - t * 0.5], [1.05, len * 0.92, 0.62],
+          i % 2 ? 'primary' : 'secondary', 'tornSkirts');
+      }
+      for (const s of sides) {
+        add('torn_skirt_side_' + s.key.toLowerCase(), 'Tira rasgada lateral ' + s.label, 'simbionte',
+          [s.sign * (5.6 + t * 0.4), 6.9, 0], [0.72, 6.2 + (s.sign > 0 ? 1 : 0), 2.4],
+          'primary', 'tornSkirts');
+      }
+    }
+
     return { cuboids, thickness, modules, seed, preset };
   }
 
@@ -326,6 +456,10 @@
       accentLight: pal.accentLight,
       dark: pal.dark,
       light: pal.light,
+      bone: '#d7ded2',
+      maw: '#010405',
+      soul: pal.accent,
+      soulLight: pal.accentLight,
       skin: '#c8a07a',
       body: '#334155'
     }[role] || pal.primary;
@@ -338,8 +472,9 @@
     data[i] = r; data[i + 1] = g; data[i + 2] = b; data[i + 3] = 255;
   }
 
-  function paintAtlas(cuboids, pal, seed) {
+  function paintAtlas(cuboids, pal, seed, style) {
     const data = new Uint8ClampedArray(ATLAS_SIZE * ATLAS_SIZE * 4);
+    const glowMask = new Uint8Array(ATLAS_SIZE * ATLAS_SIZE);
     cuboids.forEach((cuboid, cuboidIndex) => {
       const base = roleColor(cuboid.role, pal);
       const rects = faceRects(cuboid);
@@ -352,10 +487,14 @@
             const rivet = rect.w > 3 && rect.h > 3 &&
               ((lx === 1 && ly === 1) || (lx === rect.w - 2 && ly === 1) ||
                (lx === 1 && ly === rect.h - 2) || (lx === rect.w - 2 && ly === rect.h - 2));
-            const lightStrip = cuboid.role !== 'accent' && cuboid.role !== 'accentLight' &&
+            const organic = style === 'simbionte';
+            const lightStrip = !organic && cuboid.role !== 'accent' && cuboid.role !== 'accentLight' &&
               face === 'front' && rect.w >= 5 && rect.h >= 5 &&
               ly === Math.floor(rect.h / 2) && lx > 1 && lx < rect.w - 2 &&
               noise(seed, cuboidIndex, lx, 91) < 0.42;
+            const soulVein = organic && cuboid.role !== 'soul' && cuboid.role !== 'soulLight' &&
+              cuboid.role !== 'bone' && cuboid.role !== 'maw' &&
+              ((lx + ly * 2 + cuboidIndex) % 17 === 0 || (face === 'front' && lx === Math.floor(rect.w / 2) && ly % 5 === 1));
             let color = base;
             if (face === 'top') color = C.shade(base, 0.16);
             if (face === 'bottom') color = C.shade(base, -0.38);
@@ -369,14 +508,25 @@
             else if (edgeY) color = C.shade(base, -0.42);             // sombra inferior
             else if (edgeX && lx === 0) color = C.shade(base, 0.20);  // bevel lateral
             else if (edgeX) color = C.shade(base, -0.28);
-            if (rivet) color = pal.accentLight;
+            if (organic) {
+              // Casca orgânica: sem rebites mecânicos, com veias e ossos foscos.
+              if (cuboid.role === 'bone') color = noise(seed, lx, ly, cuboidIndex) < 0.18 ? '#aeb8aa' : '#d7ded2';
+              else if (cuboid.role === 'maw') color = '#010405';
+              else if (soulVein) color = pal.accent;
+              else if (seam) color = C.shade(base, -0.22);
+            } else if (rivet) color = pal.accentLight;
             if (lightStrip) color = pal.accent;
             setAtlasPixel(data, rect.x + lx, rect.y + ly, color);
+            const glowRole = ['accent', 'accentLight', 'soul', 'soulLight'].includes(cuboid.role);
+            if (glowRole || lightStrip || soulVein) {
+              const strong = /core|eye|soul_core/.test(cuboid.id) || cuboid.role === 'soulLight';
+              glowMask[(rect.y + ly) * ATLAS_SIZE + rect.x + lx] = strong ? 2 : 1;
+            }
           }
         }
       }
     });
-    return { width: ATLAS_SIZE, height: ATLAS_SIZE, data };
+    return { width: ATLAS_SIZE, height: ATLAS_SIZE, data, glowMask };
   }
 
   function designBounds(cuboids) {
@@ -392,6 +542,24 @@
     return { min, max, size: max.map((v, i) => v - min[i]) };
   }
 
+  function normalizeEffects(effects, preset) {
+    const base = Object.assign(
+      { pulseSpeed: 1, pulseIntensity: 1, auraIntensity: 0, soulIntensity: 0 },
+      preset && preset.effects ? preset.effects : {},
+      effects || {});
+    const clamp = (v, min, max, fallback) => {
+      const n = Number(v);
+      return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
+    };
+    return {
+      pulseSpeed: clamp(base.pulseSpeed, 0.1, 3, 1),
+      pulseIntensity: clamp(base.pulseIntensity, 0, 2, 1),
+      auraIntensity: clamp(base.auraIntensity, 0, 2, 0),
+      soulIntensity: clamp(base.soulIntensity, 0, 2, 0),
+      phase: ((Number(base.phase) || 0) % 1 + 1) % 1
+    };
+  }
+
   function generateAdvancedArmor(options) {
     const opts = options || {};
     const presetKey = ADVANCED_PRESETS[opts.preset] ? opts.preset : 'evangelineMeka';
@@ -403,7 +571,8 @@
     const built = buildCuboids(Object.assign({}, opts, { preset: presetKey }));
     const atlasInfo = packAtlas(built.cuboids);
     const pal = C.paletteFor(primary, secondary, accent);
-    const atlas = paintAtlas(built.cuboids, pal, built.seed);
+    const effects = normalizeEffects(opts.effects, preset);
+    const atlas = paintAtlas(built.cuboids, pal, built.seed, style);
     const bounds = designBounds(built.cuboids);
     const recipe = {
       format: 'vexanium-advanced-armor',
@@ -417,6 +586,10 @@
       seed: built.seed,
       atlas: { width: atlas.width, height: atlas.height },
       cuboidCount: built.cuboids.length,
+      effects,
+      animation: presetKey === 'simbionteParasita'
+        ? 'Pulso/aura garantidos no preview e como base para mod/add-on/emissive; resource pack Java vanilla não garante animar a layer da armadura.'
+        : undefined,
       bounds,
       note: 'Modelo customizado. Resource pack Java vanilla não cria esta geometria; use Blockbench, Bedrock geometry ou mod/GeckoLib.'
     };
@@ -433,6 +606,7 @@
       atlas,
       atlasInfo,
       bounds,
+      effects,
       recipe
     };
   }
@@ -459,6 +633,70 @@
     return [atlas.data[i], atlas.data[i + 1], atlas.data[i + 2], atlas.data[i + 3]];
   }
 
+  function blendDisc(data, width, height, cx, cy, radius, rgb, alpha) {
+    const r = Math.max(1, radius);
+    const x0 = Math.max(0, Math.floor(cx - r)), x1 = Math.min(width - 1, Math.ceil(cx + r));
+    const y0 = Math.max(0, Math.floor(cy - r)), y1 = Math.min(height - 1, Math.ceil(cy + r));
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const dist = Math.hypot(x + 0.5 - cx, y + 0.5 - cy) / r;
+      if (dist > 1) continue;
+      const a = alpha * (1 - dist) * (1 - dist);
+      const i = (y * width + x) * 4;
+      data[i] = data[i] * (1 - a) + rgb[0] * a;
+      data[i + 1] = data[i + 1] * (1 - a) + rgb[1] * a;
+      data[i + 2] = data[i + 2] * (1 - a) + rgb[2] * a;
+      data[i + 3] = 255;
+    }
+  }
+
+  function particleRandom(index, salt) {
+    let h = Math.imul(index + 1, 374761393) ^ Math.imul(salt + 1, 668265263);
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  }
+
+  function drawEffects(data, width, height, project, scale, effects, layer) {
+    if (!effects) return;
+    const time = Number(effects.time) || 0;
+    const aura = Math.max(0, Math.min(2, Number(effects.auraIntensity) || 0));
+    const souls = Math.max(0, Math.min(2, Number(effects.soulIntensity) || 0));
+    if (layer === 'aura' && aura > 0) {
+      const count = Math.round(34 * aura);
+      const origins = [[-6, 25, -5], [6, 25, -5], [0, 19, -6], [-4, 3, -3], [4, 3, -3], [0, 30, -4]];
+      for (let i = 0; i < count; i++) {
+        const cycle = (time * (0.10 + particleRandom(i, 7) * 0.08) + particleRandom(i, 11)) % 1;
+        const origin = origins[i % origins.length];
+        const sway = Math.sin(time * 1.7 + i * 2.39) * (1 + cycle * 2.4);
+        const p = project([
+          origin[0] + sway + (particleRandom(i, 13) - 0.5) * 5,
+          origin[1] + cycle * 13,
+          origin[2] - cycle * 3
+        ]);
+        blendDisc(data, width, height, p[0], p[1], scale * (1.5 + cycle * 4.2),
+          [1, 3, 6], 0.46 * aura * (1 - cycle));
+      }
+    }
+    if (layer === 'souls' && souls > 0) {
+      const count = Math.round(30 * souls);
+      const origins = [[0, 19.4, 5], [-6, 24, 2], [6, 24, 2], [-2, 2, 4], [2, 2, 4], [0, 28, 5]];
+      for (let i = 0; i < count; i++) {
+        const cycle = (time * (0.16 + particleRandom(i, 17) * 0.13) + particleRandom(i, 19)) % 1;
+        const origin = origins[i % origins.length];
+        const sway = Math.sin(time * 2.6 + i * 1.71) * (0.5 + cycle * 1.8);
+        const p = project([
+          origin[0] + sway + (particleRandom(i, 23) - 0.5) * 3,
+          origin[1] + cycle * 11,
+          origin[2]
+        ]);
+        const alpha = 0.75 * souls * Math.sin(Math.PI * cycle);
+        blendDisc(data, width, height, p[0], p[1], scale * (0.8 + cycle * 0.65),
+          [37, 230, 207], alpha);
+        blendDisc(data, width, height, p[0], p[1], scale * 0.4,
+          [190, 255, 246], alpha);
+      }
+    }
+  }
+
   function renderAdvanced(design, options) {
     const opts = options || {};
     const width = opts.width || 420;
@@ -482,6 +720,7 @@
       return [cx + x * scale, cy - y * scale, z];
     };
 
+    drawEffects(data, width, height, project, scale, opts.effects, 'aura');
     for (const cuboid of design.cuboids) {
       const rects = faceRects(cuboid);
       for (const face of Object.keys(M.FACE_NORMALS)) {
@@ -522,6 +761,7 @@
         }
       }
     }
+    drawEffects(data, width, height, project, scale, opts.effects, 'souls');
     return { width, height, data };
   }
 
@@ -730,7 +970,7 @@
 
   const api = {
     ATLAS_SIZE, MODULES, ADVANCED_PRESETS,
-    clampThickness, normalizeModules, cuboidBounds, uvFootprint, faceRects,
+    clampThickness, normalizeModules, normalizeEffects, cuboidBounds, uvFootprint, faceRects,
     packAtlas, buildCuboids, paintAtlas, designBounds, generateAdvancedArmor,
     faceVertices, renderAdvanced, generateVanillaSimulation,
     exportBlockbench, exportBedrockGeometry, exportGeckoLibGeometry

@@ -12,7 +12,7 @@ function hashBytes(data) {
 
 test('presets volumétricos existem e geram modelo fora da silhueta vanilla', () => {
   assert.deepEqual(Object.keys(A.ADVANCED_PRESETS),
-    ['evangelineMeka', 'titan', 'recon', 'paladinTech']);
+    ['simbionteParasita', 'evangelineMeka', 'titan', 'recon', 'paladinTech']);
   for (const preset of Object.keys(A.ADVANCED_PRESETS)) {
     const design = A.generateAdvancedArmor({ preset, seed: 'teste-' + preset });
     assert.ok(design.cuboids.length > 50, preset);

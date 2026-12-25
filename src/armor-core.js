@@ -69,6 +69,7 @@
   }
 
   const PRESETS = Object.freeze({
+    simbionte: { label: '★ Simbionte Parasita — Alma do Warden', primary: '#052a33', secondary: '#020a0e', accent: '#25e6cf', style: 'simbionte' },
     asj:      { label: 'ASJ NET · Evangeline', primary: '#1e40af', secondary: '#0f172a', accent: '#22d3ee', style: 'runas' },
     diamante: { label: 'Diamante',  primary: '#37c8c3', secondary: '#1d7f86', accent: '#c8fffb', style: 'cristal' },
     ferro:    { label: 'Ferro',     primary: '#c9ced6', secondary: '#7d8590', accent: '#f2f5f8', style: 'placas' },
@@ -86,7 +87,8 @@
     runas: 'Runas luminosas',
     cristal: 'Cristal facetado',
     organico: 'Orgânico / couro',
-    listras: 'Listras de batalha'
+    listras: 'Listras de batalha',
+    simbionte: 'Simbionte / alma do Warden'
   });
 
   function hexToRgb(hex) {
@@ -186,6 +188,15 @@
       if (edge) return pal.outline;
       return n < 0.12 ? pal.light : pal.primary;
     }
+    if (style === 'simbionte') {
+      // Casca orgânica quase preta/azul-petróleo com veias de alma.
+      // Design original inspirado em referência temática; nenhum pixel copiado.
+      const vein = ((lx + ly * 2) % 11 === 0) || (lx === Math.floor(w / 2) && ly % 4 === 1);
+      if (vein && face.face !== 'bottom') return pal.accent;
+      if ((lx - ly + 24) % 13 === 0) return pal.light;
+      if (edge) return pal.outline;
+      return n < 0.30 ? pal.secondary : n < 0.48 ? pal.shadow : pal.primary;
+    }
     // placas (padrão)
     if (ly % 4 === 0) return pal.light;
     if (ly % 4 === 3) return pal.shadow;
@@ -209,7 +220,7 @@
 
   function paintFaceDetail(data, boxName, faceName, rows, pal) {
     const face = facesFor(boxName).find(f => f.face === faceName);
-    const legend = { A: pal.accent, L: pal.accentLight, D: pal.dark, S: pal.secondary, P: pal.primary };
+    const legend = { A: pal.accent, L: pal.accentLight, D: pal.dark, S: pal.secondary, P: pal.primary, B: '#d7ded2', M: '#010405' };
     rows.forEach((row, ly) => {
       [...row].forEach((ch, lx) => {
         if (legend[ch] && lx < face.w && ly < face.h) setPixel(data, face.x + lx, face.y + ly, legend[ch]);
@@ -244,21 +255,39 @@
       '........', '...AA...', '..A..A..', '.A....A.',
       '.A....A.', '..A..A..', '...AA...', '........'
     ], pal);
-    // Visor e emblema do peito (frente e costas desenhadas, não espelhadas cegas).
-    paintFaceDetail(layer1, 'head', 'front', [
-      '........', '........', '........', '.AAAAAA.',
-      '.A....A.', '........', '..D..D..', '........'
-    ], pal);
-    paintFaceDetail(layer1, 'body', 'front', [
-      '........', '.SS..SS.', '..S..S..', '...AA...',
-      '..AAAA..', '.A.AA.A.', 'A..AA..A', '...AA...',
-      '...AA...', '........', '........', '........'
-    ], pal);
-    paintFaceDetail(layer1, 'body', 'back', [
-      '........', '...AA...', '..A..A..', '.A....A.',
-      '.A.AA.A.', '..AAAA..', '...AA...', '..A..A..',
-      '.A....A.', '........', '........', '........'
-    ], pal);
+    if (style === 'simbionte') {
+      // Maw com dentes de osso, olhos de alma, costelas e núcleo central.
+      paintFaceDetail(layer1, 'head', 'front', [
+        '........', '.S....S.', '........', '.AA..AA.',
+        '..BBBB..', '.BMMMMB.', '.BMMMMB.', '..B..B..'
+      ], pal);
+      paintFaceDetail(layer1, 'body', 'front', [
+        '.S....S.', '.BB..BB.', 'B..AA..B', '.BAAAA B'.replace(' ', 'B'),
+        '.BAAAA B'.replace(' ', 'B'), 'B..AA..B', '.BB..BB.', 'B...A..B',
+        '.B..A.B.', '..B..B..', '...AA...', '........'
+      ], pal);
+      paintFaceDetail(layer1, 'body', 'back', [
+        '...BB...', '..B..B..', '...AA...', '..B..B..',
+        '.B.AA.B.', '..B..B..', '.B....B.', '..B..B..',
+        '...AA...', '..B..B..', '.S....S.', '........'
+      ], pal);
+    } else {
+      // Visor e emblema do peito (frente e costas desenhadas, não espelhadas cegas).
+      paintFaceDetail(layer1, 'head', 'front', [
+        '........', '........', '........', '.AAAAAA.',
+        '.A....A.', '........', '..D..D..', '........'
+      ], pal);
+      paintFaceDetail(layer1, 'body', 'front', [
+        '........', '.SS..SS.', '..S..S..', '...AA...',
+        '..AAAA..', '.A.AA.A.', 'A..AA..A', '...AA...',
+        '...AA...', '........', '........', '........'
+      ], pal);
+      paintFaceDetail(layer1, 'body', 'back', [
+        '........', '...AA...', '..A..A..', '.A....A.',
+        '.A.AA.A.', '..AAAA..', '...AA...', '..A..A..',
+        '.A....A.', '........', '........', '........'
+      ], pal);
+    }
 
     // Layer 2 — cinto + calça.
     paintBox(layer2, 'body', pal, style, seed, 8, 12, 5);
