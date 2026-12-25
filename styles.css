@@ -228,3 +228,21 @@ code { color: var(--ciano); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+.vitrine-itens {
+  display: grid; grid-template-columns: 1fr auto auto; gap: 1rem; align-items: center;
+  border: 1px solid var(--borda); border-radius: 14px; padding: .9rem 1rem; margin-top: 1rem;
+  background: rgb(10 19 34 / .45);
+}
+.vitrine-itens h3 { margin: .15rem 0; }
+.vitrine-itens figure { margin: 0; text-align: center; }
+.vitrine-itens canvas {
+  width: 144px; height: 144px; image-rendering: pixelated; image-rendering: crisp-edges;
+  background: radial-gradient(180px 150px at 50% 35%, #17345f 0, #0a1322 72%);
+  border: 1px solid var(--borda); border-radius: 12px;
+}
+@media (max-width: 720px) {
+  .vitrine-itens { grid-template-columns: 1fr 1fr; }
+  .vitrine-itens > div { grid-column: 1 / -1; }
+  .vitrine-itens canvas { width: min(38vw, 144px); height: auto; aspect-ratio: 1; }
+}

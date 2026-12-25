@@ -155,64 +155,95 @@
       secondaryDark: shade(secondary, -0.28),
       accent,
       accentLight: shade(accent, 0.35),
-      outline: shade(secondary, -0.58)
+      outline: shade(secondary, -0.34)
     };
   }
 
-  function patternColor(pal, style, seed, face, lx, ly, salt) {
+  function normalizeVisualDesign(input) {
+    const opts = input || {};
+    const clamp = (v, fallback) => {
+      const n = Number(v);
+      return Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : fallback;
+    };
+    return {
+      theme: opts.theme || 'tecnologico',
+      outline: clamp(opts.outline, 18),
+      cleanliness: clamp(opts.cleanliness, 85),
+      intensity: Number.isFinite(Number(opts.intensity)) ? Math.max(0, Math.min(2, Number(opts.intensity))) : 1,
+      speed: Number.isFinite(Number(opts.speed)) ? Math.max(0.1, Math.min(3, Number(opts.speed))) : 1,
+      legacy: !!opts.legacy
+    };
+  }
+
+  function patternColor(pal, style, seed, face, lx, ly, salt, visualInput) {
+    const visual = normalizeVisualDesign(visualInput);
     const { w, h } = face;
     const edge = lx === 0 || ly === 0 || lx === w - 1 || ly === h - 1;
     const n = noise(seed, face.x + lx, face.y + ly, salt);
-    if (face.face === 'bottom') return pal.dark;
-    if (face.face === 'top') return n < 0.18 ? pal.light : pal.primary;
-    if (style === 'runas') {
-      const rune = (lx === Math.floor(w / 2) && ly % 3 === 1) ||
-                   (ly === Math.floor(h / 2) && (lx === 1 || lx === w - 2));
-      if (rune && face.face !== 'right' && face.face !== 'left') return pal.accent;
-      if (edge) return pal.outline;
-      return n < 0.14 ? pal.secondary : n < 0.24 ? pal.shadow : pal.primary;
-    }
-    if (style === 'cristal') {
+    const centerX = Math.floor(w / 2);
+    const frontBack = face.face === 'front' || face.face === 'back';
+
+    if (visual.legacy) {
+      // Estilo anterior, mantido só para comparação antes/depois:
+      // contorno escuro em toda face, ruído e detalhes repetidos.
+      if (face.face === 'bottom') return pal.dark;
+      if (face.face === 'top') return n < 0.18 ? pal.light : pal.primary;
+      if (edge) return shade(pal.secondary, -0.58);
       if ((lx + ly) % 5 === 0) return pal.accentLight;
-      if ((lx - ly + 20) % 6 === 0) return pal.secondary;
-      if (edge) return pal.shadow;
-      return n < 0.2 ? pal.light : pal.primary;
+      if (ly % 4 === 3 || (lx % 2 === 0 && ly % 2 === 0)) return pal.shadow;
+      return n < 0.24 ? pal.secondary : pal.primary;
     }
-    if (style === 'organico') {
-      if (ly % 4 === 3) return pal.secondaryDark;
-      if (edge) return pal.secondaryDark;
-      return n < 0.22 ? pal.shadow : n < 0.34 ? pal.light : pal.primary;
+
+    // Design limpo: superfície grande primeiro, poucos degraus de sombra.
+    let base = pal.primary;
+    if (face.face === 'top') base = mix(pal.primary, pal.light, 0.55);
+    else if (face.face === 'bottom') base = pal.dark;
+    else if (face.face === 'back') base = mix(pal.primary, pal.shadow, 0.45);
+    else if (face.face === 'right' || face.face === 'left') base = mix(pal.primary, pal.secondary, 0.38);
+    else if (ly < Math.max(1, Math.floor(h / 4))) base = mix(pal.primary, pal.light, 0.28);
+    else if (ly >= h - Math.max(1, Math.floor(h / 4))) base = mix(pal.primary, pal.shadow, 0.42);
+
+    const detail = 100 - visual.cleanliness;
+    // Ruído quase some no padrão limpo; só volta se a limpeza baixar.
+    if (n < detail / 100 * 0.16) base = shade(base, -0.08);
+
+    // Uma costura larga por peça, não uma grade de listras.
+    const seamY = Math.floor(h * 0.62);
+    if (detail > 18 && ly === seamY && face.face !== 'top' && face.face !== 'bottom') {
+      base = mix(base, pal.shadow, 0.45);
     }
-    if (style === 'listras') {
-      if (Math.floor(ly / 2) % 2 === 0) return lx % 2 ? pal.primary : pal.secondary;
-      if (edge) return pal.outline;
-      return n < 0.12 ? pal.light : pal.primary;
+
+    // Pontos focais por estilo: poucos, legíveis e com função.
+    if (style === 'runas' && frontBack && lx === centerX && ly % 4 === 2) return pal.accent;
+    if (style === 'cristal' && frontBack && Math.abs(lx - centerX) + Math.abs(ly - Math.floor(h / 2)) === 1) return pal.accentLight;
+    if (style === 'organico' && ly === Math.floor(h / 2)) base = mix(base, pal.secondary, 0.55);
+    if (style === 'listras' && ly >= Math.floor(h / 3) && ly < Math.floor(h * 2 / 3)) {
+      base = mix(base, pal.secondary, 0.5);
     }
     if (style === 'simbionte') {
-      // Casca orgânica quase preta/azul-petróleo com veias de alma.
-      // Design original inspirado em referência temática; nenhum pixel copiado.
-      const vein = ((lx + ly * 2) % 11 === 0) || (lx === Math.floor(w / 2) && ly % 4 === 1);
-      if (vein && face.face !== 'bottom') return pal.accent;
-      if ((lx - ly + 24) % 13 === 0) return pal.light;
-      if (edge) return pal.outline;
-      return n < 0.30 ? pal.secondary : n < 0.48 ? pal.shadow : pal.primary;
+      base = mix(base, pal.secondary, face.face === 'front' ? 0.25 : 0.45);
+      if (frontBack && lx === centerX && ly % 3 === 1) return pal.accent;
+      if (detail > 35 && (lx + ly * 2) % 13 === 0) return pal.light;
     }
-    // placas (padrão)
-    if (ly % 4 === 0) return pal.light;
-    if (ly % 4 === 3) return pal.shadow;
-    if (edge) return pal.outline;
-    if ((lx === 1 || lx === w - 2) && ly % 4 === 1) return pal.accent;
-    return n < 0.13 ? pal.secondary : pal.primary;
+    if (style === 'placas' && frontBack && detail > 25 &&
+        (lx === 1 || lx === w - 2) && ly === seamY - 1) return pal.accent;
+
+    if (edge && visual.outline > 0) {
+      // Borda fina e derivada da própria peça; 0 desliga, 100 escurece forte.
+      const target = shade(pal.secondary, -0.55);
+      return mix(base, target, visual.outline / 100 * 0.82);
+    }
+    return base;
   }
 
-  function paintBox(data, boxName, pal, style, seed, rowFrom, rowTo, salt) {
+  function paintBox(data, boxName, pal, style, seed, rowFrom, rowTo, salt, visual) {
     for (const face of facesFor(boxName)) {
       const horizontal = face.face === 'top' || face.face === 'bottom';
       for (let ly = 0; ly < face.h; ly++) {
         if (!horizontal && (ly < rowFrom || ly >= rowTo)) continue;
         for (let lx = 0; lx < face.w; lx++) {
           setPixel(data, face.x + lx, face.y + ly,
-            patternColor(pal, style, seed, face, lx, ly, salt));
+            patternColor(pal, style, seed, face, lx, ly, salt, visual));
         }
       }
     }
@@ -237,23 +268,24 @@
     const style = STYLES[opts.style] ? opts.style : (preset.style || 'placas');
     const seed = opts.seed == null || opts.seed === '' ? 'vexanium-1' : String(opts.seed);
     const pal = paletteFor(primary, secondary, accent);
+    const visual = normalizeVisualDesign(opts.visual || opts);
 
     const layer1 = blankLayer();
     const layer2 = blankLayer();
 
     // Layer 1 — capacete, peitoral + braços, botas.
-    paintBox(layer1, 'head', pal, style, seed, 0, 8, 1);
-    paintBox(layer1, 'body', pal, style, seed, 0, 12, 2);
-    paintBox(layer1, 'arm', pal, style, seed, 0, 12, 3);
-    paintBox(layer1, 'leg', pal, style, seed, 8, 12, 4);
+    paintBox(layer1, 'head', pal, style, seed, 0, 8, 1, visual);
+    paintBox(layer1, 'body', pal, style, seed, 0, 12, 2, visual);
+    paintBox(layer1, 'arm', pal, style, seed, 0, 12, 3, visual);
+    paintBox(layer1, 'leg', pal, style, seed, 8, 12, 4, visual);
     // Camada externa do capacete: só acentos, para dar profundidade.
     paintFaceDetail(layer1, 'headOverlay', 'front', [
-      '........', '.A....A.', '........', '..AAAA..',
-      '........', '........', '.A....A.', '........'
+      '........', '........', '........', '..AAAA..',
+      '........', '........', '........', '........'
     ], pal);
     paintFaceDetail(layer1, 'headOverlay', 'top', [
-      '........', '...AA...', '..A..A..', '.A....A.',
-      '.A....A.', '..A..A..', '...AA...', '........'
+      '........', '........', '...AA...', '...AA...',
+      '........', '........', '........', '........'
     ], pal);
     if (style === 'simbionte') {
       // Maw com dentes de osso, olhos de alma, costelas e núcleo central.
@@ -278,20 +310,20 @@
         '.A....A.', '........', '..D..D..', '........'
       ], pal);
       paintFaceDetail(layer1, 'body', 'front', [
-        '........', '.SS..SS.', '..S..S..', '...AA...',
-        '..AAAA..', '.A.AA.A.', 'A..AA..A', '...AA...',
-        '...AA...', '........', '........', '........'
+        '........', '........', '...AA...', '..AAAA..',
+        '..AAAA..', '...AA...', '...AA...', '........',
+        '........', '........', '........', '........'
       ], pal);
       paintFaceDetail(layer1, 'body', 'back', [
-        '........', '...AA...', '..A..A..', '.A....A.',
-        '.A.AA.A.', '..AAAA..', '...AA...', '..A..A..',
-        '.A....A.', '........', '........', '........'
+        '........', '...AA...', '..A..A..', '........',
+        '...AA...', '........', '........', '........',
+        '........', '........', '........', '........'
       ], pal);
     }
 
     // Layer 2 — cinto + calça.
-    paintBox(layer2, 'body', pal, style, seed, 8, 12, 5);
-    paintBox(layer2, 'leg', pal, style, seed, 0, 9, 6);
+    paintBox(layer2, 'body', pal, style, seed, 8, 12, 5, visual);
+    paintBox(layer2, 'leg', pal, style, seed, 0, 9, 6, visual);
     paintFaceDetail(layer2, 'body', 'front', [
       '........', '........', '........', '........',
       '........', '........', '........', '........',
@@ -299,16 +331,16 @@
     ], pal);
 
     const icons = {
-      helmet: makeIcon('helmet', pal, style, seed),
-      chestplate: makeIcon('chestplate', pal, style, seed),
-      leggings: makeIcon('leggings', pal, style, seed),
-      boots: makeIcon('boots', pal, style, seed)
+      helmet: makeIcon('helmet', pal, style, seed, visual),
+      chestplate: makeIcon('chestplate', pal, style, seed, visual),
+      leggings: makeIcon('leggings', pal, style, seed, visual),
+      boots: makeIcon('boots', pal, style, seed, visual)
     };
 
     return {
       width: WIDTH, height: HEIGHT, layer1, layer2, icons,
       palette: pal,
-      meta: { preset: opts.preset || 'asj', primary, secondary, accent, style, seed }
+      meta: { preset: opts.preset || 'asj', primary, secondary, accent, style, seed, visual }
     };
   }
 
@@ -340,16 +372,17 @@
     ]
   };
 
-  function makeIcon(kind, pal, style, seed) {
+  function makeIcon(kind, pal, style, seed, visualInput) {
+    const visual = normalizeVisualDesign(visualInput);
     const map = ICON_MAPS[kind];
     if (!map) throw new Error('Ícone desconhecido: ' + kind);
     const data = new Uint8ClampedArray(ICON_SIZE * ICON_SIZE * 4);
-    const legend = { P: pal.primary, S: pal.outline, A: pal.accent, L: pal.light, D: pal.dark };
+    const legend = { P: pal.primary, S: mix(pal.primary, shade(pal.secondary, -0.55), visual.outline / 100 * 0.82), A: pal.accent, L: pal.light, D: pal.dark };
     map.forEach((row, y) => {
       [...row.padEnd(ICON_SIZE, '.')].slice(0, ICON_SIZE).forEach((ch, x) => {
         if (!legend[ch]) return;
         let color = legend[ch];
-        if (ch === 'P' && noise(seed, x, y, kind.length) < 0.12) color = pal.shadow;
+        if (ch === 'P' && noise(seed, x, y, kind.length) < (100 - visual.cleanliness) / 100 * 0.12) color = pal.shadow;
         const [r, g, b] = hexToRgb(color);
         const i = (y * ICON_SIZE + x) * 4;
         data[i] = r; data[i + 1] = g; data[i + 2] = b; data[i + 3] = 255;
@@ -553,6 +586,7 @@
     const seed = opts.seed == null || opts.seed === '' ? 'vexanium-base-1' : String(opts.seed);
     const fidelity = Math.max(0, Math.min(1, opts.fidelity == null ? 0.72 : Number(opts.fidelity)));
     const pal = paletteFor(primary, secondary, accent);
+    const visual = normalizeVisualDesign(opts.visual || opts);
 
     // Faixa de luminância dos pixels opacos da base, para remapear
     // os tons relativos sem achatar o desenho original.
@@ -585,13 +619,13 @@
           // Fidelidade mistura com a cor original da base.
           if (fidelity > 0) cor = mix(cor, rgbToHex(r, g, b), fidelity * 0.35);
           // Variação determinística por semente, sem tocar na máscara.
-          const variacao = (noise(seed, x, y, salt) - 0.5) * 0.34 * (1 - fidelity);
+          const variacao = (noise(seed, x, y, salt) - 0.5) * 0.34 * (1 - fidelity) * (100 - visual.cleanliness) / 100;
           cor = shade(cor, variacao);
           // Detalhe do estilo só onde a base já tinha pixel e com
           // probabilidade menor quando a fidelidade é alta.
           const face = faceAt(x, y);
-          if (face && noise(seed, x, y, salt + 40) < 0.10 * (1 - fidelity) + 0.015) {
-            cor = patternColor(pal, style, seed, face, x - face.x, y - face.y, salt);
+          if (face && noise(seed, x, y, salt + 40) < (0.10 * (1 - fidelity) + 0.015) * (100 - visual.cleanliness) / 100) {
+            cor = patternColor(pal, style, seed, face, x - face.x, y - face.y, salt, visual);
           }
           const [nr, ng, nb] = hexToRgb(cor);
           out[i] = nr; out[i + 1] = ng; out[i + 2] = nb; out[i + 3] = alpha;
@@ -603,16 +637,16 @@
     const layer1 = derivarLayer(base.layer1, 11);
     const layer2 = derivarLayer(base.layer2, 12);
     const icons = {
-      helmet: makeIcon('helmet', pal, style, seed),
-      chestplate: makeIcon('chestplate', pal, style, seed),
-      leggings: makeIcon('leggings', pal, style, seed),
-      boots: makeIcon('boots', pal, style, seed)
+      helmet: makeIcon('helmet', pal, style, seed, visual),
+      chestplate: makeIcon('chestplate', pal, style, seed, visual),
+      leggings: makeIcon('leggings', pal, style, seed, visual),
+      boots: makeIcon('boots', pal, style, seed, visual)
     };
     return {
       width: WIDTH, height: HEIGHT, layer1, layer2, icons, palette: pal,
       meta: {
         preset: opts.preset || 'asj', primary, secondary, accent, style, seed,
-        fidelity, derivedFrom: base.label || base.id || 'modelo-base'
+        fidelity, visual, derivedFrom: base.label || base.id || 'modelo-base'
       }
     };
   }
@@ -648,7 +682,7 @@
     hashSeed, rngFromSeed, blankLayer, setPixel, getPixel,
     paletteFor, generateArmor, makeIcon, quantizeReference,
     validateLayerDimensions, validateLayerPixels, deriveFromBase, diffLayers,
-    countColors, exportPlan, crc32, createZipStore
+    countColors, exportPlan, crc32, createZipStore, normalizeVisualDesign, patternColor
   };
   global.ArmorCore = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

@@ -8,6 +8,24 @@ O núcleo é nativo **64×32**: cada pixel da tela é um pixel Minecraft — sem
 
 ## O que a fábrica faz
 
+- **Design limpo como padrão** — forma grande e silhueta primeiro, paleta
+  curta e superfícies lisas com poucos degraus de sombra. Nada de circuitos,
+  xadrez, listras finas e rebites em toda placa. O detalhe fica nos pontos
+  focais: viseira/olhos, núcleo do peito, uma linha de energia por membro e
+  bordas de ombreira/bota. Controles na seção 1: **Contorno** 0–100%
+  (padrão 18%, borda fina com cor derivada da peça, não preto puro em toda
+  face) e **Limpeza visual** 0–100% (padrão 85% limpo).
+- **Efeito animado por tema** — **Tecnológico** (energia ciano fluindo nas
+  linhas focais, núcleo e viseira), **Flamejante** (brasas subindo e núcleo
+  quente), **Mágico/Alma** (runas simples, wisps e aura suave) ou **Nenhum**.
+  Intensidade e velocidade ficam na seção 3, com pausa e respeito a
+  `prefers-reduced-motion`. A animação mexe só nos pontos focais e nas
+  partículas ao redor; não pisca a textura inteira.
+- **Itens animados limpos** — vitrine na seção 3 com **espada flamejante**
+  (fogo concentrado na canaleta, na gema e nas brasas) e **cajado mágico**
+  (magia concentrada no orbe e em duas runas), gerados em pixel art 32×32
+  com o mesmo sistema de temas. É a prova da linguagem: forma limpa
+  primeiro, efeito como camada separada.
 - **Gerador automático parametrizado** — material/preset (incluindo o tema
   ASJ NET / Evangeline preto-azul-ciano e materiais clássicos), cores primária,
   secundária e de acento, padrão/estilo (placas, runas, cristal, orgânico,
@@ -73,15 +91,16 @@ O núcleo é nativo **64×32**: cada pixel da tela é um pixel Minecraft — sem
   A inspiração é só o conceito de armadura modular poderosa; nenhum modelo,
   textura ou asset de outro mod é copiado.
 - **Modelo volumétrico exportável** — atlas pixel art próprio 256×256 gerado
-  proceduralmente (painéis, costuras, rebites, luzes e bevel por face; no
-  simbionte, casca orgânica com veias), preview 3D girável ao lado da clássica
+  proceduralmente com superfícies lisas e detalhe só nos focais (no
+  simbionte, casca orgânica com veias simples), preview 3D girável ao lado da clássica
   e exportações: atlas PNG, modelo **Blockbench `.bbmodel`**, geometria
   **Bedrock `.geo.json`**, geometria **GeckoLib `.geo.json`** (base para mod) e
   receita/design JSON com preset, espessura, módulos, cores, semente e efeitos.
-- **Pulso/almas/aura exportáveis** — atlas **emissivo** (só núcleo, veias e
-  olhos), **frames de pulso** do atlas e das layers 64×32 (8 fases), animação
-  **`.mcmeta`** + **flipbook JSON** e **configuração de partículas/aura JSON**
-  (cores, origens, velocidade, vida e taxa das almas e da aura negra).
+- **Efeito exportável** — atlas **emissivo** (só pontos focais), **frames do
+  efeito** do atlas e das layers 64×32 (8 fases), animação **`.mcmeta`** +
+  **flipbook JSON**, **configuração de partículas JSON** do tema e receita com
+  tema, intensidade, velocidade, contorno e limpeza. Os itens exportam PNG
+  32×32, frames e emissivo na seção 5.
 - **Exportação** — PNG layer 1 e layer 2 exatamente 64×32, PNGs dos ícones
   16×16 e **pacote de recursos Java (.zip)** gerado no navegador, sem
   dependência externa (ZIP “store” implementado no próprio código).
@@ -116,10 +135,12 @@ Esta é a parte que precisa ficar clara:
   testes** (JSON parseável, cubos e UV coerentes). Elas não prometem, sozinhas,
   funcionamento em jogo sem o add-on/mod correspondente registrar entidade,
   item, camada de armadura e animações.
-- **Pulso, almas e aura** são garantidos no **preview da fábrica**. No jogo,
+- **Efeito animado** é garantido no **preview da fábrica**. No jogo,
   frames/emissivo/partículas são base para **mod/add-on/emissive**: resource
   pack Java vanilla **não garante** animar a layer da armadura nem criar
-  partículas sozinho. A receita e o flipbook registram esse limite.
+  partículas sozinho. Textura animada de item depende do destino; item
+  funcional completo pode exigir mod/add-on. A receita e o flipbook registram
+  esse limite.
 
 ## Escala: clássico é o gabarito, volumétrico recalibrado
 
@@ -199,6 +220,7 @@ canvases de modelo mantêm a mesma proporção.
 | `src/minecraft-scale.js` | Escala Minecraft: gabarito vanilla, limites do volumétrico, câmera compartilhada e medidor |
 | `src/model3d.js` | Modelo pronto 3D: geometria, UV, mirror, rasterizador e fixture diagnóstica |
 | `src/reference-models.js` | Biblioteca de modelos de referência (Evangeline ASJ NET embutido, paleta + RLE) |
+| `src/clean-effects.js` | Design limpo e efeito por tema: contorno/limpeza, emissivo/frames/partículas e itens animados 32×32 |
 | `src/advanced-armor.js` | Design volumétrico: cuboides, módulos, atlas, render, simulação vanilla e exportações de modelo |
 | `src/symbiont-armor.js` | Simbionte Parasita: layers 64×32 originais, pulso do núcleo/veias/olhos, emissivo, frames, flipbook e partículas/aura |
 | `src/app.js` | Interface: editor, modelo 3D, preview, importação e exportação |
@@ -207,12 +229,14 @@ canvases de modelo mantêm a mesma proporção.
 | `tests/reference-compare.test.js` | Testes de referência/comparação/derivação a partir da base |
 | `tests/advanced-armor.test.js` | Testes do design volumétrico, módulos, UV, render e exportações |
 | `tests/symbiont-armor.test.js` | Testes do simbionte: preset, pulso só no brilho, emissivo, frames e partículas |
+| `tests/clean-effects.test.js` | Testes do design limpo: menos ruído, contorno só nas bordas, temas só nos focais, frames e itens |
 | `tests/scale-layout.test.js` | Testes de escala (clássico intacto, volumétrico dentro do limite, mesma câmera, exportações) e do layout 1–5 |
 | `tools/render-model-proof.js` | Gera a imagem de prova do modelo 3D sem navegador |
 | `tools/render-compare-proof.js` | Gera a imagem de prova da comparação de modelos |
 | `tools/render-advanced-proof.js` | Gera a imagem de prova clássica × volumétrica |
 | `tools/render-symbiont-proof.js` | Gera a prova do simbionte: clássica × volumétrica e duas fases do pulso |
 | `tools/render-scale-layout-proof.js` | Gera a prova de escala/layout: clássica × Meka × Simbionte na mesma câmera + esquema das seções |
+| `tools/render-clean-animated-proof.js` | Gera a prova antes poluído × limpo tecnológico + itens em duas fases |
 | `tools/build-standalone.js` | Gera o HTML autocontido para testar sem servidor |
 | `javis_widget.html` | Apenas incorpora `index.html` (embed), sem código divergente |
 
@@ -240,7 +264,10 @@ provando que cada face UV cai na face 3D certa, sem troca de lado/layer.
 Os testes do design avançado cobrem determinismo, espessura alterando
 dimensões, módulos ligando/desligando cuboides, UV dentro do atlas,
 render frente/costas/3/4, simulação vanilla continuando 64×32 e
-exportações Blockbench/Bedrock/GeckoLib/receita parseáveis.
+exportações Blockbench/Bedrock/GeckoLib/receita parseáveis. Os testes do
+design limpo provam menos transições/ruído que o estilo poluído anterior,
+contorno alterando só bordas, temas mudando só emissivo/pontos focais,
+frames parseáveis e espada/cajado determinísticos.
 
 Para gerar a imagem de prova do modelo (ASJ NET + fixture diagnóstica):
 

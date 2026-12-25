@@ -6,6 +6,7 @@
   const R = window.ArmorReferences;
   const A = window.ArmorAdvanced;
   const S = window.ArmorSymbiont;
+  const FX = window.ArmorCleanEffects;
   const SC = window.ArmorScale;
   const $ = id => document.getElementById(id);
 
@@ -75,7 +76,8 @@
     const resultado = $('preset').value === 'simbionte'
       ? S.generateSymbiontLayers({
           seed: $('semente').value, phase: 0.12,
-          pulseIntensity: Number($('pulso-intensidade').value)
+          pulseIntensity: Number($('pulso-intensidade').value),
+          visual: visualAtual()
         })
       : C.generateArmor({
           preset: $('preset').value,
@@ -83,7 +85,8 @@
           secondary: $('cor-secundaria').value,
           accent: $('cor-acento').value,
           style: $('estilo').value,
-          seed: $('semente').value
+          seed: $('semente').value,
+          visual: visualAtual()
         });
     estado.layer1 = resultado.layer1;
     estado.layer2 = resultado.layer2;
@@ -191,21 +194,39 @@
     return [...document.querySelectorAll('[data-modulo]:checked')].map(input => input.dataset.modulo);
   }
 
+  function visualAtual() {
+    return FX.normalizeDesign({
+      theme: $('tema-efeito').value,
+      outline: Number($('contorno').value),
+      cleanliness: Number($('limpeza-visual').value),
+      intensity: Number($('pulso-intensidade').value),
+      speed: Number($('pulso-velocidade').value)
+    });
+  }
   function efeitosAtuais() {
+    const visual = visualAtual();
     return {
-      pulseSpeed: Number($('pulso-velocidade').value),
-      pulseIntensity: Number($('pulso-intensidade').value),
+      theme: visual.theme,
+      intensity: visual.intensity,
+      speed: visual.speed,
+      pulseSpeed: visual.speed,
+      pulseIntensity: visual.intensity,
       auraIntensity: Number($('aura-intensidade').value),
       soulIntensity: Number($('almas-intensidade').value)
     };
   }
   function atualizarOutputsEfeitos() {
     const e = efeitosAtuais();
+    const visual = visualAtual();
     $('pulso-velocidade-valor').textContent =
       e.pulseSpeed.toLocaleString('pt-BR', { minimumFractionDigits: 1 }) + '×';
     $('pulso-intensidade-valor').textContent = Math.round(e.pulseIntensity * 100) + '%';
     $('aura-intensidade-valor').textContent = Math.round(e.auraIntensity * 100) + '%';
     $('almas-intensidade-valor').textContent = Math.round(e.soulIntensity * 100) + '%';
+    $('contorno-valor').textContent = visual.outline + '% · ' +
+      (visual.outline === 0 ? 'sem contorno' : visual.outline <= 30 ? 'borda fina e suave' : 'borda marcada');
+    $('limpeza-valor').textContent = visual.cleanliness + '% limpo · ' +
+      (visual.cleanliness >= 70 ? 'detalhe só nos pontos focais' : 'mais detalhe nas placas');
   }
   function ehSimbionte() {
     return !!(estado.avancado && estado.avancado.preset === 'simbionteParasita');
@@ -223,7 +244,8 @@
       style: $('estilo').value,
       seed: $('semente').value,
       name: $('nome-conjunto').value,
-      effects: efeitosAtuais()
+      effects: efeitosAtuais(),
+      visual: visualAtual()
     });
     const d = estado.avancado;
     $('espessura-valor').textContent =
@@ -232,7 +254,7 @@
       `${d.presetLabel}: ${d.cuboids.length} cuboides, atlas 256×256, ` +
       `medindo ${SC.formatSize(d.bounds.size)} ` +
       `(armadura clássica/gabarito: ${SC.formatSize(SC.VANILLA_ARMOR.size)}). ` +
-      `Módulos ativos: ${d.recipe.modules.length}. Semente “${d.seed}”.`;
+      `Módulos ativos: ${d.recipe.modules.length}. Design ${d.visual.cleanliness}% limpo, contorno ${d.visual.outline}%, efeito ${FX.THEMES[d.visual.theme].label}. Semente “${d.seed}”.`;
     atualizarLeituraEscala(d);
     const presetClassico = C.PRESETS[$('preset').value];
     $('estado-modelo').textContent =
@@ -337,25 +359,89 @@
     if (!estado.avancado) atualizarAvancado();
     const renderClassica = renderizarEm($('avancado-classica'), estado.layer1, estado.layer2);
     const canvas = $('avancado-modelo');
+    const efeitos = efeitosAtuais();
+    const atlasFase = FX.applyEffectToAtlas(estado.avancado, 0.12, visualAtual());
     const render = A.renderAdvanced(estado.avancado, {
       width: canvas.width, height: canvas.height,
       yaw: estado.vista.yaw, pitch: estado.vista.pitch, zoom: estado.vista.zoom,
       background: [10, 19, 34, 255],
-      effects: ehSimbionte() && estado.animacaoPausada
-        ? Object.assign({}, efeitosAtuais(), { time: 1.35 }) : null
+      atlas: atlasFase,
+      effects: estado.animacaoPausada
+        ? Object.assign({}, efeitos, { time: 1.35 }) : null
     });
     canvas.getContext('2d').putImageData(
       new ImageData(render.data, render.width, render.height), 0, 0);
     desenharMedidorEscala();
     const atlas = $('avancado-atlas');
     atlas.getContext('2d').putImageData(new ImageData(
-      new Uint8ClampedArray(estado.avancado.atlas.data), 256, 256), 0, 0);
-    estado.cacheAnimacao = ehSimbionte() ? {
+      new Uint8ClampedArray(atlasFase.data), 256, 256), 0, 0);
+    // Máscara de tela dos pontos focais: renderiza só o glowMask para a
+    // animação recolorir exatamente núcleo/viseira/veias, sem tocar o resto.
+    const mascaraAtlas = {
+      width: 256, height: 256,
+      data: (() => {
+        const dados = new Uint8ClampedArray(256 * 256 * 4);
+        estado.avancado.atlas.glowMask.forEach((valor, i) => {
+          if (!valor) return;
+          dados[i * 4] = 255; dados[i * 4 + 1] = 255;
+          dados[i * 4 + 2] = 255; dados[i * 4 + 3] = 255;
+        });
+        return dados;
+      })()
+    };
+    const renderMascara = A.renderAdvanced(estado.avancado, {
+      width: canvas.width, height: canvas.height,
+      yaw: estado.vista.yaw, pitch: estado.vista.pitch, zoom: estado.vista.zoom,
+      background: [0, 0, 0, 255], atlas: mascaraAtlas, shade: false
+    });
+    estado.cacheAnimacao = {
       classica: new ImageData(new Uint8ClampedArray(renderClassica.data),
         renderClassica.width, renderClassica.height),
-      modelo: new ImageData(new Uint8ClampedArray(render.data), render.width, render.height)
-    } : null;
-    if (ehSimbionte()) iniciarAnimacaoSimbionte(); else pararAnimacaoSimbionte();
+      modelo: new ImageData(new Uint8ClampedArray(render.data), render.width, render.height),
+      mascara: renderMascara.data
+    };
+    desenharItens(0.12, 1.35);
+    if (!estado.animacaoPausada) iniciarAnimacaoSimbionte();
+    else pararAnimacaoSimbionte();
+  }
+
+  function desenharItens(fase, tempo) {
+    const visual = visualAtual();
+    const itens = [
+      ['item-espada', FX.generateItem('sword', { seed: $('semente').value, visual })],
+      ['item-cajado', FX.generateItem('staff', { seed: $('semente').value, visual })]
+    ];
+    estado.itensAnimados = itens.map(([, item]) => item);
+    for (const [id, item] of itens) {
+      const canvas = $(id);
+      if (!canvas) continue;
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      const fundo = ctx.createRadialGradient(96, 70, 8, 96, 96, 110);
+      fundo.addColorStop(0, '#17345f');
+      fundo.addColorStop(1, '#0a1322');
+      ctx.fillStyle = fundo;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      const animado = FX.applyEffectToItem(item, fase, visual);
+      const tmp = document.createElement('canvas');
+      tmp.width = item.width; tmp.height = item.height;
+      tmp.getContext('2d').putImageData(
+        new ImageData(new Uint8ClampedArray(animado.data), item.width, item.height), 0, 0);
+      ctx.drawImage(tmp, 16, 16, 160, 160);
+      // Partículas do tema do item, ao redor da forma limpa.
+      const tema = FX.THEMES[item.theme];
+      const total = Math.round(18 * visual.intensity);
+      for (let i = 0; i < total; i++) {
+        const ciclo = (tempo * (0.18 + pseudoAleatorio(i, item.kind.length) * 0.12) +
+          pseudoAleatorio(i, 31)) % 1;
+        const x = 96 + Math.sin(tempo * 2.2 + i * 2.1) * (34 + ciclo * 28);
+        const y = 150 - ciclo * 118;
+        ctx.globalAlpha = 0.75 * Math.sin(Math.PI * ciclo);
+        ctx.fillStyle = i % 4 === 0 ? tema.particleCore : tema.particle;
+        ctx.beginPath(); ctx.arc(x, y, 2 + ciclo * 2.5, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
   }
 
   // Animação do simbionte: pulso recolorindo só pixels ciano/de alma do
@@ -368,7 +454,7 @@
   }
   function desenharParticulas(ctx, width, height, tempo, efeitos, escala) {
     const origensAura = [[0.30, 0.30], [0.70, 0.30], [0.50, 0.48], [0.38, 0.92], [0.62, 0.92]];
-    const totalAura = Math.round(30 * efeitos.auraIntensity * escala);
+    const totalAura = Math.round((efeitos.theme === 'magico' ? 30 : 16) * efeitos.auraIntensity * escala);
     for (let i = 0; i < totalAura; i++) {
       const ciclo = (tempo * (0.10 + pseudoAleatorio(i, 7) * 0.08) + pseudoAleatorio(i, 11)) % 1;
       const origem = origensAura[i % origensAura.length];
@@ -376,31 +462,38 @@
       const y = (origem[1] - ciclo * 0.30) * height;
       const raio = (10 + ciclo * 34) * escala;
       const grad = ctx.createRadialGradient(x, y, 0, x, y, raio);
-      grad.addColorStop(0, `rgba(2,5,8,${0.34 * efeitos.auraIntensity * (1 - ciclo)})`);
+      grad.addColorStop(0, efeitos.theme === 'flamejante' ? `rgba(69,10,10,${0.24 * efeitos.auraIntensity * (1 - ciclo)})` : efeitos.theme === 'magico' ? `rgba(30,27,75,${0.34 * efeitos.auraIntensity * (1 - ciclo)})` : `rgba(8,47,73,${0.20 * efeitos.auraIntensity * (1 - ciclo)})`);
       grad.addColorStop(1, 'rgba(2,5,8,0)');
       ctx.fillStyle = grad;
       ctx.beginPath(); ctx.arc(x, y, raio, 0, Math.PI * 2); ctx.fill();
     }
     const origensAlmas = [[0.50, 0.46], [0.30, 0.34], [0.70, 0.34], [0.42, 0.94], [0.58, 0.94], [0.50, 0.22]];
-    const totalAlmas = Math.round(28 * efeitos.soulIntensity * escala);
+    const totalAlmas = Math.round((efeitos.theme === 'flamejante' ? 34 : 24) * efeitos.soulIntensity * escala);
     for (let i = 0; i < totalAlmas; i++) {
       const ciclo = (tempo * (0.16 + pseudoAleatorio(i, 17) * 0.13) + pseudoAleatorio(i, 19)) % 1;
       const origem = origensAlmas[i % origensAlmas.length];
       const x = (origem[0] + Math.sin(tempo * 2.6 + i * 1.71) * 0.028 * (1 + ciclo)) * width;
       const y = (origem[1] - ciclo * 0.28) * height;
       const alpha = 0.8 * Math.min(1, efeitos.soulIntensity) * Math.sin(Math.PI * ciclo);
-      ctx.fillStyle = `rgba(37,230,207,${alpha})`;
+      ctx.fillStyle = efeitos.theme === 'flamejante' ? `rgba(251,146,60,${alpha})` : efeitos.theme === 'magico' ? `rgba(103,232,249,${alpha})` : `rgba(34,211,238,${alpha})`;
       ctx.beginPath(); ctx.arc(x, y, (2.2 + ciclo * 2.4) * escala, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = `rgba(190,255,246,${alpha})`;
+      ctx.fillStyle = efeitos.theme === 'flamejante' ? `rgba(254,243,199,${alpha})` : `rgba(236,254,255,${alpha})`;
       ctx.beginPath(); ctx.arc(x, y, 1.2 * escala, 0, Math.PI * 2); ctx.fill();
     }
   }
   function desenharQuadroSimbionte(fase, tempo) {
     if (!estado.cacheAnimacao) return;
     const efeitos = efeitosAtuais();
-    const alvo = C.hexToRgb(S.pulseColor(fase, efeitos.pulseIntensity, true));
-    const aplicar = (canvas, cache, escala) => {
-      const img = new ImageData(new Uint8ClampedArray(cache.data), cache.width, cache.height);
+    const visual = visualAtual();
+    const alvo = C.hexToRgb(FX.effectColor(
+      visual.theme, fase, visual.intensity, true, estado.avancado.colors.accent));
+    // Clássica: só o simbionte recolori os pixels de alma; nos outros
+    // presets ela permanece o gabarito estável ao lado do volumétrico.
+    const canvasClassica = $('avancado-classica');
+    const ctxClassica = canvasClassica.getContext('2d');
+    if (ehSimbionte()) {
+      const img = new ImageData(new Uint8ClampedArray(estado.cacheAnimacao.classica.data),
+        estado.cacheAnimacao.classica.width, estado.cacheAnimacao.classica.height);
       const d = img.data;
       for (let i = 0; i < d.length; i += 4) {
         const r = d[i], g = d[i + 1], b = d[i + 2];
@@ -409,22 +502,41 @@
           d[i] = alvo[0] * luz; d[i + 1] = alvo[1] * luz; d[i + 2] = alvo[2] * luz;
         }
       }
-      const ctx = canvas.getContext('2d');
-      ctx.putImageData(img, 0, 0);
-      desenharParticulas(ctx, canvas.width, canvas.height, tempo, efeitos, escala);
-    };
-    aplicar($('avancado-classica'), estado.cacheAnimacao.classica, 0.8);
-    aplicar($('avancado-modelo'), estado.cacheAnimacao.modelo, 1);
+      ctxClassica.putImageData(img, 0, 0);
+      desenharParticulas(ctxClassica, canvasClassica.width, canvasClassica.height, tempo, efeitos, 0.8);
+    } else {
+      ctxClassica.putImageData(estado.cacheAnimacao.classica, 0, 0);
+    }
+    // Volumétrico: máscara exata dos pontos focais.
+    const canvas = $('avancado-modelo');
+    const img = new ImageData(new Uint8ClampedArray(estado.cacheAnimacao.modelo.data),
+      estado.cacheAnimacao.modelo.width, estado.cacheAnimacao.modelo.height);
+    const mascara = estado.cacheAnimacao.mascara;
+    if (visual.theme !== 'nenhum') {
+      for (let i = 0; i < img.data.length; i += 4) {
+        if (mascara[i] < 200) continue;
+        const luz = Math.max(img.data[i], img.data[i + 1], img.data[i + 2]) / 255;
+        img.data[i] = alvo[0] * Math.max(0.35, luz);
+        img.data[i + 1] = alvo[1] * Math.max(0.35, luz);
+        img.data[i + 2] = alvo[2] * Math.max(0.35, luz);
+      }
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.putImageData(img, 0, 0);
+    if (visual.theme !== 'nenhum') {
+      desenharParticulas(ctx, canvas.width, canvas.height, tempo, efeitos, 1);
+    }
+    desenharItens(fase, tempo);
   }
   function pararAnimacaoSimbionte() {
     if (estado.animacaoRaf) cancelAnimationFrame(estado.animacaoRaf);
     estado.animacaoRaf = null;
   }
   function iniciarAnimacaoSimbionte() {
-    if (estado.animacaoRaf || estado.animacaoPausada || !ehSimbionte()) return;
+    if (estado.animacaoRaf || estado.animacaoPausada) return;
     const tick = timestamp => {
       estado.animacaoRaf = null;
-      if (estado.animacaoPausada || !ehSimbionte()) return;
+      if (estado.animacaoPausada) return;
       if (timestamp - estado.animacaoUltimo >= 66) {
         estado.animacaoUltimo = timestamp;
         const tempo = timestamp / 1000;
@@ -457,6 +569,10 @@
     $('pulso-intensidade').value = efeitos.pulseIntensity;
     $('aura-intensidade').value = efeitos.auraIntensity;
     $('almas-intensidade').value = efeitos.soulIntensity;
+    $('tema-efeito').value = {
+      simbionteParasita: 'magico', evangelineMeka: 'tecnologico',
+      titan: 'flamejante', recon: 'tecnologico', paladinTech: 'magico'
+    }[$('preset-avancado').value] || 'tecnologico';
     if ($('preset-avancado').value === 'simbionteParasita') $('preset').value = 'simbionte';
     if ($('preset-avancado').value === 'evangelineMeka') $('preset').value = 'asj';
     document.querySelectorAll('[data-modulo]').forEach(input => {
@@ -811,17 +927,22 @@
   for (const id of ['pulso-velocidade', 'pulso-intensidade', 'aura-intensidade', 'almas-intensidade']) {
     $(id).addEventListener('input', () => { atualizarAvancado(); desenharAvancado(); });
   }
+  $('tema-efeito').addEventListener('change', () => { atualizarAvancado(); desenharAvancado(); });
+  for (const id of ['contorno', 'limpeza-visual']) {
+    $(id).addEventListener('input', () => { atualizarAvancado(); desenharAvancado(); });
+    $(id).addEventListener('change', () => gerar());
+  }
   $('btn-pausar-animacao').addEventListener('click', () => {
     estado.animacaoPausada = !estado.animacaoPausada;
     atualizarBotaoPausa();
     if (estado.animacaoPausada) {
       pararAnimacaoSimbionte();
       desenharAvancado();
-      avancadoStatus('Animação pausada. O pulso continua exportável em frames/emissivo.');
+      avancadoStatus('Animação pausada. O efeito continua exportável em frames/emissivo.');
     } else {
       desenharAvancado();
       iniciarAnimacaoSimbionte();
-      avancadoStatus('Animação retomada: núcleo, veias e olhos pulsando com almas e aura negra.');
+      avancadoStatus('Animação retomada: só pontos focais e partículas do tema se movem.');
     }
   });
   $('preset-avancado').addEventListener('change', () => {
@@ -846,7 +967,8 @@
     const resultado = ehSimbionte()
       ? S.generateSymbiontLayers({
           seed: estado.avancado.seed, phase: 0.12,
-          pulseIntensity: efeitosAtuais().pulseIntensity
+          pulseIntensity: efeitosAtuais().pulseIntensity,
+          visual: visualAtual()
         })
       : A.generateVanillaSimulation({
           design: estado.avancado,
@@ -902,37 +1024,89 @@
     baixarTexto(JSON.stringify(receita, null, 2), nomeAvancado('receita.json'));
   });
   $('exp-emissivo').addEventListener('click', () => {
-    const emissivo = S.emissiveAtlas(estado.avancado, 0.12, efeitosAtuais().pulseIntensity);
+    const emissivo = FX.emissiveAtlas(estado.avancado, 0.12, visualAtual());
     baixarPng(emissivo.data, emissivo.width, emissivo.height, nomeAvancado('atlas_emissivo.png'));
-    avancadoStatus('Atlas emissivo exportado: só núcleo, veias e olhos brilham; o resto fica transparente.');
+    avancadoStatus('Atlas emissivo exportado: só os pontos focais do tema brilham; o resto fica transparente.');
   });
   $('exp-frames-atlas').addEventListener('click', () => {
-    const strip = S.pulseFramesAtlas(estado.avancado,
-      { frames: 8, pulseIntensity: efeitosAtuais().pulseIntensity });
+    const strip = FX.effectFramesAtlas(estado.avancado,
+      Object.assign({}, visualAtual(), { frames: 8 }));
     baixarPng(strip.data, strip.width, strip.height, nomeAvancado('frames_pulso_atlas.png'));
-    avancadoStatus('Frames de pulso do atlas exportados (8 fases). Base para mod/add-on/emissive.');
+    avancadoStatus('Frames do efeito no atlas exportados (8 fases). Base para mod/add-on/emissive.');
   });
   $('exp-frames-layers').addEventListener('click', async () => {
-    const frames = S.pulseFramesLayers({
-      seed: estado.avancado.seed, frames: 8,
-      pulseIntensity: efeitosAtuais().pulseIntensity
-    });
+    let frames;
+    if (ehSimbionte()) {
+      frames = S.pulseFramesLayers({
+        seed: estado.avancado.seed, frames: 8,
+        pulseIntensity: efeitosAtuais().pulseIntensity,
+        visual: visualAtual()
+      });
+    } else {
+      const visual = visualAtual();
+      const layer1 = [], layer2 = [];
+      for (let i = 0; i < 8; i++) {
+        const fase = i / 8;
+        const resultado = C.generateArmor({
+          preset: $('preset').value,
+          primary: $('cor-primaria').value,
+          secondary: $('cor-secundaria').value,
+          accent: FX.effectColor(visual.theme, fase, visual.intensity, true, $('cor-acento').value),
+          style: $('estilo').value,
+          seed: $('semente').value,
+          visual
+        });
+        layer1.push(resultado.layer1);
+        layer2.push(resultado.layer2);
+      }
+      frames = {
+        layer1: FX.frameStrip(layer1, C.WIDTH, C.HEIGHT),
+        layer2: FX.frameStrip(layer2, C.WIDTH, C.HEIGHT)
+      };
+    }
     await baixarPng(frames.layer1.data, frames.layer1.width, frames.layer1.height,
-      nomeAvancado('frames_pulso_layer_1.png'));
+      nomeAvancado('frames_efeito_layer_1.png'));
     await baixarPng(frames.layer2.data, frames.layer2.width, frames.layer2.height,
-      nomeAvancado('frames_pulso_layer_2.png'));
-    avancadoStatus('Frames de pulso das layers 64×32 exportados (8 fases cada).');
+      nomeAvancado('frames_efeito_layer_2.png'));
+    avancadoStatus('Frames do efeito nas layers 64×32 exportados (8 fases cada).');
   });
   $('exp-mcmeta').addEventListener('click', () => {
-    baixarTexto(JSON.stringify(S.animationMcmeta({ frames: 8, frametime: 4 }), null, 2),
-      nomeAvancado('frames_pulso.png.mcmeta'));
-    baixarTexto(JSON.stringify(S.flipbookMetadata({ frames: 8, frametime: 4 }), null, 2),
-      nomeAvancado('flipbook_pulso.json'));
-    avancadoStatus('.mcmeta e flipbook JSON exportados, com o limite vanilla registrado no flipbook.');
+    baixarTexto(JSON.stringify(FX.animationMetadata(Object.assign({}, visualAtual(), { frames: 8 })).mcmeta, null, 2),
+      nomeAvancado('frames_efeito.png.mcmeta'));
+    baixarTexto(JSON.stringify(FX.animationMetadata(Object.assign({}, visualAtual(), { frames: 8 })), null, 2),
+      nomeAvancado('flipbook_efeito.json'));
+    avancadoStatus('.mcmeta e flipbook JSON exportados, com tema, velocidade e limite vanilla registrados.');
   });
   $('exp-particulas').addEventListener('click', () => baixarTexto(
-    JSON.stringify(S.particleConfig({ effects: efeitosAtuais() }), null, 2),
-    nomeAvancado('particulas_aura.json')));
+    JSON.stringify(FX.particleConfig(visualAtual(), 'armor'), null, 2),
+    nomeAvancado('particulas_efeito.json')));
+
+  function itemAtual(kind) {
+    return FX.generateItem(kind, { seed: $('semente').value, visual: visualAtual() });
+  }
+  $('exp-espada').addEventListener('click', () => {
+    const item = FX.applyEffectToItem(itemAtual('sword'), 0.12, visualAtual());
+    baixarPng(item.data, item.width, item.height, plano().slug + '_espada_flamejante.png');
+  });
+  $('exp-cajado').addEventListener('click', () => {
+    const item = FX.applyEffectToItem(itemAtual('staff'), 0.12, visualAtual());
+    baixarPng(item.data, item.width, item.height, plano().slug + '_cajado_magico.png');
+  });
+  for (const [id, kind, nome] of [
+    ['exp-espada-frames', 'sword', 'espada_flamejante'],
+    ['exp-cajado-frames', 'staff', 'cajado_magico']
+  ]) {
+    $(id).addEventListener('click', async () => {
+      const item = itemAtual(kind);
+      const frames = FX.effectFramesItem(item, Object.assign({}, visualAtual(), { frames: 8 }));
+      const emissivo = FX.emissiveItem(item, 0.12, visualAtual());
+      await baixarPng(frames.data, frames.width, frames.height,
+        plano().slug + '_' + nome + '_frames.png');
+      await baixarPng(emissivo.data, emissivo.width, emissivo.height,
+        plano().slug + '_' + nome + '_emissivo.png');
+      avancadoStatus(item.label + ': frames e emissivo exportados. Efeito funcional completo pode exigir mod/add-on.');
+    });
+  }
 
   // ---- Modelo de referência / comparação (somente visualização) ----
   function refStatus(msg) { $('ref-status').textContent = msg; }
@@ -1021,7 +1195,8 @@
       accent: $('cor-acento').value,
       style: $('estilo').value,
       seed: $('semente').value,
-      fidelity: Number($('fidelidade-base').value) / 100
+      fidelity: Number($('fidelidade-base').value) / 100,
+      visual: visualAtual()
     });
     estado.layer1 = resultado.layer1;
     estado.layer2 = resultado.layer2;

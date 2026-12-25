@@ -56,7 +56,7 @@
       modules: ['pauldrons', 'core', 'gauntlets', 'kneePads', 'waistSkirts',
         'reinforcedBoots', 'backFins', 'maw', 'ribcage', 'tentacles',
         'soulVeins', 'clawBoots', 'tornSkirts'],
-      effects: { pulseSpeed: 1, pulseIntensity: 1, auraIntensity: 0.85, soulIntensity: 0.9 }
+      effects: { theme: 'magico', pulseSpeed: 1, pulseIntensity: 1, auraIntensity: 0.85, soulIntensity: 0.9 }
     },
     evangelineMeka: {
       label: 'Evangeline Meka · ASJ NET',
@@ -478,7 +478,9 @@
     data[i] = r; data[i + 1] = g; data[i + 2] = b; data[i + 3] = 255;
   }
 
-  function paintAtlas(cuboids, pal, seed, style) {
+  function paintAtlas(cuboids, pal, seed, style, visualInput) {
+    const visual = C.normalizeVisualDesign(visualInput);
+    const detail = 100 - visual.cleanliness;
     const data = new Uint8ClampedArray(ATLAS_SIZE * ATLAS_SIZE * 4);
     const glowMask = new Uint8Array(ATLAS_SIZE * ATLAS_SIZE);
     cuboids.forEach((cuboid, cuboidIndex) => {
@@ -489,43 +491,59 @@
           for (let lx = 0; lx < rect.w; lx++) {
             const edgeX = lx === 0 || lx === rect.w - 1;
             const edgeY = ly === 0 || ly === rect.h - 1;
-            const seam = (lx % 4 === 3 && rect.w > 5) || (ly % 4 === 3 && rect.h > 5);
-            const rivet = rect.w > 3 && rect.h > 3 &&
-              ((lx === 1 && ly === 1) || (lx === rect.w - 2 && ly === 1) ||
-               (lx === 1 && ly === rect.h - 2) || (lx === rect.w - 2 && ly === rect.h - 2));
             const organic = style === 'simbionte';
-            const lightStrip = !organic && cuboid.role !== 'accent' && cuboid.role !== 'accentLight' &&
-              face === 'front' && rect.w >= 5 && rect.h >= 5 &&
-              ly === Math.floor(rect.h / 2) && lx > 1 && lx < rect.w - 2 &&
-              noise(seed, cuboidIndex, lx, 91) < 0.42;
-            const soulVein = organic && cuboid.role !== 'soul' && cuboid.role !== 'soulLight' &&
-              cuboid.role !== 'bone' && cuboid.role !== 'maw' &&
-              ((lx + ly * 2 + cuboidIndex) % 17 === 0 || (face === 'front' && lx === Math.floor(rect.w / 2) && ly % 5 === 1));
             let color = base;
-            if (face === 'top') color = C.shade(base, 0.16);
-            if (face === 'bottom') color = C.shade(base, -0.38);
-            if (face === 'back') color = C.shade(base, -0.14);
-            if (face === 'right') color = C.shade(base, -0.08);
-            if (noise(seed, rect.x + lx, rect.y + ly, cuboidIndex + 3) < 0.10) {
-              color = C.shade(color, -0.13);
+            if (face === 'top') color = C.shade(base, 0.14);
+            else if (face === 'bottom') color = C.shade(base, -0.34);
+            else if (face === 'back') color = C.shade(base, -0.12);
+            else if (face === 'right' || face === 'left') color = C.shade(base, -0.07);
+            else if (ly < Math.max(1, Math.floor(rect.h / 4))) color = C.mix(base, C.shade(base, 0.24), 0.45);
+            else if (ly >= rect.h - Math.max(1, Math.floor(rect.h / 4))) color = C.mix(base, C.shade(base, -0.3), 0.45);
+
+            if (visual.legacy) {
+              const seam = (lx % 4 === 3 && rect.w > 5) || (ly % 4 === 3 && rect.h > 5);
+              const rivet = rect.w > 3 && rect.h > 3 &&
+                ((lx === 1 && ly === 1) || (lx === rect.w - 2 && ly === 1) ||
+                 (lx === 1 && ly === rect.h - 2) || (lx === rect.w - 2 && ly === rect.h - 2));
+              if (noise(seed, rect.x + lx, rect.y + ly, cuboidIndex + 3) < 0.10) color = C.shade(color, -0.13);
+              if (seam) color = C.shade(base, -0.34);
+              if (edgeY && ly === 0) color = C.shade(base, 0.34);
+              else if (edgeY) color = C.shade(base, -0.42);
+              else if (edgeX && lx === 0) color = C.shade(base, 0.20);
+              else if (edgeX) color = C.shade(base, -0.28);
+              if (!organic && rivet) color = pal.accentLight;
+              if (!organic && face === 'front' && rect.w >= 5 && rect.h >= 5 &&
+                  ly === Math.floor(rect.h / 2) && lx > 1 && lx < rect.w - 2 &&
+                  noise(seed, cuboidIndex, lx, 91) < 0.42) color = pal.accent;
+            } else {
+              // Limpo: uma costura larga só em placas grandes e quando o
+              // usuário baixa a limpeza; rebites só com detalhe alto.
+              if (detail > 35 && rect.h >= 7 && ly === Math.floor(rect.h * 0.62) &&
+                  face !== 'top' && face !== 'bottom') {
+                color = C.mix(color, C.shade(base, -0.34), 0.5);
+              }
+              if (detail > 55 && rect.w > 5 && rect.h > 5 &&
+                  ((lx === 1 && ly === 1) || (lx === rect.w - 2 && ly === rect.h - 2))) {
+                color = pal.accentLight;
+              }
+              if (noise(seed, rect.x + lx, rect.y + ly, cuboidIndex + 3) < detail / 100 * 0.08) {
+                color = C.shade(color, -0.07);
+              }
+              if ((edgeX || edgeY) && visual.outline > 0) {
+                const bevel = edgeY && ly === 0 ? 0.22 : edgeX && lx === 0 ? 0.12 : -0.24;
+                const outlined = C.mix(C.shade(base, bevel), C.shade(pal.secondary, -0.55),
+                  visual.outline / 100 * 0.62);
+                color = C.mix(color, outlined, Math.min(1, 0.25 + visual.outline / 100));
+              }
+              if (organic && cuboid.role === 'bone') color = '#d7ded2';
+              if (organic && cuboid.role === 'maw') color = '#010405';
             }
-            if (seam) color = C.shade(base, -0.34);
-            if (edgeY && ly === 0) color = C.shade(base, 0.34);       // bevel superior
-            else if (edgeY) color = C.shade(base, -0.42);             // sombra inferior
-            else if (edgeX && lx === 0) color = C.shade(base, 0.20);  // bevel lateral
-            else if (edgeX) color = C.shade(base, -0.28);
-            if (organic) {
-              // Casca orgânica: sem rebites mecânicos, com veias e ossos foscos.
-              if (cuboid.role === 'bone') color = noise(seed, lx, ly, cuboidIndex) < 0.18 ? '#aeb8aa' : '#d7ded2';
-              else if (cuboid.role === 'maw') color = '#010405';
-              else if (soulVein) color = pal.accent;
-              else if (seam) color = C.shade(base, -0.22);
-            } else if (rivet) color = pal.accentLight;
-            if (lightStrip) color = pal.accent;
             setAtlasPixel(data, rect.x + lx, rect.y + ly, color);
+            // Emissivo só dos cuboides focais já modelados: núcleo, viseira,
+            // olhos/veias e luzes pontuais. Nada de listra aleatória brilhando.
             const glowRole = ['accent', 'accentLight', 'soul', 'soulLight'].includes(cuboid.role);
-            if (glowRole || lightStrip || soulVein) {
-              const strong = /core|eye|soul_core/.test(cuboid.id) || cuboid.role === 'soulLight';
+            if (glowRole) {
+              const strong = /core|eye|soul_core|visor_glass/.test(cuboid.id) || cuboid.role === 'soulLight';
               glowMask[(rect.y + ly) * ATLAS_SIZE + rect.x + lx] = strong ? 2 : 1;
             }
           }
@@ -550,7 +568,7 @@
 
   function normalizeEffects(effects, preset) {
     const base = Object.assign(
-      { pulseSpeed: 1, pulseIntensity: 1, auraIntensity: 0, soulIntensity: 0 },
+      { theme: 'tecnologico', pulseSpeed: 1, pulseIntensity: 1, auraIntensity: 0, soulIntensity: 0 },
       preset && preset.effects ? preset.effects : {},
       effects || {});
     const clamp = (v, min, max, fallback) => {
@@ -558,8 +576,10 @@
       return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
     };
     return {
-      pulseSpeed: clamp(base.pulseSpeed, 0.1, 3, 1),
-      pulseIntensity: clamp(base.pulseIntensity, 0, 2, 1),
+      theme: ['tecnologico', 'flamejante', 'magico', 'nenhum'].includes(base.theme)
+        ? base.theme : 'tecnologico',
+      pulseSpeed: clamp(base.speed == null ? base.pulseSpeed : base.speed, 0.1, 3, 1),
+      pulseIntensity: clamp(base.intensity == null ? base.pulseIntensity : base.intensity, 0, 2, 1),
       auraIntensity: clamp(base.auraIntensity, 0, 2, 0),
       soulIntensity: clamp(base.soulIntensity, 0, 2, 0),
       phase: ((Number(base.phase) || 0) % 1 + 1) % 1
@@ -581,8 +601,11 @@
     const built = buildCuboids(Object.assign({}, opts, { preset: presetKey }));
     const atlasInfo = packAtlas(built.cuboids);
     const pal = C.paletteFor(primary, secondary, accent);
-    const effects = normalizeEffects(opts.effects, preset);
-    const atlas = paintAtlas(built.cuboids, pal, built.seed, style);
+    const effects = normalizeEffects(Object.assign({}, opts.effects, opts.visual), preset);
+    const visual = C.normalizeVisualDesign(Object.assign({}, opts.visual, opts.effects, {
+      theme: effects.theme, intensity: effects.pulseIntensity, speed: effects.pulseSpeed
+    }));
+    const atlas = paintAtlas(built.cuboids, pal, built.seed, style, visual);
     const bounds = designBounds(built.cuboids);
     const recipe = {
       format: 'vexanium-advanced-armor',
@@ -597,6 +620,7 @@
       atlas: { width: atlas.width, height: atlas.height },
       cuboidCount: built.cuboids.length,
       effects,
+      visual,
       animation: presetKey === 'simbionteParasita'
         ? 'Pulso/aura garantidos no preview e como base para mod/add-on/emissive; resource pack Java vanilla não garante animar a layer da armadura.'
         : undefined,
@@ -618,6 +642,7 @@
       atlasInfo,
       bounds,
       effects,
+      visual,
       recipe
     };
   }
@@ -667,12 +692,24 @@
   }
 
   function drawEffects(data, width, height, project, scale, effects, layer) {
-    if (!effects) return;
+    if (!effects || effects.theme === 'nenhum') return;
     const time = Number(effects.time) || 0;
-    const aura = Math.max(0, Math.min(2, Number(effects.auraIntensity) || 0));
-    const souls = Math.max(0, Math.min(2, Number(effects.soulIntensity) || 0));
+    const intensity = Math.max(0, Math.min(2,
+      Number(effects.intensity == null ? (effects.pulseIntensity == null ? 1 : effects.pulseIntensity) : effects.intensity) || 0));
+    if (intensity <= 0) return;
+    const theme = effects.theme || 'tecnologico';
+    const aura = Math.max(0, Math.min(2,
+      Number(effects.auraIntensity == null ? intensity * 0.45 : effects.auraIntensity) || 0));
+    const souls = Math.max(0, Math.min(2,
+      Number(effects.soulIntensity == null ? intensity : effects.soulIntensity) || 0));
+    const auraColor = theme === 'flamejante' ? [69, 10, 10]
+      : theme === 'magico' ? [30, 27, 75] : [8, 47, 73];
+    const particleColor = theme === 'flamejante' ? [251, 146, 60]
+      : theme === 'magico' ? [103, 232, 249] : [34, 211, 238];
+    const coreColor = theme === 'flamejante' ? [254, 243, 199]
+      : theme === 'magico' ? [245, 208, 254] : [236, 254, 255];
     if (layer === 'aura' && aura > 0) {
-      const count = Math.round(34 * aura);
+      const count = Math.round((theme === 'magico' ? 30 : 18) * aura);
       const origins = [[-6, 25, -5], [6, 25, -5], [0, 19, -6], [-4, 3, -3], [4, 3, -3], [0, 30, -4]];
       for (let i = 0; i < count; i++) {
         const cycle = (time * (0.10 + particleRandom(i, 7) * 0.08) + particleRandom(i, 11)) % 1;
@@ -684,12 +721,14 @@
           origin[2] - cycle * 3
         ]);
         blendDisc(data, width, height, p[0], p[1], scale * (1.5 + cycle * 4.2),
-          [1, 3, 6], 0.46 * aura * (1 - cycle));
+          auraColor, (theme === 'magico' ? 0.42 : 0.22) * aura * (1 - cycle));
       }
     }
     if (layer === 'souls' && souls > 0) {
-      const count = Math.round(30 * souls);
-      const origins = [[0, 19.4, 5], [-6, 24, 2], [6, 24, 2], [-2, 2, 4], [2, 2, 4], [0, 28, 5]];
+      const count = Math.round((theme === 'flamejante' ? 34 : 24) * souls);
+      const origins = theme === 'flamejante'
+        ? [[-7, 12, 3], [7, 12, 3], [-3, 2, 4], [3, 2, 4], [0, 17, 5], [-8, 24, 2], [8, 24, 2]]
+        : [[0, 19.4, 5], [-6, 24, 2], [6, 24, 2], [-2, 2, 4], [2, 2, 4], [0, 28, 5]];
       for (let i = 0; i < count; i++) {
         const cycle = (time * (0.16 + particleRandom(i, 17) * 0.13) + particleRandom(i, 19)) % 1;
         const origin = origins[i % origins.length];
@@ -701,9 +740,9 @@
         ]);
         const alpha = 0.75 * souls * Math.sin(Math.PI * cycle);
         blendDisc(data, width, height, p[0], p[1], scale * (0.8 + cycle * 0.65),
-          [37, 230, 207], alpha);
+          particleColor, alpha);
         blendDisc(data, width, height, p[0], p[1], scale * 0.4,
-          [190, 255, 246], alpha);
+          coreColor, alpha);
       }
     }
   }
@@ -762,7 +801,7 @@
               if (z <= depth[idx]) continue;
               const s = w0 * st[tri[0]][0] + w1 * st[tri[1]][0] + w2 * st[tri[2]][0];
               const t = w0 * st[tri[0]][1] + w1 * st[tri[1]][1] + w2 * st[tri[2]][1];
-              const [r, g, bl, alpha] = sampleAtlas(design.atlas, rects[face], s, t);
+              const [r, g, bl, alpha] = sampleAtlas(opts.atlas || design.atlas, rects[face], s, t);
               if (alpha < 128) continue;
               depth[idx] = z;
               data[idx * 4] = Math.min(255, r * factor);
@@ -792,12 +831,14 @@
       secondary: design.colors.secondary,
       accent: design.colors.accent,
       style: design.style,
-      seed: design.seed
+      seed: design.seed,
+      visual: design.visual
     });
     const pal = design.palette;
     const simulate = (source, layer) => {
       const out = source.slice();
       const mask = C.usedMask(layer);
+      const visual = C.normalizeVisualDesign(design.visual);
       for (let y = 0; y < C.HEIGHT; y++) {
         for (let x = 0; x < C.WIDTH; x++) {
           const i = y * C.WIDTH + x;
@@ -807,20 +848,19 @@
           const lx = x - face.x, ly = y - face.y;
           const current = C.rgbToHex(source[i * 4], source[i * 4 + 1], source[i * 4 + 2]);
           let color = current;
-          if (ly === 0) color = C.shade(current, 0.38);
-          else if (ly === face.h - 1) color = C.shade(current, -0.42);
-          else if (lx === 0) color = C.shade(current, 0.22);
-          else if (lx === face.w - 1) color = C.shade(current, -0.30);
-          else if (ly % 3 === 2) color = C.shade(current, -0.26); // degrau entre placas
-          else if (ly % 3 === 0) color = C.shade(current, 0.16);
-          if ((lx === 1 || lx === face.w - 2) && ly % 3 === 1) color = pal.accentLight; // rebite
+          const bevel = visual.outline / 100;
+          if (ly === 0) color = C.shade(current, 0.22 * bevel + 0.06);
+          else if (ly === face.h - 1) color = C.shade(current, -0.28 * bevel - 0.05);
+          else if (lx === 0) color = C.shade(current, 0.12 * bevel);
+          else if (lx === face.w - 1) color = C.shade(current, -0.18 * bevel);
+          else if (visual.cleanliness < 65 && ly === Math.floor(face.h * 0.62)) {
+            color = C.shade(current, -0.16);
+          }
           if (face.box === 'body' && face.face === 'front' && design.modules.core &&
               lx >= 3 && lx <= 4 && ly >= 4 && ly <= 5) color = pal.accent;
           if (face.box === 'head' && face.face === 'front' && design.modules.visor &&
               ly === 3 && lx >= 1 && lx <= 6) color = pal.accent;
-          if (face.box === 'arm' && ly <= 2 && design.modules.pauldrons) {
-            color = ly === 0 ? pal.light : pal.secondary;
-          }
+          if (face.box === 'arm' && ly === 0 && design.modules.pauldrons) color = pal.light;
           const [r, g, b] = C.hexToRgb(color);
           out[i * 4] = r; out[i * 4 + 1] = g; out[i * 4 + 2] = b; out[i * 4 + 3] = 255;
         }
