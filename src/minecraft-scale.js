@@ -45,9 +45,9 @@
   // Módulos podem passar da silhueta vanilla, mas só até aqui no padrão.
   const ADVANCED_LIMITS = Object.freeze({
     simbionteParasita: { size: [23, 36.5, 15.5], label: 'Simbionte: até 23×36,5×15,5 px' },
-    evangelineMeka: { size: [23, 38.5, 16], label: 'Evangeline Meka: até 23×38,5×16 px (antenas contam na altura)' },
+    evangelineMeka: { size: [21, 34.5, 15], label: 'Evangeline Meka: até 21×34,5×15 px (proporção da referência geométrica)' },
     titan: { size: [24, 36, 17], label: 'Titã: até 24×36×17 px' },
-    recon: { size: [20.5, 38, 15], label: 'Recon: até 20,5×38×15 px (antenas contam na altura)' },
+    recon: { size: [20.5, 37.5, 15], label: 'Recon: até 20,5×37,5×15 px (antenas contam na altura)' },
     paladinTech: { size: [23, 35.5, 15.5], label: 'Paladino Tech: até 23×35,5×15,5 px' },
     semModulos: { size: [19.5, 34.75, 12.5], label: 'Sem módulos: até 19,5×34,75×12,5 px' }
   });

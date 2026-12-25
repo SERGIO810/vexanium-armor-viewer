@@ -149,12 +149,21 @@ Medidas do modelo volumétrico (largura×altura×profundidade, em px):
 
 | Preset | Antes | Depois (recalibrado) |
 |---|---|---|
-| Evangeline Meka | 24,95×41,90×17,20 | **22,10×37,80×14,27** (altura inclui antenas) |
-| Simbionte Parasita | 24,27×37,25×15,60 | **21,54×35,95×13,30** |
-| Titã | 25,45×35,50×19,15 | **22,40×34,63×15,40** |
-| Recon | 19,50×41,40×14,10 | **18,00×37,30×12,20** (altura inclui antenas) |
-| Paladino Tech | 25,08×34,75×14,80 | **22,20×34,13×13,05** |
-| Sem módulos (Meka) | 20,50×34,50×11,60 | **19,00×33,88×10,80** |
+| Evangeline Meka | 24,95×41,90×17,20 | **20,57×33,88×14,27** |
+| Simbionte Parasita | 24,27×37,25×15,60 | **20,59×35,95×13,30** |
+| Titã | 25,45×35,50×19,15 | **20,80×34,63×15,40** |
+| Recon | 19,50×41,40×14,10 | **17,70×36,50×12,20** (altura inclui antenas) |
+| Paladino Tech | 25,08×34,75×14,80 | **20,65×34,13×13,05** |
+| Sem módulos (Meka) | 20,50×34,50×11,60 | **18,50×33,88×10,80** |
+
+A referência geométrica enviada pelo Sergio guiou as proporções: personagem
+em escala normal de Steve, capacete só levemente maior com viseira frontal,
+ombreiras moderadas alinhadas ao topo dos braços, torso com placas mas
+largura próxima do corpo, braços mais grossos porém retos e paralelos
+terminando na altura normal das mãos, cintura/pernas/botas contidas. A
+sensação “Meka” vem de placas, degraus e espessura localizada — não de
+aumentar o personagem inteiro. A imagem foi usada só como referência de
+geometria: nenhuma textura, cor, skin ou pixel dela foi copiado ou embutido.
 
 Para conferir: abra a seção **3 · Design avançado**, compare clássica ×
 volumétrica lado a lado (mesma câmera), olhe o medidor de escala e desligue
