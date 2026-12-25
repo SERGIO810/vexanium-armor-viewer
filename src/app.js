@@ -6,6 +6,7 @@
   const R = window.ArmorReferences;
   const A = window.ArmorAdvanced;
   const S = window.ArmorSymbiont;
+  const SC = window.ArmorScale;
   const $ = id => document.getElementById(id);
 
   const estado = {
@@ -229,10 +230,107 @@
       d.thickness.toLocaleString('pt-BR') + ' px de espessura';
     $('avancado-resumo').textContent =
       `${d.presetLabel}: ${d.cuboids.length} cuboides, atlas 256×256, ` +
-      `largura ${d.bounds.size[0].toFixed(1)} px e altura ${d.bounds.size[1].toFixed(1)} px ` +
-      `(a silhueta vanilla tem cerca de 16×32 px). ` +
+      `medindo ${SC.formatSize(d.bounds.size)} ` +
+      `(armadura clássica/gabarito: ${SC.formatSize(SC.VANILLA_ARMOR.size)}). ` +
       `Módulos ativos: ${d.recipe.modules.length}. Semente “${d.seed}”.`;
+    atualizarLeituraEscala(d);
+    const presetClassico = C.PRESETS[$('preset').value];
+    $('estado-modelo').textContent =
+      `Modelo atual: clássico “${presetClassico ? presetClassico.label : $('preset').value}” · ` +
+      `volumétrico “${d.presetLabel}” (${SC.formatSize(d.bounds.size)}) · semente “${d.seed}”.`;
     return d;
+  }
+
+  // Medidor de escala: vista frontal ortográfica na mesma câmera dos
+  // previews, com gabarito do Steve, grade de 1 bloco e régua em px.
+  function desenharMedidorEscala() {
+    const canvas = $('medidor-escala');
+    if (!canvas || !estado.avancado) return;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+    const escala = SC.frameScale(w, h, 1);
+    const px = x => w / 2 + x * escala;
+    const py = y => h / 2 + (SC.FRAME.centerY - y) * escala;
+    ctx.fillStyle = '#0a1322';
+    ctx.fillRect(0, 0, w, h);
+    // Grade de 1 bloco (16 px) e régua de altura.
+    ctx.strokeStyle = 'rgb(125 211 252 / .28)';
+    ctx.fillStyle = '#9db4d4';
+    ctx.font = '12px system-ui, sans-serif';
+    ctx.lineWidth = 1;
+    for (let gx = -16; gx <= 16; gx += 16) {
+      ctx.beginPath(); ctx.moveTo(px(gx), py(-4)); ctx.lineTo(px(gx), py(40)); ctx.stroke();
+    }
+    for (let gy = 0; gy <= 32; gy += 16) {
+      ctx.beginPath(); ctx.moveTo(px(-15), py(gy)); ctx.lineTo(px(15), py(gy)); ctx.stroke();
+      ctx.fillText(gy + ' px', 8, py(gy) - 4);
+    }
+    ctx.fillText('1 bloco = 16 px', 8, py(38));
+    ctx.fillText('chão (pés em 0)', px(8.5), py(0) - 4);
+    if ($('mostrar-gabarito').checked) {
+      // Silhueta do Steve (corpo base vanilla), sem armadura.
+      ctx.fillStyle = 'rgb(34 211 238 / .16)';
+      ctx.strokeStyle = '#22d3ee';
+      const partes = [
+        [-4, 24, 8, 8], [-4, 12, 8, 12],
+        [-8, 12, 4, 12], [4, 12, 4, 12],
+        [-4, 0, 4, 12], [0, 0, 4, 12]
+      ];
+      for (const [x, y, pw, ph] of partes) {
+        ctx.fillRect(px(x), py(y + ph), pw * escala, ph * escala);
+        ctx.strokeRect(px(x), py(y + ph), pw * escala, ph * escala);
+      }
+      // Contorno da armadura clássica (gabarito com inflate vanilla).
+      ctx.strokeStyle = '#facc15';
+      ctx.setLineDash([6, 4]);
+      ctx.strokeRect(px(SC.VANILLA_ARMOR.min[0]), py(SC.VANILLA_ARMOR.max[1]),
+        SC.VANILLA_ARMOR.size[0] * escala,
+        (SC.VANILLA_ARMOR.max[1] - 0) * escala);
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#facc15';
+      ctx.fillText('clássica 18×33,5 px', px(9.4), py(33.5) + 4);
+      ctx.fillStyle = '#22d3ee';
+      ctx.fillText('Steve 16×32 px', px(-14.8), py(32) - 6);
+    }
+    // Projeção frontal dos cuboides volumétricos + contorno total.
+    const d = estado.avancado;
+    ctx.strokeStyle = 'rgb(244 114 182 / .35)';
+    for (const cuboid of d.cuboids) {
+      const b = A.cuboidBounds(cuboid);
+      ctx.strokeRect(px(b.min[0]), py(b.max[1]),
+        (b.max[0] - b.min[0]) * escala, (b.max[1] - b.min[1]) * escala);
+    }
+    ctx.strokeStyle = '#f472b6';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(px(d.bounds.min[0]), py(d.bounds.max[1]),
+      d.bounds.size[0] * escala, d.bounds.size[1] * escala);
+    ctx.lineWidth = 1;
+    ctx.fillStyle = '#f9a8d4';
+    ctx.fillText('volumétrico ' + SC.formatSize(d.bounds.size).split(' (')[0],
+      Math.max(8, px(d.bounds.min[0])), Math.max(14, py(d.bounds.max[1]) - 6));
+  }
+
+  function atualizarLeituraEscala(d) {
+    const over = SC.overflowVsVanilla(d.bounds);
+    const fmt = v => v.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+    $('escala-leitura').textContent =
+      `Volumétrico: ${SC.formatSize(d.bounds.size)} (largura×altura×profundidade). ` +
+      `Steve base: ${SC.formatSize(SC.VANILLA_BODY.size)}; ` +
+      `armadura clássica: ${SC.formatSize(SC.VANILLA_ARMOR.size)} ` +
+      `(topo do capacete em 33,5 px; jogador em jogo ≈ 1,8 bloco de altura). ` +
+      `Limite declarado: ${d.recipe.scale.limit}.`;
+    const partes = [];
+    if (over.width > 0.01) partes.push(`+${fmt(over.width)} px de largura total`);
+    if (over.top > 0.01) partes.push(`+${fmt(over.top)} px acima do capacete clássico`);
+    if (over.front > 0.01) partes.push(`+${fmt(over.front)} px para a frente`);
+    if (over.back > 0.01) partes.push(`+${fmt(over.back)} px para trás`);
+    $('escala-aviso').textContent = !d.recipe.scale.withinDeclaredLimit
+      ? '⚠ Acima do limite declarado deste preset: reduza a espessura ou desligue módulos.'
+      : partes.length
+        ? 'Módulos passam da silhueta vanilla: ' + partes.join(', ') +
+          '. É o extra medido do design — o corpo continua o mesmo Steve.'
+        : 'Dentro da silhueta da armadura clássica.';
+    desenharMedidorEscala();
   }
 
   function desenharAvancado() {
@@ -248,6 +346,7 @@
     });
     canvas.getContext('2d').putImageData(
       new ImageData(render.data, render.width, render.height), 0, 0);
+    desenharMedidorEscala();
     const atlas = $('avancado-atlas');
     atlas.getContext('2d').putImageData(new ImageData(
       new Uint8ClampedArray(estado.avancado.atlas.data), 256, 256), 0, 0);
@@ -625,7 +724,6 @@
     status(`Pacote Java exportado: ${p.pack} (layers 64×32 + ícones 16×16).`);
   }
   $('exp-pack').addEventListener('click', baixarPack);
-  $('btn-pack').addEventListener('click', baixarPack);
 
   // Modelo pronto 3D: arrastar gira, roda dá zoom, botões fixam a vista.
   const canvasesModelo = [$('modelo-3d'), $('comparacao-atual'), $('comparacao-referencia'), $('avancado-classica'), $('avancado-modelo')];
@@ -732,6 +830,7 @@
     avancadoStatus('Preset volumétrico aplicado: ' + estado.avancado.presetLabel + '.');
   });
   $('espessura').addEventListener('input', () => { atualizarAvancado(); desenharAvancado(); });
+  $('mostrar-gabarito').addEventListener('change', desenharMedidorEscala);
   $('modulos-avancados').addEventListener('change', () => { atualizarAvancado(); desenharAvancado(); });
   for (const id of ['cor-primaria', 'cor-secundaria', 'cor-acento', 'estilo', 'semente']) {
     $(id).addEventListener('input', () => { atualizarAvancado(); desenharAvancado(); });

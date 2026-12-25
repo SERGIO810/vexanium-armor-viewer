@@ -23,6 +23,9 @@
   const M = typeof module !== 'undefined' && module.exports
     ? require('./model3d.js')
     : global.ArmorModel3D;
+  const SC = typeof module !== 'undefined' && module.exports
+    ? require('./minecraft-scale.js')
+    : global.ArmorScale;
 
   const ATLAS_SIZE = 256;
 
@@ -49,7 +52,7 @@
     simbionteParasita: {
       label: '★ Simbionte Parasita — Alma do Warden',
       primary: '#052a33', secondary: '#020a0e', accent: '#25e6cf',
-      style: 'simbionte', thickness: 1.6,
+      style: 'simbionte', thickness: 1.25,
       modules: ['pauldrons', 'core', 'gauntlets', 'kneePads', 'waistSkirts',
         'reinforcedBoots', 'backFins', 'maw', 'ribcage', 'tentacles',
         'soulVeins', 'clawBoots', 'tornSkirts'],
@@ -58,33 +61,36 @@
     evangelineMeka: {
       label: 'Evangeline Meka · ASJ NET',
       primary: '#1e40af', secondary: '#0f172a', accent: '#22d3ee',
-      style: 'runas', thickness: 1.5,
+      style: 'runas', thickness: 1.25,
       modules: ['pauldrons', 'jetpack', 'core', 'antennae', 'visor', 'gauntlets', 'kneePads', 'waistSkirts', 'reinforcedBoots', 'backFins']
     },
     titan: {
       label: 'Titã',
       primary: '#475569', secondary: '#1f2937', accent: '#fb923c',
-      style: 'placas', thickness: 2.4,
+      style: 'placas', thickness: 2,
       modules: ['pauldrons', 'jetpack', 'core', 'visor', 'gauntlets', 'kneePads', 'waistSkirts', 'reinforcedBoots']
     },
     recon: {
       label: 'Recon',
       primary: '#0f766e', secondary: '#111827', accent: '#a3e635',
-      style: 'listras', thickness: 0.9,
+      style: 'listras', thickness: 0.75,
       modules: ['core', 'antennae', 'visor', 'kneePads', 'reinforcedBoots', 'backFins']
     },
     paladinTech: {
       label: 'Paladino Tech',
       primary: '#e5e7eb', secondary: '#334155', accent: '#facc15',
-      style: 'placas', thickness: 1.7,
+      style: 'placas', thickness: 1.5,
       modules: ['pauldrons', 'core', 'visor', 'gauntlets', 'kneePads', 'waistSkirts', 'reinforcedBoots', 'backFins']
     }
   });
 
+  // Espessura em px Minecraft sobre o corpo vanilla. O teto de 2,5 px
+  // evita o efeito "personagem gigante": mesmo no máximo, o casco fica
+  // a poucos px da silhueta clássica (inflate vanilla = 1 px).
   function clampThickness(value) {
-    const n = Number(value == null ? 1.5 : value);
-    if (!Number.isFinite(n)) return 1.5;
-    return Math.max(0.5, Math.min(3, Math.round(n * 4) / 4));
+    const n = Number(value == null ? 1.25 : value);
+    if (!Number.isFinite(n)) return 1.25;
+    return Math.max(0.5, Math.min(2.5, Math.round(n * 4) / 4));
   }
 
   function normalizeModules(modules, preset) {
@@ -185,8 +191,8 @@
 
     // Cascos principais com espessura real (inflate vira dimensão).
     add('helmet_shell', 'Capacete volumétrico', 'capacete', [0, 28, 0], [8 + 2 * t, 8 + 2 * t, 8 + 2 * t], 'primary');
-    add('helmet_crown_plate', 'Placa superior do capacete', 'capacete', [0, 32 + t + 0.5, 0], [6 + t, 1, 6 + t], 'secondary');
-    add('helmet_chin_guard', 'Proteção de queixo', 'capacete', [0, 24.2, 4 + t], [6, 2.2, 1.2], 'secondary');
+    add('helmet_crown_plate', 'Placa superior do capacete', 'capacete', [0, 32 + t + 0.25, 0], [6 + t, 0.75, 6 + t], 'secondary');
+    add('helmet_chin_guard', 'Proteção de queixo', 'capacete', [0, 24.2, 3.8 + t], [6, 2.2, 1], 'secondary');
     add('chest_shell', 'Peitoral volumétrico', 'peitoral', [0, 18.5, 0], [8 + 2 * t, 11, 4 + 2 * t], 'primary');
     add('abdomen_shell', 'Abdômen segmentado', 'peitoral', [0, 12.7, 0], [7 + 1.5 * t, 3.4, 3.6 + 1.5 * t], 'secondary');
     add('pelvis_shell', 'Cintura volumétrica', 'cintura', [0, 10.8, 0], [8 + 1.6 * t, 3, 4 + 1.6 * t], 'secondary');
@@ -196,25 +202,25 @@
       const y = 21.5 - i * 3.1;
       const w = 7.6 - i * 0.7 + jitter() * 0.4;
       add('chest_front_plate_' + i, 'Placa frontal ' + (i + 1), 'peitoral',
-        [0, y, 2 + t + 0.55 + i * 0.18], [w, 2.5, 1.1], i === 1 ? 'secondary' : 'primary');
+        [0, y, 2 + t + 0.35 + i * 0.12], [w, 2.5, 0.9], i === 1 ? 'secondary' : 'primary');
       add('chest_back_plate_' + i, 'Placa das costas ' + (i + 1), 'peitoral',
-        [0, y, -2 - t - 0.55 - i * 0.18], [w, 2.5, 1.1], i === 1 ? 'primary' : 'secondary');
+        [0, y, -2 - t - 0.35 - i * 0.12], [w, 2.5, 0.9], i === 1 ? 'primary' : 'secondary');
     }
     for (const s of sides) {
       add('chest_side_plate_' + s.key.toLowerCase(), 'Placa lateral ' + s.label, 'peitoral',
-        [s.sign * (4 + t + 0.45), 18.5, 0], [0.9, 8.5, 4.6], 'secondary');
+        [s.sign * (4 + t + 0.2), 18.5, 0], [0.7, 8.5, 4.6], 'secondary');
       add('arm_shell_' + s.key.toLowerCase(), 'Braço volumétrico ' + s.label, 'bracos',
         [s.sign * 6, 18, 0], [4 + 2 * t, 12, 4 + 2 * t], 'primary');
       add('forearm_plate_' + s.key.toLowerCase(), 'Placa do antebraço ' + s.label, 'bracos',
-        [s.sign * (6 + 2 + t + 0.35), 15, 0], [0.8, 6.5, 4.4], 'secondary');
+        [s.sign * (8 + t - 0.1), 15, 0], [0.7, 6.5, 4.4], 'secondary');
       add('leg_shell_' + s.key.toLowerCase(), 'Perna volumétrica ' + s.label, 'pernas',
         [s.sign * 2, 6, 0], [4 + 1.7 * t, 12, 4 + 1.7 * t], 'primary');
       add('thigh_plate_' + s.key.toLowerCase(), 'Placa da coxa ' + s.label, 'pernas',
-        [s.sign * 2, 8.8, 2 + 0.85 * t + 0.45], [4.4, 4.6, 0.9], 'secondary');
+        [s.sign * 2, 8.8, 2 + 0.85 * t + 0.3], [4.4, 4.6, 0.8], 'secondary');
       add('shin_plate_' + s.key.toLowerCase(), 'Placa da canela ' + s.label, 'pernas',
-        [s.sign * 2, 3.2, 2 + 0.85 * t + 0.5], [4.6, 5.2, 1], 'primary');
+        [s.sign * 2, 3.2, 2 + 0.85 * t + 0.35], [4.6, 5.2, 0.9], 'primary');
       add('boot_base_' + s.key.toLowerCase(), 'Bota ' + s.label, 'botas',
-        [s.sign * 2, 1.1, 0.7], [4.8 + t, 2.2, 6.4 + t], 'secondary');
+        [s.sign * 2, 1.1, 0.5], [4.6 + 0.7 * t, 2.2, 5.8 + 0.7 * t], 'secondary');
     }
 
     if (modules.pauldrons) {
@@ -223,75 +229,75 @@
         for (let i = 0; i < 3; i++) {
           add('pauldron_' + s.key.toLowerCase() + '_' + i,
             'Ombreira ' + s.label + ' camada ' + (i + 1), 'modulos',
-            [s.sign * (7.2 + i * 1.15), 24.6 - i * 1.55, 0],
-            [(6.8 - i * 0.8 + t * 0.5) * asym, 2.2 * asym, 7.2 - i * 0.7], i === 1 ? 'secondary' : 'primary', 'pauldrons');
+            [s.sign * (6.9 + i * 0.85), 24.6 - i * 1.55, 0],
+            [(5.6 - i * 0.6 + t * 0.4) * asym, 2 * asym, 6.4 - i * 0.6], i === 1 ? 'secondary' : 'primary', 'pauldrons');
         }
         if (opts.preset === 'simbionteParasita') {
           add('pauldron_spike_' + s.key.toLowerCase(), 'Espinho da ombreira ' + s.label, 'modulos',
-            [s.sign * 9.6, 27.4 + (s.sign > 0 ? 0.8 : 0), -1.8], [0.9, 3.8, 0.9], 'bone', 'pauldrons');
+            [s.sign * 8.8, 26.8 + (s.sign > 0 ? 0.6 : 0), -1.8], [0.9, 3.2, 0.9], 'bone', 'pauldrons');
         }
         add('pauldron_light_' + s.key.toLowerCase(), 'Luz da ombreira ' + s.label, 'modulos',
-          [s.sign * 9.8, 25.2, 3.2], [1.4, 1, 0.7], 'accent', 'pauldrons');
+          [s.sign * 9.4, 25.2, 3], [1.2, 1, 0.7], 'accent', 'pauldrons');
       }
     }
 
     if (modules.jetpack) {
-      add('jetpack_body', 'Mochila / jetpack', 'modulos', [0, 19, -5.2 - t], [8.5, 10.5, 3.2], 'primary', 'jetpack');
-      add('jetpack_back_panel', 'Painel traseiro do jetpack', 'modulos', [0, 19.4, -7 - t], [4.8, 7.6, 0.7], 'secondary', 'jetpack');
-      add('jetpack_core_light', 'Luz central do jetpack', 'modulos', [0, 20.2, -7.6 - t], [1.8, 3.8, 0.5], 'accent', 'jetpack');
-      add('jetpack_top', 'Topo do jetpack', 'modulos', [0, 24.8, -5.2 - t], [7, 1.6, 3.8], 'primary', 'jetpack');
+      add('jetpack_body', 'Mochila / jetpack', 'modulos', [0, 19, -4.6 - t * 0.5], [7.6, 9.8, 2.6], 'primary', 'jetpack');
+      add('jetpack_back_panel', 'Painel traseiro do jetpack', 'modulos', [0, 19.4, -6.1 - t * 0.5], [4.8, 7.6, 0.6], 'secondary', 'jetpack');
+      add('jetpack_core_light', 'Luz central do jetpack', 'modulos', [0, 20.2, -6.55 - t * 0.5], [1.8, 3.8, 0.5], 'accent', 'jetpack');
+      add('jetpack_top', 'Topo do jetpack', 'modulos', [0, 24.4, -4.6 - t * 0.5], [6.6, 1.4, 3.2], 'primary', 'jetpack');
       for (const s of sides) {
         add('jetpack_tank_' + s.key.toLowerCase(), 'Tanque ' + s.label, 'modulos',
-          [s.sign * 3.1, 19.2, -7.3 - t], [2.5, 8.5, 2.5], 'primary', 'jetpack');
+          [s.sign * 3.1, 19.2, -6.2 - t * 0.5], [2.2, 8.5, 2.2], 'primary', 'jetpack');
         add('jetpack_nozzle_' + s.key.toLowerCase(), 'Bocal ' + s.label, 'modulos',
-          [s.sign * 3.1, 13.4, -7.3 - t], [3.1, 2.4, 3.1], 'dark', 'jetpack');
+          [s.sign * 3.1, 13.6, -6.2 - t * 0.5], [2.8, 2.2, 2.8], 'dark', 'jetpack');
         add('jetpack_light_' + s.key.toLowerCase(), 'Luz do jetpack ' + s.label, 'modulos',
-          [s.sign * 3.1, 22.8, -8.8 - t], [1.5, 1.2, 0.5], 'accent', 'jetpack');
+          [s.sign * 3.1, 22.8, -7.5 - t * 0.5], [1.5, 1.2, 0.5], 'accent', 'jetpack');
       }
     }
 
     if (modules.core) {
-      add('core_housing', 'Carcaça do núcleo', 'modulos', [0, 19.4, 3.2 + t], [4.6, 4.6, 1.2], 'dark', 'core');
-      add('core_crystal', 'Núcleo de energia', 'modulos', [0, 19.4, 4 + t], [2.7, 2.7, 1.1], 'accent', 'core');
-      add('core_crystal_inner', 'Centro do núcleo', 'modulos', [0, 19.4, 4.7 + t], [1.3, 1.3, 0.8], 'accentLight', 'core');
-      add('core_conduit_top', 'Condutor superior do núcleo', 'modulos', [0, 22.4, 3.1 + t], [1, 2, 0.7], 'accent', 'core');
-      add('core_conduit_bottom', 'Condutor inferior do núcleo', 'modulos', [0, 16.4, 3.1 + t], [1, 2, 0.7], 'accent', 'core');
+      add('core_housing', 'Carcaça do núcleo', 'modulos', [0, 19.4, 3 + t], [4.6, 4.6, 1], 'dark', 'core');
+      add('core_crystal', 'Núcleo de energia', 'modulos', [0, 19.4, 3.7 + t], [2.7, 2.7, 1], 'accent', 'core');
+      add('core_crystal_inner', 'Centro do núcleo', 'modulos', [0, 19.4, 4.1 + t], [1.3, 1.3, 0.8], 'accentLight', 'core');
+      add('core_conduit_top', 'Condutor superior do núcleo', 'modulos', [0, 22.4, 2.7 + t], [1, 2, 0.7], 'accent', 'core');
+      add('core_conduit_bottom', 'Condutor inferior do núcleo', 'modulos', [0, 16.4, 2.7 + t], [1, 2, 0.7], 'accent', 'core');
     }
 
     if (modules.antennae) {
       for (const s of sides) {
-        const h = 6.5 + Math.max(0, jitter()) + (s.sign > 0 ? 1 : 0);
+        const h = 3.6 + Math.max(0, jitter()) + (s.sign > 0 ? 0.6 : 0);
         add('antenna_' + s.key.toLowerCase(), 'Antena ' + s.label, 'modulos',
-          [s.sign * (4.6 + t * 0.4), 32 + t + h / 2, -1.5], [0.55, h, 0.55], 'dark', 'antennae');
+          [s.sign * (4.4 + t * 0.4), 32 + t + h / 2 - 0.4, -1.5], [0.55, h, 0.55], 'dark', 'antennae');
         add('antenna_tip_' + s.key.toLowerCase(), 'Sensor da antena ' + s.label, 'modulos',
-          [s.sign * (4.6 + t * 0.4), 32 + t + h + 0.45, -1.5], [1.15, 0.9, 1.15], 'accent', 'antennae');
+          [s.sign * (4.4 + t * 0.4), 32 + t + h - 0.1, -1.5], [1.15, 0.9, 1.15], 'accent', 'antennae');
         add('ear_sensor_' + s.key.toLowerCase(), 'Sensor lateral ' + s.label, 'modulos',
-          [s.sign * (4.7 + t), 28.8, 0], [1, 3.2, 3.4], 'secondary', 'antennae');
+          [s.sign * (4.4 + t), 28.8, 0], [0.9, 3.2, 3.4], 'secondary', 'antennae');
       }
     }
 
     if (modules.visor) {
-      add('visor_brow', 'Viseira reforçada', 'modulos', [0, 29.6, 4.4 + t], [8.6, 1.7, 1.3], 'dark', 'visor');
-      add('visor_glass', 'Vidro da viseira', 'modulos', [0, 28.2, 4.35 + t], [7.2, 1.5, 0.8], 'accent', 'visor');
+      add('visor_brow', 'Viseira reforçada', 'modulos', [0, 29.6, 4.1 + t], [8.4, 1.7, 1.1], 'dark', 'visor');
+      add('visor_glass', 'Vidro da viseira', 'modulos', [0, 28.2, 4.05 + t], [7.2, 1.5, 0.8], 'accent', 'visor');
       for (const s of sides) {
         add('visor_guard_' + s.key.toLowerCase(), 'Guarda da viseira ' + s.label, 'modulos',
-          [s.sign * (4.5 + t), 28.6, 2.8], [1, 3.6, 3.8], 'secondary', 'visor');
+          [s.sign * (4.3 + t), 28.6, 2.6], [0.9, 3.6, 3.6], 'secondary', 'visor');
       }
     }
 
     if (modules.gauntlets) {
       for (const s of sides) {
         add('gauntlet_' + s.key.toLowerCase(), 'Manopla ' + s.label, 'modulos',
-          [s.sign * 6, 11.4, 0.3], [5.8 + t, 4.8, 5.8 + t], 'secondary', 'gauntlets');
+          [s.sign * 6, 11.4, 0.3], [5.2 + t, 4.8, 5.2 + t], 'secondary', 'gauntlets');
         add('gauntlet_knuckles_' + s.key.toLowerCase(), 'Nós da manopla ' + s.label, 'modulos',
-          [s.sign * 6, 10.2, 3.2 + t * 0.5], [5.2, 1.6, 1.2], 'primary', 'gauntlets');
+          [s.sign * 6, 10.2, 2.9 + t * 0.4], [5, 1.6, 1.1], 'primary', 'gauntlets');
         add('gauntlet_light_' + s.key.toLowerCase(), 'Luz da manopla ' + s.label, 'modulos',
-          [s.sign * (8.8 + t * 0.5), 12.2, 0], [0.6, 1.4, 2.2], 'accent', 'gauntlets');
+          [s.sign * (8.4 + t * 0.4), 12.2, 0], [0.6, 1.4, 2.2], 'accent', 'gauntlets');
         if (opts.preset === 'simbionteParasita') {
           for (let claw = -1; claw <= 1; claw++) {
             add('gauntlet_claw_' + s.key.toLowerCase() + '_' + (claw + 1),
               'Garra da manopla ' + s.label, 'modulos',
-              [s.sign * 6 + claw * 1.7, 8.4, 1.8], [0.75, 3.2, 0.75], 'bone', 'gauntlets');
+              [s.sign * 6 + claw * 1.7, 8.8, 1.8], [0.75, 2.6, 0.75], 'bone', 'gauntlets');
           }
         }
       }
@@ -300,9 +306,9 @@
     if (modules.kneePads) {
       for (const s of sides) {
         add('knee_pad_' + s.key.toLowerCase(), 'Joelheira ' + s.label, 'modulos',
-          [s.sign * 2, 6.1, 3.1 + t], [4.9, 3.6, 1.5], 'secondary', 'kneePads');
+          [s.sign * 2, 6.1, 2.8 + t], [4.8, 3.6, 1.4], 'secondary', 'kneePads');
         add('knee_core_' + s.key.toLowerCase(), 'Centro da joelheira ' + s.label, 'modulos',
-          [s.sign * 2, 6.1, 4 + t], [1.7, 1.7, 0.8], 'accent', 'kneePads');
+          [s.sign * 2, 6.1, 3.6 + t], [1.7, 1.7, 0.8], 'accent', 'kneePads');
       }
     }
 
@@ -311,52 +317,52 @@
         for (let i = 0; i < 3; i++) {
           add('waist_skirt_' + s.key.toLowerCase() + '_' + i,
             'Saia lateral ' + s.label + ' placa ' + (i + 1), 'modulos',
-            [s.sign * (5.1 + i * 0.75), 9.4 - i * 2.05, 0],
+            [s.sign * (5 + i * 0.6), 9.4 - i * 2.05, 0],
             [1.15, 3.4, 6.4 - i * 0.55], i === 1 ? 'primary' : 'secondary', 'waistSkirts');
         }
       }
-      add('waist_skirt_front', 'Placa frontal da cintura', 'modulos', [0, 8.8, 3.2 + t * 0.5], [5.4, 4.4, 1], 'primary', 'waistSkirts');
-      add('waist_skirt_back', 'Placa traseira da cintura', 'modulos', [0, 8.8, -3.2 - t * 0.5], [5.4, 4.4, 1], 'secondary', 'waistSkirts');
+      add('waist_skirt_front', 'Placa frontal da cintura', 'modulos', [0, 8.8, 2.9 + t * 0.4], [5.4, 4.4, 1], 'primary', 'waistSkirts');
+      add('waist_skirt_back', 'Placa traseira da cintura', 'modulos', [0, 8.8, -2.9 - t * 0.4], [5.4, 4.4, 1], 'secondary', 'waistSkirts');
     }
 
     if (modules.reinforcedBoots) {
       for (const s of sides) {
         add('boot_toe_' + s.key.toLowerCase(), 'Biqueira reforçada ' + s.label, 'modulos',
-          [s.sign * 2, 1.25, 4.4 + t * 0.4], [5.4, 2.5, 2.4], 'primary', 'reinforcedBoots');
+          [s.sign * 2, 1.25, 3.9 + t * 0.3], [5.2, 2.5, 2.2], 'primary', 'reinforcedBoots');
         add('boot_heel_' + s.key.toLowerCase(), 'Calcanhar reforçado ' + s.label, 'modulos',
-          [s.sign * 2, 1.1, -3.4], [5.2, 2.2, 1.8], 'dark', 'reinforcedBoots');
+          [s.sign * 2, 1.1, -3], [5, 2.2, 1.6], 'dark', 'reinforcedBoots');
         add('boot_fin_' + s.key.toLowerCase(), 'Aleta da bota ' + s.label, 'modulos',
-          [s.sign * (5 + t * 0.4), 3.4, -1.6], [0.75, 4.6, 3.4], 'secondary', 'reinforcedBoots');
+          [s.sign * (4.45 + t * 0.3), 3.2, -1.6], [0.7, 4.2, 3.2], 'secondary', 'reinforcedBoots');
         add('boot_light_' + s.key.toLowerCase(), 'Luz da bota ' + s.label, 'modulos',
-          [s.sign * 2, 2.15, 5.8 + t * 0.4], [2.4, 0.8, 0.5], 'accent', 'reinforcedBoots');
+          [s.sign * 2, 2.15, 5.05 + t * 0.3], [2.4, 0.8, 0.5], 'accent', 'reinforcedBoots');
       }
     }
 
     if (modules.backFins) {
       for (const s of sides) {
-        const h = 11 + Math.max(0, jitter() * 2);
+        const h = 8.5 + Math.max(0, jitter());
         add('back_fin_' + s.key.toLowerCase(), 'Aleta das costas ' + s.label, 'modulos',
-          [s.sign * (5.4 + t * 0.4), 23.5, -4.6 - t * 0.4], [0.85, h, 4.8], 'primary', 'backFins');
+          [s.sign * (5.1 + t * 0.3), 22.8, -4.1 - t * 0.3], [0.8, h, 4.2], 'primary', 'backFins');
         add('back_fin_edge_' + s.key.toLowerCase(), 'Borda luminosa da aleta ' + s.label, 'modulos',
-          [s.sign * (5.4 + t * 0.4), 23.5 + h / 2 - 0.6, -6.9 - t * 0.4], [0.95, 1.2, 0.7], 'accent', 'backFins');
+          [s.sign * (5.1 + t * 0.3), 22.8 + h / 2 - 0.6, -6.1 - t * 0.3], [0.9, 1.2, 0.7], 'accent', 'backFins');
       }
     }
 
     if (modules.maw) {
-      add('maw_dark', 'Boca escura do capacete', 'simbionte', [0, 25.4, 4.35 + t], [5.6, 3.4, 0.9], 'maw', 'maw');
-      add('maw_eye_right', 'Olho de alma direito', 'simbionte', [-2.1, 29.2, 4.45 + t], [1.5, 1.1, 0.65], 'soul', 'maw');
-      add('maw_eye_left', 'Olho de alma esquerdo', 'simbionte', [2.1, 29.2, 4.45 + t], [1.5, 1.1, 0.65], 'soul', 'maw');
+      add('maw_dark', 'Boca escura do capacete', 'simbionte', [0, 25.4, 4.1 + t], [5.6, 3.4, 0.9], 'maw', 'maw');
+      add('maw_eye_right', 'Olho de alma direito', 'simbionte', [-2.1, 29.2, 4.2 + t], [1.5, 1.1, 0.65], 'soul', 'maw');
+      add('maw_eye_left', 'Olho de alma esquerdo', 'simbionte', [2.1, 29.2, 4.2 + t], [1.5, 1.1, 0.65], 'soul', 'maw');
       for (let i = -2; i <= 2; i++) {
         add('maw_tooth_top_' + (i + 2), 'Dente superior da maw', 'simbionte',
-          [i * 1.25, 27.35, 4.75 + t], [0.72, 1.5 - Math.abs(i) * 0.18, 0.65], 'bone', 'maw');
+          [i * 1.25, 27.35, 4.5 + t], [0.72, 1.5 - Math.abs(i) * 0.18, 0.65], 'bone', 'maw');
         add('maw_tooth_bottom_' + (i + 2), 'Dente inferior da maw', 'simbionte',
-          [i * 1.25, 23.65, 4.75 + t], [0.72, 1.35 - Math.abs(i) * 0.15, 0.65], 'bone', 'maw');
+          [i * 1.25, 23.65, 4.5 + t], [0.72, 1.35 - Math.abs(i) * 0.15, 0.65], 'bone', 'maw');
       }
       for (const s of sides) {
         add('maw_fang_' + s.key.toLowerCase(), 'Presa lateral da maw ' + s.label, 'simbionte',
-          [s.sign * 3.25, 25.5, 4.7 + t], [0.85, 3.4, 0.7], 'bone', 'maw');
+          [s.sign * 3.25, 25.5, 4.45 + t], [0.85, 3.4, 0.7], 'bone', 'maw');
         add('helmet_horn_' + s.key.toLowerCase(), 'Chifre de casca ' + s.label, 'simbionte',
-          [s.sign * (4.4 + t * 0.35), 33.2 + t, -1.2], [0.85, 4.2 + (s.sign > 0 ? 0.9 : 0), 0.85], 'bone', 'maw');
+          [s.sign * (4.2 + t * 0.35), 32.7 + t, -1.2], [0.85, 3.4 + (s.sign > 0 ? 0.6 : 0), 0.85], 'bone', 'maw');
       }
     }
 
@@ -366,18 +372,18 @@
         const w = 3.7 - Math.abs(i - 2) * 0.32;
         for (const s of sides) {
           add('rib_' + s.key.toLowerCase() + '_' + i, 'Costela ' + s.label + ' ' + (i + 1), 'simbionte',
-            [s.sign * (1.35 + w / 2), y, 3.15 + t], [w, 0.78, 0.72], 'bone', 'ribcage');
+            [s.sign * (1.35 + w / 2), y, 2.95 + t], [w, 0.78, 0.72], 'bone', 'ribcage');
           add('rib_tip_' + s.key.toLowerCase() + '_' + i, 'Ponta da costela ' + s.label, 'simbionte',
-            [s.sign * (4.25 - i * 0.12), y - 0.55, 2.9 + t], [0.72, 1.35, 0.68], 'bone', 'ribcage');
+            [s.sign * (4.25 - i * 0.12), y - 0.55, 2.7 + t], [0.72, 1.35, 0.68], 'bone', 'ribcage');
         }
       }
-      add('soul_core_outer', 'Núcleo de alma do peito', 'simbionte', [0, 19.35, 3.95 + t], [3.1, 4.1, 1], 'soul', 'ribcage');
-      add('soul_core_inner', 'Centro pulsante da alma', 'simbionte', [0, 19.35, 4.65 + t], [1.55, 2.35, 0.8], 'soulLight', 'ribcage');
+      add('soul_core_outer', 'Núcleo de alma do peito', 'simbionte', [0, 19.35, 3.7 + t], [3.1, 4.1, 1], 'soul', 'ribcage');
+      add('soul_core_inner', 'Centro pulsante da alma', 'simbionte', [0, 19.35, 4.35 + t], [1.55, 2.35, 0.8], 'soulLight', 'ribcage');
       for (let i = 0; i < 5; i++) {
         add('spine_bone_' + i, 'Vértebra das costas ' + (i + 1), 'simbionte',
-          [0, 22.4 - i * 2.15, -3.25 - t], [1.65, 1.25, 0.75], 'bone', 'ribcage');
+          [0, 22.4 - i * 2.15, -2.9 - t], [1.65, 1.25, 0.75], 'bone', 'ribcage');
       }
-      add('soul_spine_light', 'Veia de alma da coluna', 'simbionte', [0, 18.2, -3.75 - t], [0.72, 8.6, 0.55], 'soul', 'ribcage');
+      add('soul_spine_light', 'Veia de alma da coluna', 'simbionte', [0, 18.2, -3.35 - t], [0.72, 8.6, 0.55], 'soul', 'ribcage');
     }
 
     if (modules.tentacles) {
@@ -389,15 +395,15 @@
             const bend = Math.sin(i * 0.85 + chain) * 1.15;
             add('tentacle_' + s.key.toLowerCase() + '_' + chain + '_' + i,
               'Tentáculo ' + s.label + ' segmento ' + (i + 1), 'simbionte',
-              [s.sign * (6.4 + chain * 1.7 + i * 0.62), 25.2 - i * 1.72 + bend * 0.22,
-               -3.4 - chain * 1.15 - i * 0.28],
+              [s.sign * (5.9 + chain * 1.4 + i * 0.5), 24.6 - i * 1.55 + bend * 0.22,
+               -3.1 - chain - i * 0.22],
               [1.12 - i * 0.09, 1.9, 1.12 - i * 0.09],
               i % 2 ? 'secondary' : 'primary', 'tentacles');
           }
           add('tentacle_tip_' + s.key.toLowerCase() + '_' + chain,
             'Ponta luminosa do tentáculo ' + s.label, 'simbionte',
-            [s.sign * (6.4 + chain * 1.7 + segments * 0.62), 25.2 - segments * 1.72,
-             -3.4 - chain * 1.15 - segments * 0.28],
+            [s.sign * (5.9 + chain * 1.4 + segments * 0.5), 24.6 - segments * 1.55,
+             -3.1 - chain - segments * 0.22],
             [0.82, 1.25, 0.82], 'soul', 'tentacles');
         }
       }
@@ -406,13 +412,13 @@
     if (modules.soulVeins) {
       for (const s of sides) {
         add('soul_vein_arm_' + s.key.toLowerCase(), 'Veia de alma do braço ' + s.label, 'simbionte',
-          [s.sign * 6, 17.4, 2.25 + t], [0.72, 9.6, 0.55], 'soul', 'soulVeins');
+          [s.sign * 6, 17.4, 2.05 + t], [0.72, 9.6, 0.55], 'soul', 'soulVeins');
         add('soul_vein_arm_branch_' + s.key.toLowerCase(), 'Ramo da veia do braço ' + s.label, 'simbionte',
-          [s.sign * 7.25, 15.2, 2.2 + t], [0.55, 4.8, 0.5], 'soul', 'soulVeins');
+          [s.sign * 7.25, 15.2, 2 + t], [0.55, 4.8, 0.5], 'soul', 'soulVeins');
         add('soul_vein_leg_' + s.key.toLowerCase(), 'Veia de alma da perna ' + s.label, 'simbionte',
           [s.sign * 2, 6.2, 2.75 + t * 0.85], [0.68, 9.8, 0.55], 'soul', 'soulVeins');
         add('soul_vein_chest_' + s.key.toLowerCase(), 'Veia de alma do peito ' + s.label, 'simbionte',
-          [s.sign * 3.15, 17.1, 3.35 + t], [0.58, 6.4, 0.5], 'soul', 'soulVeins');
+          [s.sign * 3.15, 17.1, 3.15 + t], [0.58, 6.4, 0.5], 'soul', 'soulVeins');
       }
     }
 
@@ -421,10 +427,10 @@
         for (let claw = -1; claw <= 1; claw++) {
           add('boot_claw_' + s.key.toLowerCase() + '_' + (claw + 1),
             'Garra da bota ' + s.label, 'simbionte',
-            [s.sign * 2 + claw * 1.65, 0.85, 5.9 + t * 0.4], [0.78, 1.35, 2.5], 'bone', 'clawBoots');
+            [s.sign * 2 + claw * 1.65, 0.85, 5 + t * 0.3], [0.78, 1.35, 2.2], 'bone', 'clawBoots');
         }
         add('boot_soul_light_' + s.key.toLowerCase(), 'Alma da bota ' + s.label, 'simbionte',
-          [s.sign * 2, 2.55, 4.9 + t * 0.4], [1.35, 0.72, 0.55], 'soul', 'clawBoots');
+          [s.sign * 2, 2.55, 4.5 + t * 0.3], [1.35, 0.72, 0.55], 'soul', 'clawBoots');
       }
     }
 
@@ -432,7 +438,7 @@
       for (let i = -3; i <= 3; i++) {
         const len = 2.1 + ((i + 5) % 3) * 0.75 + (i === 2 ? 0.8 : 0);
         add('torn_skirt_front_' + (i + 3), 'Tira rasgada frontal da cintura', 'simbionte',
-          [i * 1.45, 9.2 - len / 2, 3.15 + t * 0.5], [1.05, len, 0.62],
+          [i * 1.45, 9.2 - len / 2, 2.95 + t * 0.5], [1.05, len, 0.62],
           i % 2 ? 'secondary' : 'primary', 'tornSkirts');
         add('torn_skirt_back_' + (i + 3), 'Tira rasgada traseira da cintura', 'simbionte',
           [i * 1.45, 9.0 - len / 2, -3.15 - t * 0.5], [1.05, len * 0.92, 0.62],
@@ -440,7 +446,7 @@
       }
       for (const s of sides) {
         add('torn_skirt_side_' + s.key.toLowerCase(), 'Tira rasgada lateral ' + s.label, 'simbionte',
-          [s.sign * (5.6 + t * 0.4), 6.9, 0], [0.72, 6.2 + (s.sign > 0 ? 1 : 0), 2.4],
+          [s.sign * (5.2 + t * 0.3), 6.9, 0], [0.72, 6.2 + (s.sign > 0 ? 1 : 0), 2.4],
           'primary', 'tornSkirts');
       }
     }
@@ -560,6 +566,10 @@
     };
   }
 
+  function recipeModulesCount(built) {
+    return Object.keys(MODULES).filter(key => built.modules[key]).length;
+  }
+
   function generateAdvancedArmor(options) {
     const opts = options || {};
     const presetKey = ADVANCED_PRESETS[opts.preset] ? opts.preset : 'evangelineMeka';
@@ -591,6 +601,7 @@
         ? 'Pulso/aura garantidos no preview e como base para mod/add-on/emissive; resource pack Java vanilla não garante animar a layer da armadura.'
         : undefined,
       bounds,
+      scale: SC.scaleReport(bounds, presetKey, recipeModulesCount(built), built.thickness),
       note: 'Modelo customizado. Resource pack Java vanilla não cria esta geometria; use Blockbench, Bedrock geometry ou mod/GeckoLib.'
     };
     return {
@@ -712,9 +723,11 @@
       data[i * 4 + 2] = background[2]; data[i * 4 + 3] = background[3];
     }
     const depth = new Float32Array(width * height).fill(-Infinity);
-    const scale = Math.min(width / 36, height / 52) * zoom;
+    // Mesma câmera do modelo clássico (gabarito): o corpo tem o mesmo
+    // tamanho de tela dos dois lados; só os módulos passam da silhueta.
+    const scale = SC.frameScale(width, height, zoom);
     const cx = width / 2;
-    const cy = height / 2 + 21 * scale;
+    const cy = height / 2 + SC.FRAME.centerY * scale;
     const project = p => {
       const [x, y, z] = M.rotatePoint(p, yaw, pitch);
       return [cx + x * scale, cy - y * scale, z];

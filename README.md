@@ -59,8 +59,9 @@ O núcleo é nativo **64×32**: cada pixel da tela é um pixel Minecraft — sem
   da **aura negra** e das **almas** ciano subindo no preview animado
   (`requestAnimationFrame`, com botão de pausar e respeito a
   `prefers-reduced-motion`).
-- **Design avançado — armadura volumétrica** — logo após o gerador principal,
-  sem tirar a fábrica clássica do centro. Presets próprios **Simbionte Parasita**,
+- **Design avançado — armadura volumétrica** — na seção 3 do fluxo, vestindo
+  o mesmo Steve do modelo clássico (ver “Escala” abaixo), sem tirar a
+  fábrica clássica do centro. Presets próprios **Simbionte Parasita**,
   **Evangeline Meka** (preto/azul/ciano ASJ NET), **Titã**, **Recon** e
   **Paladino Tech**, controle
   de espessura das placas e módulos ligáveis fora da silhueta vanilla:
@@ -120,6 +121,65 @@ Esta é a parte que precisa ficar clara:
   pack Java vanilla **não garante** animar a layer da armadura nem criar
   partículas sozinho. A receita e o flipbook registram esse limite.
 
+## Escala: clássico é o gabarito, volumétrico recalibrado
+
+Sergio confirmou que **o modelo normal/clássico está batendo**; ele foi
+preservado sem alteração de geometria e virou o gabarito. O problema era o
+segundo modelo, o volumétrico estilo Meka, visualmente fora do normal:
+antenas até 41,9 px de altura, ombreiras com ~25 px de largura total,
+jetpack com ~17–19 px de profundidade e, ainda por cima, os previews
+clássico e volumétrico usavam câmeras diferentes, então o mesmo corpo
+aparecia com tamanhos diferentes lado a lado.
+
+Correção, só no volumétrico:
+
+- **Mesma câmera** nos previews clássico e volumétrico (mesmos px de tela
+  por px de modelo; zoom multiplica os dois igual, sem achatar/esticar).
+- **Mesmo Steve**: pés em y=0, cabeça/ombros na mesma referência do
+  clássico (corpo 16×32×8 px; armadura clássica 18×34,5×11 px, topo do
+  capacete em 33,5 px; 16 px = 1 bloco de textura, jogador em jogo
+  ≈ 1,8 bloco de altura).
+- **Espessura proporcional**: padrão 1,25 px (clássico = 1 px), teto de
+  2,5 px. Módulos contidos e desligáveis, com limite declarado por preset.
+- **Medidor de escala** na seção 3: gabarito do Steve, grade de 1 bloco,
+  régua em px, leitura largura×altura×profundidade em px/blocos e aviso de
+  quanto os módulos passam da silhueta vanilla.
+
+Medidas do modelo volumétrico (largura×altura×profundidade, em px):
+
+| Preset | Antes | Depois (recalibrado) |
+|---|---|---|
+| Evangeline Meka | 24,95×41,90×17,20 | **22,10×37,80×14,27** (altura inclui antenas) |
+| Simbionte Parasita | 24,27×37,25×15,60 | **21,54×35,95×13,30** |
+| Titã | 25,45×35,50×19,15 | **22,40×34,63×15,40** |
+| Recon | 19,50×41,40×14,10 | **18,00×37,30×12,20** (altura inclui antenas) |
+| Paladino Tech | 25,08×34,75×14,80 | **22,20×34,13×13,05** |
+| Sem módulos (Meka) | 20,50×34,50×11,60 | **19,00×33,88×10,80** |
+
+Para conferir: abra a seção **3 · Design avançado**, compare clássica ×
+volumétrica lado a lado (mesma câmera), olhe o medidor de escala e desligue
+os módulos — o casco volta a ficar a poucos px da silhueta clássica.
+
+## Organização da página
+
+A página virou um fluxo único, com navegação fixa por âncoras no topo e o
+estado atual do modelo sempre visível:
+
+1. **Gerar armadura** — preset/material, cores, estilo, semente e ações
+   (referência externa/IA fica como opção recolhível aqui).
+2. **Modelo pronto e comparação** — modelo clássico 3D (gabarito), preview
+   frente/costas, ícones e comparação com referência (upload layer 1/2 só
+   para visualização, gerar novo a partir da base).
+3. **Design avançado** — volumétrico e Simbionte, espessura, módulos,
+   pulso/aura/almas e o medidor de escala.
+4. **Editor pixel a pixel** — layers, ferramentas e guias UV.
+5. **Exportar** — agrupado por destino: Java vanilla, textura do modelo
+   avançado (atlas/emissivo/frames) e modelo customizado
+   (Blockbench/Bedrock/GeckoLib/receita/partículas).
+
+No celular tudo vira uma coluna, sem rolagem horizontal da página, e os
+canvases de modelo mantêm a mesma proporção.
+
 ## Estrutura
 
 | Arquivo | Papel |
@@ -127,6 +187,7 @@ Esta é a parte que precisa ficar clara:
 | `index.html` | Entrada principal: a fábrica |
 | `styles.css` | Interface (responsiva, acessível, em português) |
 | `src/armor-core.js` | Núcleo puro: UV, gerador, ícones, quantização, ZIP — testável em Node |
+| `src/minecraft-scale.js` | Escala Minecraft: gabarito vanilla, limites do volumétrico, câmera compartilhada e medidor |
 | `src/model3d.js` | Modelo pronto 3D: geometria, UV, mirror, rasterizador e fixture diagnóstica |
 | `src/reference-models.js` | Biblioteca de modelos de referência (Evangeline ASJ NET embutido, paleta + RLE) |
 | `src/advanced-armor.js` | Design volumétrico: cuboides, módulos, atlas, render, simulação vanilla e exportações de modelo |
@@ -137,10 +198,12 @@ Esta é a parte que precisa ficar clara:
 | `tests/reference-compare.test.js` | Testes de referência/comparação/derivação a partir da base |
 | `tests/advanced-armor.test.js` | Testes do design volumétrico, módulos, UV, render e exportações |
 | `tests/symbiont-armor.test.js` | Testes do simbionte: preset, pulso só no brilho, emissivo, frames e partículas |
+| `tests/scale-layout.test.js` | Testes de escala (clássico intacto, volumétrico dentro do limite, mesma câmera, exportações) e do layout 1–5 |
 | `tools/render-model-proof.js` | Gera a imagem de prova do modelo 3D sem navegador |
 | `tools/render-compare-proof.js` | Gera a imagem de prova da comparação de modelos |
 | `tools/render-advanced-proof.js` | Gera a imagem de prova clássica × volumétrica |
 | `tools/render-symbiont-proof.js` | Gera a prova do simbionte: clássica × volumétrica e duas fases do pulso |
+| `tools/render-scale-layout-proof.js` | Gera a prova de escala/layout: clássica × Meka × Simbionte na mesma câmera + esquema das seções |
 | `tools/build-standalone.js` | Gera o HTML autocontido para testar sem servidor |
 | `javis_widget.html` | Apenas incorpora `index.html` (embed), sem código divergente |
 
@@ -176,6 +239,7 @@ Para gerar a imagem de prova do modelo (ASJ NET + fixture diagnóstica):
 node tools/render-model-proof.js preview-modelo-3d.png
 node tools/render-advanced-proof.js preview-armadura-volumetrica.png
 node tools/render-symbiont-proof.js preview-simbionte-parasita.png
+node tools/render-scale-layout-proof.js preview-escala-layout.png
 node tools/build-standalone.js fabrica-de-armaduras.html
 ```
 

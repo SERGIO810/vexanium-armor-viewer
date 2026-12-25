@@ -4,74 +4,247 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Fábrica de Armaduras — Vexanium 64×32</title>
-  <meta name="description" content="Gerador e editor de armaduras Minecraft em escala real: layer 1 e layer 2 em 64×32, ícones 16×16 e pacote de recursos Java.">
+  <meta name="description" content="Gerador e editor de armaduras Minecraft em escala real: layer 1 e layer 2 em 64×32, ícones 16×16, design volumétrico calibrado e pacote de recursos Java.">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <header class="topo">
-    <div>
+    <div class="topo-texto">
       <p class="selo">VEXANIUM · ESCALA REAL</p>
       <h1>Fábrica de Armaduras Automática</h1>
-      <p class="subtitulo">Núcleo nativo <strong>64×32</strong>. Nada de canvas 1024×512 como verdade:
-      cada pixel aqui é um pixel Minecraft.</p>
+      <p class="subtitulo">Núcleo nativo <strong>64×32</strong>: cada pixel aqui é um pixel Minecraft.
+      O modelo clássico é o gabarito de escala; o volumétrico veste o mesmo Steve.</p>
+      <p id="estado-modelo" class="estado-modelo" aria-live="polite">Modelo atual: carregando…</p>
     </div>
-    <div class="topo-acoes">
-      <button id="btn-variacao" class="primario" type="button">⚙ Gerar variação</button>
-      <button id="btn-pack" type="button">⬇ Pacote Java (.zip)</button>
-    </div>
+    <nav class="nav-secoes" aria-label="Seções da fábrica">
+      <a href="#secao-gerar">1 · Gerar</a>
+      <a href="#secao-modelo">2 · Modelo e comparação</a>
+      <a href="#secao-avancado">3 · Design avançado</a>
+      <a href="#secao-editor">4 · Editor</a>
+      <a href="#secao-exportar">5 · Exportar</a>
+    </nav>
   </header>
 
-  <main class="grade">
-    <section class="painel" aria-labelledby="titulo-gerador">
-      <h2 id="titulo-gerador">1 · Gerador automático</h2>
-      <label>Material / preset
-        <select id="preset"></select>
-      </label>
-      <div class="cores">
-        <label>Primária <input id="cor-primaria" type="color" value="#1e40af"></label>
-        <label>Secundária <input id="cor-secundaria" type="color" value="#0f172a"></label>
-        <label>Acento <input id="cor-acento" type="color" value="#22d3ee"></label>
+  <main class="fluxo">
+    <!-- 1 · Gerar armadura -->
+    <section class="painel" id="secao-gerar" aria-labelledby="titulo-gerador">
+      <div class="cabecalho-painel">
+        <h2 id="titulo-gerador">1 · Gerar armadura</h2>
+        <p class="nota cabecalho-nota">Escolha material, cores, estilo e semente. O conjunto nasce
+        em layer 1 e layer 2 de 64×32, com ícones 16×16.</p>
       </div>
-      <label>Padrão / estilo
-        <select id="estilo"></select>
-      </label>
-      <label>Semente determinística
-        <span class="linha">
-          <input id="semente" type="text" value="vexanium-1" autocomplete="off">
-          <button id="btn-semente" type="button" title="Sortear nova semente">🎲</button>
-        </span>
-      </label>
-      <button id="btn-gerar" class="primario largo" type="button">Gerar conjunto completo</button>
-      <p class="nota">Mesma semente + mesmas cores = mesmo conjunto, pixel a pixel.
-      O gerador produz layer 1, layer 2 e os quatro ícones 16×16.</p>
-
-      <h3>Referência externa / IA</h3>
-      <p class="nota">Imagem de referência <strong>não</strong> vira textura crua. Ela é reduzida
-      para 64×32, quantizada para paleta limitada e recortada pela máscara UV da layer escolhida.</p>
-      <label>Imagem de referência
-        <input id="referencia" type="file" accept="image/*">
-      </label>
-      <label>Máximo de cores da quantização
-        <input id="max-cores" type="range" min="2" max="32" value="12">
-        <output id="max-cores-valor">12 cores</output>
-      </label>
-      <button id="btn-referencia" type="button" disabled>Aplicar referência quantizada na layer atual</button>
+      <div class="grade-controles">
+        <div class="cartao">
+          <h3>Material e estilo</h3>
+          <label>Material / preset
+            <select id="preset"></select>
+          </label>
+          <label>Padrão / estilo
+            <select id="estilo"></select>
+          </label>
+        </div>
+        <div class="cartao">
+          <h3>Cores</h3>
+          <div class="cores">
+            <label>Primária <input id="cor-primaria" type="color" value="#1e40af"></label>
+            <label>Secundária <input id="cor-secundaria" type="color" value="#0f172a"></label>
+            <label>Acento <input id="cor-acento" type="color" value="#22d3ee"></label>
+          </div>
+        </div>
+        <div class="cartao">
+          <h3>Semente e ações</h3>
+          <label>Semente determinística
+            <span class="linha">
+              <input id="semente" type="text" value="vexanium-1" autocomplete="off">
+              <button id="btn-semente" type="button" title="Sortear nova semente">🎲</button>
+            </span>
+          </label>
+          <div class="acoes">
+            <button id="btn-gerar" class="primario" type="button">Gerar conjunto completo</button>
+            <button id="btn-variacao" type="button">⚙ Gerar variação (nova semente)</button>
+          </div>
+          <p class="nota">Mesma semente + mesmas cores = mesmo conjunto, pixel a pixel.</p>
+        </div>
+      </div>
+      <details class="subsecao">
+        <summary>Referência externa / IA (opcional)</summary>
+        <p class="nota">Imagem de referência <strong>não</strong> vira textura crua. Ela é reduzida
+        para 64×32, quantizada para paleta limitada e recortada pela máscara UV da layer
+        escolhida no editor (seção 4).</p>
+        <div class="grade-controles">
+          <label>Imagem de referência
+            <input id="referencia" type="file" accept="image/*">
+          </label>
+          <label>Máximo de cores da quantização
+            <input id="max-cores" type="range" min="2" max="32" value="12">
+            <output id="max-cores-valor">12 cores</output>
+          </label>
+          <div class="acoes">
+            <button id="btn-referencia" type="button" disabled>Aplicar referência quantizada na layer atual</button>
+          </div>
+        </div>
+      </details>
     </section>
 
-    <section class="painel avancado" aria-labelledby="titulo-avancado">
+    <!-- 2 · Modelo pronto e comparação -->
+    <section class="painel" id="secao-modelo" aria-labelledby="titulo-preview">
+      <div class="cabecalho-painel">
+        <h2 id="titulo-preview">2 · Modelo pronto e comparação</h2>
+        <p class="nota cabecalho-nota">O modelo clássico abaixo é a escala normal do Minecraft
+        e serve de gabarito para todo o resto da página.</p>
+      </div>
+
+      <div class="grade-modelo">
+        <div class="cartao modelo-cartao">
+          <h3>Modelo pronto 3D (clássico)</h3>
+          <div class="modelo-3d">
+            <canvas id="modelo-3d" width="360" height="500" tabindex="0"
+              aria-label="Modelo 3D girável da armadura clássica. Arraste para girar, use a roda do mouse para zoom ou as setas do teclado."></canvas>
+            <div class="modelo-controles" role="group" aria-label="Vistas do modelo 3D">
+              <button type="button" data-vista="frente">Frente</button>
+              <button type="button" data-vista="costas">Costas</button>
+              <button type="button" data-vista="direita">Direita</button>
+              <button type="button" data-vista="esquerda">Esquerda</button>
+              <button type="button" data-vista="tresQuartos">3/4</button>
+              <button type="button" id="modelo-reset">Reset</button>
+              <label class="check"><input id="modelo-girar" type="checkbox"> Girar sozinho</label>
+            </div>
+            <p class="nota">Montado direto das layers 64×32, com o inflate da armadura
+            (layer 1 = 1 px, camada externa do capacete = 1,5 px, layer 2 = 0,5 px).
+            Corpo de 32 px de altura e 16 px de ombro a ombro, como no jogo.</p>
+          </div>
+        </div>
+
+        <div class="cartao">
+          <h3>Preview frente/costas (2D)</h3>
+          <div class="previews">
+            <figure>
+              <canvas id="preview-frente" width="24" height="32"></canvas>
+              <figcaption>Frente</figcaption>
+            </figure>
+            <figure>
+              <canvas id="preview-costas" width="24" height="32"></canvas>
+              <figcaption>Costas</figcaption>
+            </figure>
+          </div>
+          <p class="nota">Montado das faces UV reais, com ampliação inteira e sem borrão.
+          Braço e perna esquerdos reutilizam o direito espelhado, como no jogo.</p>
+          <h3>Ícones 16×16</h3>
+          <div id="icones" class="icones"></div>
+        </div>
+      </div>
+
+      <div class="subsecao" aria-labelledby="titulo-comparacao">
+        <h3 id="titulo-comparacao">Comparar com modelo de referência</h3>
+        <p class="nota">O modelo de referência é <strong>somente para visualização</strong>:
+        carregar ou trocar a referência <strong>não sobrescreve</strong> a armadura em edição.
+        Ela só vira base quando você clicar em “Gerar novo a partir deste modelo”.</p>
+        <div class="comparacao-controles">
+          <label>Modelo de referência
+            <select id="modelo-referencia">
+              <option value="evangeline" selected>Evangeline ASJ NET (modelo gerado)</option>
+              <option value="customizado">Customizado (enviar layer 1 e 2)</option>
+              <option value="nenhum">Nenhum</option>
+            </select>
+          </label>
+          <label>Layer 1 de referência · PNG 64×32 · somente visualização
+            <span class="linha">
+              <input id="ref-layer1" type="file" accept="image/png">
+              <button id="ref-remover-1" type="button">Remover</button>
+            </span>
+          </label>
+          <label>Layer 2 de referência · PNG 64×32 · somente visualização
+            <span class="linha">
+              <input id="ref-layer2" type="file" accept="image/png">
+              <button id="ref-remover-2" type="button">Remover</button>
+            </span>
+          </label>
+          <label>Fidelidade à base ao gerar novo
+            <input id="fidelidade-base" type="range" min="0" max="100" value="72">
+            <output id="fidelidade-valor">72% fiel à base</output>
+          </label>
+          <div class="acoes">
+            <button id="btn-gerar-base" class="primario" type="button">Gerar novo a partir deste modelo</button>
+          </div>
+          <p class="nota">Ao gerar a partir do modelo, ficam iguais a estrutura UV, a silhueta/
+          máscara e a distribuição das peças. Mudam a paleta (cores/material da seção 1),
+          detalhes do estilo e a variação da semente. O modelo de referência permanece intacto
+          para comparar. É derivação procedural dos pixels da base, não IA generativa.</p>
+          <p id="ref-status" class="status" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="comparacao-modelos">
+          <figure>
+            <canvas id="comparacao-atual" width="360" height="500" tabindex="0"
+              aria-label="Modelo 3D da armadura atual. Arraste para girar os dois modelos juntos."></canvas>
+            <figcaption>Atual · em edição/exportável</figcaption>
+          </figure>
+          <figure>
+            <canvas id="comparacao-referencia" width="360" height="500" tabindex="0"
+              aria-label="Modelo 3D de referência, somente visualização. Arraste para girar os dois modelos juntos."></canvas>
+            <figcaption id="comparacao-ref-rotulo">Referência · somente visualização</figcaption>
+          </figure>
+        </div>
+        <p class="nota">Os dois modelos giram sincronizados, na mesma câmera, ângulo e zoom.
+        Arraste em qualquer um deles ou use os botões de vista do modelo 3D.</p>
+
+        <div class="comparacao-layers">
+          <figure>
+            <canvas id="comp-atual-1" width="64" height="32"></canvas>
+            <figcaption>Atual · layer 1</figcaption>
+          </figure>
+          <figure>
+            <canvas id="comp-ref-1" width="64" height="32"></canvas>
+            <figcaption>Referência · layer 1</figcaption>
+          </figure>
+          <figure>
+            <canvas id="comp-diff-1" width="64" height="32"></canvas>
+            <figcaption>Diferença layer 1 (magenta)</figcaption>
+          </figure>
+          <figure>
+            <canvas id="comp-atual-2" width="64" height="32"></canvas>
+            <figcaption>Atual · layer 2</figcaption>
+          </figure>
+          <figure>
+            <canvas id="comp-ref-2" width="64" height="32"></canvas>
+            <figcaption>Referência · layer 2</figcaption>
+          </figure>
+          <figure>
+            <canvas id="comp-diff-2" width="64" height="32"></canvas>
+            <figcaption>Diferença layer 2 (magenta)</figcaption>
+          </figure>
+        </div>
+        <p id="comparacao-stats" class="nota" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- 3 · Design avançado -->
+    <section class="painel avancado" id="secao-avancado" aria-labelledby="titulo-avancado">
       <div class="cabecalho-painel">
         <div>
-          <p class="selo">NOVO · DESIGN MODULAR</p>
-          <h2 id="titulo-avancado">Design avançado — armadura volumétrica</h2>
+          <p class="selo">DESIGN MODULAR · MESMO STEVE</p>
+          <h2 id="titulo-avancado">3 · Design avançado — armadura volumétrica</h2>
         </div>
         <div class="segmento" role="group" aria-label="Modo de design">
           <button id="modo-classica" type="button" aria-pressed="false">Clássica 64×32</button>
           <button id="modo-avancada" type="button" aria-pressed="true">Avançada com espessura</button>
         </div>
       </div>
+      <p class="nota">O volumétrico estilo Meka foi <strong>recalibrado para vestir o mesmo
+      Steve do modelo clássico</strong>: mesma altura, pés no chão, cabeça e ombros na mesma
+      referência. A espessura e os módulos são medidos em px (16 px = 1 bloco) e o medidor
+      de escala abaixo mostra quanto cada módulo passa da silhueta vanilla.</p>
+      <div class="aviso-tecnico">
+        <strong>Limite técnico importante:</strong> resource pack Java vanilla só troca a
+        textura 64×32 e <strong>não cria geometria nova</strong>. A espessura real e as peças
+        fora do escopo existem no modelo customizado exportável para Blockbench, Bedrock
+        geometry ou mod/GeckoLib (seção 5). Na textura vanilla, o botão de simulação desenha
+        placas, bevel, costuras e sombra para <em>parecer</em> volume.
+      </div>
+
       <div class="simbionte-destaque">
         <div>
-          <p class="selo">★ NOVO PRESET EM DESTAQUE</p>
+          <p class="selo">★ PRESET EM DESTAQUE</p>
           <h3>Simbionte Parasita — Alma do Warden</h3>
           <p class="nota">Armadura simbionte original inspirada na referência enviada:
           casca quase preta/azul-petróleo, maw com dentes de osso, costelas claras,
@@ -82,27 +255,34 @@
         </div>
         <button id="btn-simbionte" class="primario" type="button">Aplicar Simbionte Parasita</button>
       </div>
-      <p class="nota"><strong>A fábrica atual continua sendo a principal.</strong>
-      Aqui ela ganha uma camada de design com placas grossas e peças fora da silhueta
-      vanilla — ombreiras, mochila/jetpack, núcleo de energia, antenas e aletas —
-      inspirada no conceito de armadura modular, sem copiar modelo ou textura de outro mod.</p>
-      <div class="aviso-tecnico">
-        <strong>Limite técnico importante:</strong> resource pack Java vanilla só troca a
-        textura 64×32 e <strong>não cria geometria nova</strong>. A espessura real e as peças
-        fora do escopo existem no modelo customizado exportável para Blockbench, Bedrock
-        geometry ou mod/GeckoLib. Na textura vanilla, o botão de simulação desenha placas,
-        bevel, costuras e sombra para <em>parecer</em> volume, sem prometer geometria nova.
-      </div>
 
-      <div class="avancado-controles">
-        <label>Preset volumétrico
-          <select id="preset-avancado"></select>
-        </label>
-        <label>Espessura das placas
-          <input id="espessura" type="range" min="0.5" max="3" step="0.25" value="1.5">
-          <output id="espessura-valor">1,5 px de espessura</output>
-        </label>
-        <div class="efeitos-controles">
+      <div class="grade-controles">
+        <div class="cartao">
+          <h3>Preset e espessura</h3>
+          <label>Preset volumétrico
+            <select id="preset-avancado"></select>
+          </label>
+          <label>Espessura das placas (sobre o corpo vanilla)
+            <input id="espessura" type="range" min="0.5" max="2.5" step="0.25" value="1.25">
+            <output id="espessura-valor">1,25 px de espessura</output>
+          </label>
+          <p class="nota">Referência: a armadura clássica tem inflate de 1 px.
+          O padrão volumétrico usa 1,25 px — só um pouco mais grosso que o vanilla.</p>
+          <div class="acoes">
+            <button id="btn-variacao-avancada" class="primario" type="button">Gerar variação volumétrica</button>
+            <button id="btn-aplicar-vanilla" type="button">Aplicar espessura simulada na textura vanilla 64×32</button>
+          </div>
+        </div>
+
+        <fieldset class="cartao modulos">
+          <legend>Módulos fora da silhueta vanilla</legend>
+          <div id="modulos-avancados" class="modulos-grade"></div>
+          <p class="nota">Cada módulo é um extra medido: desligue para voltar à
+          silhueta quase vanilla. O medidor abaixo mostra o quanto o conjunto passa.</p>
+        </fieldset>
+
+        <div class="cartao efeitos-controles">
+          <h3>Pulso, aura e almas (Simbionte)</h3>
           <label>Velocidade do pulso
             <input id="pulso-velocidade" type="range" min="0.1" max="3" step="0.1" value="1">
             <output id="pulso-velocidade-valor">1,0×</output>
@@ -120,32 +300,27 @@
             <output id="almas-intensidade-valor">90%</output>
           </label>
           <button id="btn-pausar-animacao" type="button" aria-pressed="false">Pausar animação</button>
+          <p class="nota">Pulso, almas e aura são garantidos no preview. Para o jogo,
+          exporte frames, emissivo e partículas na seção 5 como base para mod/add-on —
+          o Java vanilla não garante animar a layer nem criar partículas sozinho.</p>
         </div>
-        <div class="avancado-acoes">
-          <button id="btn-variacao-avancada" class="primario" type="button">Gerar variação volumétrica</button>
-          <button id="btn-aplicar-vanilla" type="button">Aplicar espessura simulada na textura vanilla 64×32</button>
-        </div>
-        <fieldset class="modulos">
-          <legend>Módulos fora da silhueta vanilla</legend>
-          <div id="modulos-avancados" class="modulos-grade"></div>
-        </fieldset>
       </div>
 
       <div class="avancado-modelos">
         <figure>
-          <canvas id="avancado-classica" width="360" height="420" tabindex="0"
-            aria-label="Modelo clássico 64 por 32 para comparar com o volumétrico. Arraste para girar os dois."></canvas>
-          <figcaption>Clássica · textura vanilla 64×32</figcaption>
+          <canvas id="avancado-classica" width="360" height="500" tabindex="0"
+            aria-label="Modelo clássico 64 por 32, gabarito de escala. Arraste para girar os dois."></canvas>
+          <figcaption>Clássica · gabarito de escala (Steve vanilla)</figcaption>
         </figure>
         <figure>
-          <canvas id="avancado-modelo" width="420" height="500" tabindex="0"
-            aria-label="Modelo volumétrico girável com espessura e módulos. Arraste para girar, use a roda do mouse para zoom."></canvas>
-          <figcaption>Avançada · espessura real no modelo customizado</figcaption>
+          <canvas id="avancado-modelo" width="360" height="500" tabindex="0"
+            aria-label="Modelo volumétrico girável na mesma câmera do clássico. Arraste para girar, use a roda do mouse para zoom."></canvas>
+          <figcaption>Avançada · mesmo Steve, mesma câmera</figcaption>
         </figure>
-        <figure>
-          <canvas id="avancado-atlas" width="256" height="256"
-            aria-label="Atlas pixel art 256 por 256 do modelo volumétrico"></canvas>
-          <figcaption>Atlas pixel art do modelo · 256×256</figcaption>
+        <figure class="medidor">
+          <canvas id="medidor-escala" width="360" height="500"
+            aria-label="Medidor de escala: gabarito do Steve, grade de um bloco e contorno do modelo volumétrico"></canvas>
+          <figcaption>Medidor de escala · grade de 1 bloco (16 px)</figcaption>
         </figure>
       </div>
       <div class="modelo-controles" role="group" aria-label="Vistas do modelo volumétrico">
@@ -154,37 +329,20 @@
         <button type="button" data-vista-avancada="direita">Direita</button>
         <button type="button" data-vista-avancada="esquerda">Esquerda</button>
         <button type="button" data-vista-avancada="tresQuartos">3/4</button>
+        <label class="check"><input id="mostrar-gabarito" type="checkbox" checked> Mostrar gabarito no medidor</label>
+      </div>
+      <div class="escala-leitura" aria-live="polite">
+        <p id="escala-leitura"></p>
+        <p id="escala-aviso" class="escala-aviso"></p>
       </div>
       <p id="avancado-resumo" class="nota" aria-live="polite"></p>
-      <p class="nota"><strong>Pulso, almas e aura:</strong> no preset Simbionte Parasita,
-      o preview anima o núcleo/veias/olhos, as almas ciano subindo e a aura negra.
-      Isso é garantido aqui no preview. Para o jogo, exporte frames de pulso, atlas
-      emissivo e configuração de partículas como base para mod/add-on/emissive —
-      resource pack Java vanilla <strong>não garante</strong> animar a layer da armadura
-      nem criar partículas sozinho.</p>
-
-      <h3>Exportar design avançado</h3>
-      <div class="exportacoes avancado-exportacoes">
-        <button id="exp-atlas" type="button">Atlas PNG · 256×256</button>
-        <button id="exp-blockbench" class="primario" type="button">Modelo Blockbench (.bbmodel)</button>
-        <button id="exp-bedrock" type="button">Geometria Bedrock (.geo.json)</button>
-        <button id="exp-geckolib" type="button">Geometria GeckoLib (.geo.json)</button>
-        <button id="exp-receita" type="button">Receita/design JSON</button>
-        <button id="exp-emissivo" type="button">Atlas emissivo PNG · núcleo/veias/olhos</button>
-        <button id="exp-frames-atlas" type="button">Frames de pulso do atlas PNG</button>
-        <button id="exp-frames-layers" type="button">Frames de pulso layer 1 + 2 PNG</button>
-        <button id="exp-mcmeta" type="button">Animação .mcmeta + flipbook JSON</button>
-        <button id="exp-particulas" type="button">Partículas/aura JSON</button>
-      </div>
-      <p class="nota">Blockbench abre o modelo para editar. Bedrock/GeckoLib são bases de
-      geometria para add-on/mod correspondente; sem esse add-on/mod, o jogo vanilla não
-      ganha a geometria nova. A receita guarda preset, espessura, módulos, cores e semente.</p>
       <p id="avancado-status" class="status" role="status" aria-live="polite"></p>
     </section>
 
-    <section class="painel editor" aria-labelledby="titulo-editor">
+    <!-- 4 · Editor pixel a pixel -->
+    <section class="painel editor" id="secao-editor" aria-labelledby="titulo-editor">
       <div class="cabecalho-painel">
-        <h2 id="titulo-editor">2 · Editor pixel a pixel</h2>
+        <h2 id="titulo-editor">4 · Editor pixel a pixel</h2>
         <div class="segmento" role="group" aria-label="Layer em edição">
           <button id="layer-1" type="button" aria-pressed="true">Layer 1 · 64×32</button>
           <button id="layer-2" type="button" aria-pressed="false">Layer 2 · 64×32</button>
@@ -217,144 +375,74 @@
       </details>
     </section>
 
-    <section class="painel" aria-labelledby="titulo-preview">
-      <h2 id="titulo-preview">3 · Modelo pronto 3D</h2>
-      <div class="modelo-3d">
-        <canvas id="modelo-3d" width="360" height="420" tabindex="0"
-          aria-label="Modelo 3D girável da armadura. Arraste para girar, use a roda do mouse para zoom ou as setas do teclado."></canvas>
-        <div class="modelo-controles" role="group" aria-label="Vistas do modelo 3D">
-          <button type="button" data-vista="frente">Frente</button>
-          <button type="button" data-vista="costas">Costas</button>
-          <button type="button" data-vista="direita">Direita</button>
-          <button type="button" data-vista="esquerda">Esquerda</button>
-          <button type="button" data-vista="tresQuartos">3/4</button>
-          <button type="button" id="modelo-reset">Reset</button>
-          <label class="check"><input id="modelo-girar" type="checkbox"> Girar sozinho</label>
-        </div>
-        <p class="nota">Arraste para girar e use a roda do mouse para zoom. O modelo é montado
-        direto das layers 64×32, com o inflate da armadura (layer 1 = 1, layer 2 = 0,5),
-        e atualiza ao gerar, editar ou importar referência.</p>
+    <!-- 5 · Exportar -->
+    <section class="painel" id="secao-exportar" aria-labelledby="titulo-exportar">
+      <div class="cabecalho-painel">
+        <h2 id="titulo-exportar">5 · Exportar</h2>
+        <p class="nota cabecalho-nota">Agrupado por destino: o que vai para o jogo vanilla,
+        o que é textura do modelo avançado e o que é geometria para Blockbench/add-on/mod.</p>
       </div>
-
-      <h3>Preview frente/costas (2D)</h3>
-      <div class="previews">
-        <figure>
-          <canvas id="preview-frente" width="24" height="32"></canvas>
-          <figcaption>Frente</figcaption>
-        </figure>
-        <figure>
-          <canvas id="preview-costas" width="24" height="32"></canvas>
-          <figcaption>Costas</figcaption>
-        </figure>
-      </div>
-      <p class="nota">Montado das faces UV reais, com ampliação inteira e sem borrão.
-      Braço e perna esquerdos reutilizam o direito espelhado, como no jogo.</p>
-
-      <h3>Ícones 16×16</h3>
-      <div id="icones" class="icones"></div>
-
-      <h3>Exportar</h3>
-      <label>Nome do conjunto
+      <label class="nome-conjunto">Nome do conjunto
         <input id="nome-conjunto" type="text" value="vexanium" autocomplete="off">
       </label>
-      <div class="exportacoes">
-        <button id="exp-layer1" type="button">PNG layer 1 · 64×32</button>
-        <button id="exp-layer2" type="button">PNG layer 2 · 64×32</button>
-        <button id="exp-icones" type="button">PNGs dos ícones · 16×16</button>
-        <button id="exp-pack" class="primario" type="button">Pacote de recursos Java</button>
+
+      <div class="grade-controles">
+        <div class="cartao">
+          <h3>Minecraft Java vanilla</h3>
+          <p class="nota">Layers e ícones na escala normal; o pacote substitui o visual
+          do conjunto de diamante (caminhos atuais 1.21.2+ e legados).</p>
+          <div class="exportacoes">
+            <button id="exp-layer1" type="button">PNG layer 1 · 64×32</button>
+            <button id="exp-layer2" type="button">PNG layer 2 · 64×32</button>
+            <button id="exp-icones" type="button">PNGs dos ícones · 16×16</button>
+            <button id="exp-pack" class="primario" type="button">Pacote de recursos Java (.zip)</button>
+          </div>
+          <p class="nota">Compatibilidade Bedrock não é prometida para este pacote.</p>
+        </div>
+
+        <div class="cartao">
+          <h3>Textura do modelo avançado</h3>
+          <figure class="atlas-figura">
+            <canvas id="avancado-atlas" width="256" height="256"
+              aria-label="Atlas pixel art 256 por 256 do modelo volumétrico"></canvas>
+            <figcaption>Atlas do modelo volumétrico · 256×256</figcaption>
+          </figure>
+          <div class="exportacoes">
+            <button id="exp-atlas" type="button">Atlas PNG · 256×256</button>
+            <button id="exp-emissivo" type="button">Atlas emissivo PNG · núcleo/veias/olhos</button>
+            <button id="exp-frames-atlas" type="button">Frames de pulso do atlas PNG</button>
+            <button id="exp-frames-layers" type="button">Frames de pulso layer 1 + 2 PNG</button>
+          </div>
+        </div>
+
+        <div class="cartao">
+          <h3>Modelo customizado (Blockbench / add-on / mod)</h3>
+          <p class="nota">Geometria calibrada na mesma escala do Steve, com as medidas
+          registradas na receita. Bedrock/GeckoLib são bases para o add-on/mod
+          correspondente; sem ele, o jogo vanilla não ganha a geometria nova.</p>
+          <div class="exportacoes">
+            <button id="exp-blockbench" class="primario" type="button">Modelo Blockbench (.bbmodel)</button>
+            <button id="exp-bedrock" type="button">Geometria Bedrock (.geo.json)</button>
+            <button id="exp-geckolib" type="button">Geometria GeckoLib (.geo.json)</button>
+            <button id="exp-receita" type="button">Receita/design JSON (com medidas)</button>
+            <button id="exp-mcmeta" type="button">Animação .mcmeta + flipbook JSON</button>
+            <button id="exp-particulas" type="button">Partículas/aura JSON</button>
+          </div>
+        </div>
       </div>
-      <p class="nota">O pacote substitui o visual do conjunto de diamante no Minecraft Java
-      (caminhos atuais 1.21.2+ e legados). Compatibilidade Bedrock não é prometida.</p>
       <p id="status" class="status" role="status" aria-live="polite"></p>
-    </section>
-    <section class="painel comparacao" aria-labelledby="titulo-comparacao">
-      <h2 id="titulo-comparacao">4 · Comparar com modelo de referência</h2>
-      <p class="nota">O modelo de referência é <strong>somente para visualização</strong>:
-      carregar ou trocar a referência <strong>não sobrescreve</strong> a armadura em edição.
-      Ela só vira base quando você clicar em “Gerar novo a partir deste modelo”.</p>
-      <div class="comparacao-controles">
-        <label>Modelo de referência
-          <select id="modelo-referencia">
-            <option value="evangeline" selected>Evangeline ASJ NET (modelo gerado)</option>
-            <option value="customizado">Customizado (enviar layer 1 e 2)</option>
-            <option value="nenhum">Nenhum</option>
-          </select>
-        </label>
-        <label>Layer 1 de referência · PNG 64×32 · somente visualização
-          <span class="linha">
-            <input id="ref-layer1" type="file" accept="image/png">
-            <button id="ref-remover-1" type="button">Remover</button>
-          </span>
-        </label>
-        <label>Layer 2 de referência · PNG 64×32 · somente visualização
-          <span class="linha">
-            <input id="ref-layer2" type="file" accept="image/png">
-            <button id="ref-remover-2" type="button">Remover</button>
-          </span>
-        </label>
-        <label>Fidelidade à base ao gerar novo
-          <input id="fidelidade-base" type="range" min="0" max="100" value="72">
-          <output id="fidelidade-valor">72% fiel à base</output>
-        </label>
-        <button id="btn-gerar-base" class="primario" type="button">Gerar novo a partir deste modelo</button>
-        <p class="nota">Ao gerar a partir do modelo, ficam iguais a estrutura UV, a silhueta/
-        máscara e a distribuição das peças. Mudam a paleta (cores/material escolhidos acima),
-        detalhes do estilo e a variação da semente. O modelo de referência permanece intacto
-        para comparar. É derivação procedural dos pixels da base, não IA generativa.</p>
-        <p id="ref-status" class="status" role="status" aria-live="polite"></p>
-      </div>
-
-      <div class="comparacao-modelos">
-        <figure>
-          <canvas id="comparacao-atual" width="360" height="420" tabindex="0"
-            aria-label="Modelo 3D da armadura atual. Arraste para girar os dois modelos juntos."></canvas>
-          <figcaption>Atual · em edição/exportável</figcaption>
-        </figure>
-        <figure>
-          <canvas id="comparacao-referencia" width="360" height="420" tabindex="0"
-            aria-label="Modelo 3D de referência, somente visualização. Arraste para girar os dois modelos juntos."></canvas>
-          <figcaption id="comparacao-ref-rotulo">Referência · somente visualização</figcaption>
-        </figure>
-      </div>
-      <p class="nota">Os dois modelos giram sincronizados, no mesmo ângulo e zoom.
-      Arraste em qualquer um deles ou use os botões de vista do modelo 3D.</p>
-
-      <div class="comparacao-layers">
-        <figure>
-          <canvas id="comp-atual-1" width="64" height="32"></canvas>
-          <figcaption>Atual · layer 1</figcaption>
-        </figure>
-        <figure>
-          <canvas id="comp-ref-1" width="64" height="32"></canvas>
-          <figcaption>Referência · layer 1</figcaption>
-        </figure>
-        <figure>
-          <canvas id="comp-diff-1" width="64" height="32"></canvas>
-          <figcaption>Diferença layer 1 (magenta)</figcaption>
-        </figure>
-        <figure>
-          <canvas id="comp-atual-2" width="64" height="32"></canvas>
-          <figcaption>Atual · layer 2</figcaption>
-        </figure>
-        <figure>
-          <canvas id="comp-ref-2" width="64" height="32"></canvas>
-          <figcaption>Referência · layer 2</figcaption>
-        </figure>
-        <figure>
-          <canvas id="comp-diff-2" width="64" height="32"></canvas>
-          <figcaption>Diferença layer 2 (magenta)</figcaption>
-        </figure>
-      </div>
-      <p id="comparacao-stats" class="nota" aria-live="polite"></p>
     </section>
   </main>
 
   <footer>
-    <p>Entrada principal: esta fábrica. O antigo <code>javis_widget.html</code> agora só incorpora
-    esta mesma página, sem código divergente. O laboratório 1024×512 anterior ficou no histórico do Git.</p>
+    <p>Entrada principal: esta fábrica, em fluxo único — gerar, ver/comparar, design
+    avançado, editar e exportar. O antigo <code>javis_widget.html</code> só incorpora esta
+    mesma página, sem código divergente. O laboratório 1024×512 anterior ficou no
+    histórico do Git.</p>
   </footer>
 
   <script src="src/armor-core.js"></script>
+  <script src="src/minecraft-scale.js"></script>
   <script src="src/reference-models.js"></script>
   <script src="src/model3d.js"></script>
   <script src="src/advanced-armor.js"></script>
