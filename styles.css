@@ -109,3 +109,33 @@ code { color: var(--ciano); }
 .modelo-controles { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; align-items: center; }
 .modelo-controles button { padding: .4rem .6rem; }
 .modelo-controles .check { display: flex; align-items: center; gap: .35rem; margin: 0; }
+
+.comparacao { grid-column: 1 / -1; }
+.comparacao-controles {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: .4rem 1rem; align-items: end;
+}
+.comparacao-controles .nota, .comparacao-controles .status { grid-column: 1 / -1; }
+.comparacao-modelos {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem; justify-items: center; margin-top: .6rem;
+}
+.comparacao-modelos figure { margin: 0; text-align: center; width: min(100%, 380px); }
+.comparacao-modelos canvas {
+  width: 100%; height: auto; aspect-ratio: 6 / 7;
+  background: radial-gradient(420px 300px at 50% 30%, #17345f 0, #0a1322 70%);
+  border: 1px solid var(--borda); border-radius: 12px;
+  cursor: grab; touch-action: none;
+}
+.comparacao-modelos canvas:active { cursor: grabbing; }
+.comparacao-layers {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: .8rem; margin-top: .8rem; text-align: center;
+}
+.comparacao-layers figure { margin: 0; }
+.comparacao-layers canvas {
+  width: 100%; max-width: 320px; height: auto; aspect-ratio: 2 / 1;
+  image-rendering: pixelated; image-rendering: crisp-edges;
+  background: repeating-conic-gradient(#1b2a44 0% 25%, #101c30 0% 50%) 0 0 / 16px 16px;
+  border: 1px solid var(--borda); border-radius: 10px;
+}

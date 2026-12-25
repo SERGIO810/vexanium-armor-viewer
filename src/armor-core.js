@@ -470,11 +470,155 @@
     return out;
   }
 
+  /*
+   * Validação de layer enviada para visualização/comparação.
+   * Só aceita exatamente 64×32; nunca redimensiona em silêncio,
+   * porque layer de armadura com outro tamanho não bate no UV.
+   */
+  function validateLayerDimensions(width, height) {
+    if (width === WIDTH && height === HEIGHT) return { ok: true, width, height };
+    return {
+      ok: false, width, height,
+      error: `Layer inválida: ${width}×${height}. Envie um PNG de exatamente 64×32.`
+    };
+  }
+  function validateLayerPixels(data) {
+    if (!data || data.length !== WIDTH * HEIGHT * 4) {
+      throw new Error('Layer precisa ter exatamente 64×32 pixels RGBA.');
+    }
+    return data;
+  }
+
+  function luminance(r, g, b) { return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255; }
+  function saturation(r, g, b) {
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    return max === 0 ? 0 : (max - min) / max;
+  }
+  function gradientColor(pal, t) {
+    // Escada de tons da base: escuro -> secundária -> primária -> claro.
+    const stops = [pal.outline, pal.secondaryDark, pal.secondary, pal.shadow, pal.primary, pal.light];
+    const pos = Math.max(0, Math.min(0.9999, t)) * (stops.length - 1);
+    const i = Math.floor(pos);
+    return mix(stops[i], stops[i + 1], pos - i);
+  }
+
+  /*
+   * Deriva uma armadura nova a partir de um modelo-base, mantendo as
+   * bases iguais: mesma máscara de transparência (silhueta), mesma
+   * estrutura UV e mesma distribuição de tons/peças. O que muda é a
+   * paleta (cores/material escolhidos), detalhes do estilo e uma
+   * variação determinística por semente. Fidelidade 1 = só remapeia
+   * a paleta; fidelidade 0 = variação máxima sem quebrar a máscara.
+   * O modelo-base não é alterado.
+   */
+  function deriveFromBase(base, options) {
+    if (!base) throw new Error('Modelo-base ausente para derivação.');
+    validateLayerPixels(base.layer1);
+    validateLayerPixels(base.layer2);
+    const opts = options || {};
+    const preset = PRESETS[opts.preset] || PRESETS.asj;
+    const primary = opts.primary || preset.primary;
+    const secondary = opts.secondary || preset.secondary;
+    const accent = opts.accent || preset.accent;
+    const style = STYLES[opts.style] ? opts.style : (preset.style || 'placas');
+    const seed = opts.seed == null || opts.seed === '' ? 'vexanium-base-1' : String(opts.seed);
+    const fidelity = Math.max(0, Math.min(1, opts.fidelity == null ? 0.72 : Number(opts.fidelity)));
+    const pal = paletteFor(primary, secondary, accent);
+
+    // Faixa de luminância dos pixels opacos da base, para remapear
+    // os tons relativos sem achatar o desenho original.
+    let minLum = 1, maxLum = 0;
+    for (const dados of [base.layer1, base.layer2]) {
+      for (let i = 0; i < dados.length; i += 4) {
+        if (dados[i + 3] < 24) continue;
+        const lum = luminance(dados[i], dados[i + 1], dados[i + 2]);
+        if (lum < minLum) minLum = lum;
+        if (lum > maxLum) maxLum = lum;
+      }
+    }
+    if (maxLum <= minLum) { minLum = 0; maxLum = 1; }
+
+    const derivarLayer = (dados, salt) => {
+      const out = blankLayer();
+      for (let y = 0; y < HEIGHT; y++) {
+        for (let x = 0; x < WIDTH; x++) {
+          const i = (y * WIDTH + x) * 4;
+          const alpha = dados[i + 3];
+          if (alpha < 24) continue; // máscara/silhueta da base é sagrada
+          const r = dados[i], g = dados[i + 1], b = dados[i + 2];
+          const lum = (luminance(r, g, b) - minLum) / (maxLum - minLum);
+          const sat = saturation(r, g, b);
+          // Pixels vivos/brilhantes da base viram acento; o resto segue
+          // a escada de tons, preservando onde cada peça/placa estava.
+          let cor = (sat > 0.55 && lum > 0.42)
+            ? (lum > 0.78 ? pal.accentLight : pal.accent)
+            : gradientColor(pal, lum);
+          // Fidelidade mistura com a cor original da base.
+          if (fidelity > 0) cor = mix(cor, rgbToHex(r, g, b), fidelity * 0.35);
+          // Variação determinística por semente, sem tocar na máscara.
+          const variacao = (noise(seed, x, y, salt) - 0.5) * 0.34 * (1 - fidelity);
+          cor = shade(cor, variacao);
+          // Detalhe do estilo só onde a base já tinha pixel e com
+          // probabilidade menor quando a fidelidade é alta.
+          const face = faceAt(x, y);
+          if (face && noise(seed, x, y, salt + 40) < 0.10 * (1 - fidelity) + 0.015) {
+            cor = patternColor(pal, style, seed, face, x - face.x, y - face.y, salt);
+          }
+          const [nr, ng, nb] = hexToRgb(cor);
+          out[i] = nr; out[i + 1] = ng; out[i + 2] = nb; out[i + 3] = alpha;
+        }
+      }
+      return out;
+    };
+
+    const layer1 = derivarLayer(base.layer1, 11);
+    const layer2 = derivarLayer(base.layer2, 12);
+    const icons = {
+      helmet: makeIcon('helmet', pal, style, seed),
+      chestplate: makeIcon('chestplate', pal, style, seed),
+      leggings: makeIcon('leggings', pal, style, seed),
+      boots: makeIcon('boots', pal, style, seed)
+    };
+    return {
+      width: WIDTH, height: HEIGHT, layer1, layer2, icons, palette: pal,
+      meta: {
+        preset: opts.preset || 'asj', primary, secondary, accent, style, seed,
+        fidelity, derivedFrom: base.label || base.id || 'modelo-base'
+      }
+    };
+  }
+
+  // Diferença pixel a pixel entre duas layers 64×32 (para comparação).
+  function diffLayers(a, b) {
+    validateLayerPixels(a);
+    validateLayerPixels(b);
+    const data = blankLayer();
+    let different = 0, opaqueA = 0, opaqueB = 0;
+    for (let i = 0; i < WIDTH * HEIGHT; i++) {
+      const j = i * 4;
+      if (a[j + 3] >= 24) opaqueA++;
+      if (b[j + 3] >= 24) opaqueB++;
+      const igual = a[j] === b[j] && a[j + 1] === b[j + 1] &&
+        a[j + 2] === b[j + 2] && a[j + 3] === b[j + 3];
+      if (!igual) {
+        different++;
+        data[j] = 255; data[j + 1] = 0; data[j + 2] = 255; data[j + 3] = 255;
+      } else if (a[j + 3] >= 24) {
+        data[j] = 40; data[j + 1] = 60; data[j + 2] = 90; data[j + 3] = 255;
+      }
+    }
+    return {
+      data, different, total: WIDTH * HEIGHT, opaqueA, opaqueB,
+      percentDifferent: Math.round(different / (WIDTH * HEIGHT) * 1000) / 10
+    };
+  }
+
   const api = {
     WIDTH, HEIGHT, ICON_SIZE, BOXES, ALL_FACES, PRESETS, STYLES,
     facesFor, usedMask, faceAt, hexToRgb, rgbToHex, shade, mix,
     hashSeed, rngFromSeed, blankLayer, setPixel, getPixel,
     paletteFor, generateArmor, makeIcon, quantizeReference,
+    validateLayerDimensions, validateLayerPixels, deriveFromBase, diffLayers,
     countColors, exportPlan, crc32, createZipStore
   };
   global.ArmorCore = api;

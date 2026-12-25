@@ -3,6 +3,7 @@
   'use strict';
   const C = window.ArmorCore;
   const M = window.ArmorModel3D;
+  const R = window.ArmorReferences;
   const $ = id => document.getElementById(id);
 
   const estado = {
@@ -14,6 +15,9 @@
     undo: [],
     redo: [],
     reference: null,
+    // Modelo de comparação: somente visualização até gerar a partir dele.
+    modeloRef: null,
+    customRef: { layer1: C.blankLayer(), layer2: C.blankLayer(), tem1: false, tem2: false },
     vista: { yaw: M.VIEWS.tresQuartos.yaw, pitch: M.VIEWS.tresQuartos.pitch, zoom: 1 }
   };
 
@@ -145,16 +149,56 @@
     }
   }
 
-  function desenharModelo() {
-    const canvas = $('modelo-3d');
+  function renderizarEm(canvas, layer1, layer2) {
     const render = M.renderModel({
-      layer1: estado.layer1, layer2: estado.layer2,
+      layer1, layer2,
       width: canvas.width, height: canvas.height,
       yaw: estado.vista.yaw, pitch: estado.vista.pitch, zoom: estado.vista.zoom,
       background: [10, 19, 34, 255]
     });
     canvas.getContext('2d').putImageData(
       new ImageData(render.data, render.width, render.height), 0, 0);
+  }
+
+  function desenharModelo() {
+    renderizarEm($('modelo-3d'), estado.layer1, estado.layer2);
+    desenharComparacao();
+  }
+
+  function pintarLayerCanvas(id, dados) {
+    const canvas = $(id);
+    canvas.getContext('2d').putImageData(
+      new ImageData(new Uint8ClampedArray(dados), C.WIDTH, C.HEIGHT), 0, 0);
+  }
+
+  // Comparação sincronizada: mesmo ângulo/zoom nos dois modelos.
+  function desenharComparacao() {
+    const ref = estado.modeloRef;
+    renderizarEm($('comparacao-atual'), estado.layer1, estado.layer2);
+    renderizarEm($('comparacao-referencia'),
+      ref ? ref.layer1 : C.blankLayer(), ref ? ref.layer2 : C.blankLayer());
+    $('comparacao-ref-rotulo').textContent = ref
+      ? ref.label + ' · somente visualização'
+      : 'Referência · nenhuma selecionada';
+    pintarLayerCanvas('comp-atual-1', estado.layer1);
+    pintarLayerCanvas('comp-atual-2', estado.layer2);
+    pintarLayerCanvas('comp-ref-1', ref ? ref.layer1 : C.blankLayer());
+    pintarLayerCanvas('comp-ref-2', ref ? ref.layer2 : C.blankLayer());
+    if (!ref) {
+      pintarLayerCanvas('comp-diff-1', C.blankLayer());
+      pintarLayerCanvas('comp-diff-2', C.blankLayer());
+      $('comparacao-stats').textContent =
+        'Selecione um modelo de referência para comparar lado a lado.';
+      return;
+    }
+    const d1 = C.diffLayers(estado.layer1, ref.layer1);
+    const d2 = C.diffLayers(estado.layer2, ref.layer2);
+    pintarLayerCanvas('comp-diff-1', d1.data);
+    pintarLayerCanvas('comp-diff-2', d2.data);
+    $('comparacao-stats').textContent =
+      `Diferença para a referência: layer 1 ${d1.different} pixels (${d1.percentDifferent}%), ` +
+      `layer 2 ${d2.different} pixels (${d2.percentDifferent}%). ` +
+      'A referência é somente visualização e não altera a armadura em edição.';
   }
 
   function desenharTudo() {
@@ -376,8 +420,9 @@
   $('btn-pack').addEventListener('click', baixarPack);
 
   // Modelo pronto 3D: arrastar gira, roda dá zoom, botões fixam a vista.
-  const canvasModelo = $('modelo-3d');
+  const canvasesModelo = [$('modelo-3d'), $('comparacao-atual'), $('comparacao-referencia')];
   let arrastandoModelo = null;
+  for (const canvasModelo of canvasesModelo) {
   canvasModelo.addEventListener('pointerdown', e => {
     arrastandoModelo = { x: e.clientX, y: e.clientY };
     canvasModelo.setPointerCapture(e.pointerId);
@@ -409,6 +454,7 @@
     e.preventDefault();
     desenharModelo();
   });
+  }
   document.querySelectorAll('[data-vista]').forEach(botao => {
     botao.addEventListener('click', () => {
       const vista = M.VIEWS[botao.dataset.vista];
@@ -435,9 +481,108 @@
     }
   });
 
+  // ---- Modelo de referência / comparação (somente visualização) ----
+  function refStatus(msg) { $('ref-status').textContent = msg; }
+
+  function selecionarReferencia() {
+    const escolha = $('modelo-referencia').value;
+    if (escolha === 'evangeline') {
+      estado.modeloRef = R.decodeReferenceModel('evangeline');
+      refStatus('Referência carregada: Evangeline ASJ NET (modelo gerado). Somente visualização; a armadura em edição não foi alterada.');
+    } else if (escolha === 'customizado') {
+      estado.modeloRef = {
+        id: 'customizado', label: 'Modelo customizado',
+        layer1: estado.customRef.layer1, layer2: estado.customRef.layer2
+      };
+      refStatus(estado.customRef.tem1 || estado.customRef.tem2
+        ? 'Referência customizada ativa, somente visualização.'
+        : 'Envie a layer 1 e/ou a layer 2 em PNG 64×32 para visualizar. Nada é sobrescrito.');
+    } else {
+      estado.modeloRef = null;
+      refStatus('Nenhum modelo de referência selecionado.');
+    }
+    desenharComparacao();
+  }
+  $('modelo-referencia').addEventListener('change', selecionarReferencia);
+
+  function carregarLayerReferencia(numero, arquivo) {
+    if (!arquivo) return;
+    if (arquivo.type && arquivo.type !== 'image/png') {
+      refStatus(`Layer ${numero} recusada: envie um arquivo PNG de exatamente 64×32.`);
+      return;
+    }
+    const img = new Image();
+    img.onload = () => {
+      const validacao = C.validateLayerDimensions(img.width, img.height);
+      URL.revokeObjectURL(img.src);
+      if (!validacao.ok) {
+        refStatus(validacao.error + ' A referência anterior foi mantida e a armadura em edição não foi alterada.');
+        return;
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = C.WIDTH; canvas.height = C.HEIGHT;
+      const ctx = canvas.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(img, 0, 0);
+      const dados = ctx.getImageData(0, 0, C.WIDTH, C.HEIGHT).data;
+      if (numero === 1) { estado.customRef.layer1 = dados; estado.customRef.tem1 = true; }
+      else { estado.customRef.layer2 = dados; estado.customRef.tem2 = true; }
+      $('modelo-referencia').value = 'customizado';
+      selecionarReferencia();
+      refStatus(`Layer ${numero} de referência carregada (64×32), somente visualização. A armadura em edição não foi alterada.`);
+    };
+    img.onerror = () => refStatus(`Não consegui ler a layer ${numero}. Envie um PNG válido de exatamente 64×32.`);
+    img.src = URL.createObjectURL(arquivo);
+  }
+  $('ref-layer1').addEventListener('change', e => carregarLayerReferencia(1, e.target.files[0]));
+  $('ref-layer2').addEventListener('change', e => carregarLayerReferencia(2, e.target.files[0]));
+
+  function removerLayerReferencia(numero) {
+    if (numero === 1) { estado.customRef.layer1 = C.blankLayer(); estado.customRef.tem1 = false; $('ref-layer1').value = ''; }
+    else { estado.customRef.layer2 = C.blankLayer(); estado.customRef.tem2 = false; $('ref-layer2').value = ''; }
+    if ($('modelo-referencia').value === 'customizado') selecionarReferencia();
+    refStatus(`Layer ${numero} de referência removida. A armadura em edição não foi alterada.`);
+  }
+  $('ref-remover-1').addEventListener('click', () => removerLayerReferencia(1));
+  $('ref-remover-2').addEventListener('click', () => removerLayerReferencia(2));
+
+  $('fidelidade-base').addEventListener('input', e => {
+    $('fidelidade-valor').textContent = e.target.value + '% fiel à base';
+  });
+
+  $('btn-gerar-base').addEventListener('click', () => {
+    if (!estado.modeloRef) {
+      refStatus('Selecione ou envie um modelo de referência antes de gerar a partir dele.');
+      return;
+    }
+    // Cópia da base: a referência permanece intacta para comparar.
+    const base = {
+      id: estado.modeloRef.id, label: estado.modeloRef.label,
+      layer1: estado.modeloRef.layer1.slice(), layer2: estado.modeloRef.layer2.slice()
+    };
+    snapshotHistorico();
+    const resultado = C.deriveFromBase(base, {
+      preset: $('preset').value,
+      primary: $('cor-primaria').value,
+      secondary: $('cor-secundaria').value,
+      accent: $('cor-acento').value,
+      style: $('estilo').value,
+      seed: $('semente').value,
+      fidelity: Number($('fidelidade-base').value) / 100
+    });
+    estado.layer1 = resultado.layer1;
+    estado.layer2 = resultado.layer2;
+    estado.icons = resultado.icons;
+    desenharTudo();
+    refStatus(`Novo conjunto gerado a partir de “${base.label}”, mantendo estrutura UV, silhueta e distribuição das peças. A referência continua intacta ao lado para comparar.`);
+    status('Conjunto derivado da base pronto para editar/exportar (layer 1 e 2 em 64×32).');
+  });
+
+
   preencherSelects();
   aplicarPreset();
   document.documentElement.style.setProperty('--zoom', $('zoom').value + 'px');
+  selecionarReferencia();
   gerar();
   estado.undo = []; // o conjunto inicial não é uma edição do usuário
 })();

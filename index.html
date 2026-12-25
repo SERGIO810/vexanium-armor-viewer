@@ -143,6 +143,86 @@
       (caminhos atuais 1.21.2+ e legados). Compatibilidade Bedrock não é prometida.</p>
       <p id="status" class="status" role="status" aria-live="polite"></p>
     </section>
+    <section class="painel comparacao" aria-labelledby="titulo-comparacao">
+      <h2 id="titulo-comparacao">4 · Comparar com modelo de referência</h2>
+      <p class="nota">O modelo de referência é <strong>somente para visualização</strong>:
+      carregar ou trocar a referência <strong>não sobrescreve</strong> a armadura em edição.
+      Ela só vira base quando você clicar em “Gerar novo a partir deste modelo”.</p>
+      <div class="comparacao-controles">
+        <label>Modelo de referência
+          <select id="modelo-referencia">
+            <option value="evangeline" selected>Evangeline ASJ NET (modelo gerado)</option>
+            <option value="customizado">Customizado (enviar layer 1 e 2)</option>
+            <option value="nenhum">Nenhum</option>
+          </select>
+        </label>
+        <label>Layer 1 de referência · PNG 64×32 · somente visualização
+          <span class="linha">
+            <input id="ref-layer1" type="file" accept="image/png">
+            <button id="ref-remover-1" type="button">Remover</button>
+          </span>
+        </label>
+        <label>Layer 2 de referência · PNG 64×32 · somente visualização
+          <span class="linha">
+            <input id="ref-layer2" type="file" accept="image/png">
+            <button id="ref-remover-2" type="button">Remover</button>
+          </span>
+        </label>
+        <label>Fidelidade à base ao gerar novo
+          <input id="fidelidade-base" type="range" min="0" max="100" value="72">
+          <output id="fidelidade-valor">72% fiel à base</output>
+        </label>
+        <button id="btn-gerar-base" class="primario" type="button">Gerar novo a partir deste modelo</button>
+        <p class="nota">Ao gerar a partir do modelo, ficam iguais a estrutura UV, a silhueta/
+        máscara e a distribuição das peças. Mudam a paleta (cores/material escolhidos acima),
+        detalhes do estilo e a variação da semente. O modelo de referência permanece intacto
+        para comparar. É derivação procedural dos pixels da base, não IA generativa.</p>
+        <p id="ref-status" class="status" role="status" aria-live="polite"></p>
+      </div>
+
+      <div class="comparacao-modelos">
+        <figure>
+          <canvas id="comparacao-atual" width="360" height="420" tabindex="0"
+            aria-label="Modelo 3D da armadura atual. Arraste para girar os dois modelos juntos."></canvas>
+          <figcaption>Atual · em edição/exportável</figcaption>
+        </figure>
+        <figure>
+          <canvas id="comparacao-referencia" width="360" height="420" tabindex="0"
+            aria-label="Modelo 3D de referência, somente visualização. Arraste para girar os dois modelos juntos."></canvas>
+          <figcaption id="comparacao-ref-rotulo">Referência · somente visualização</figcaption>
+        </figure>
+      </div>
+      <p class="nota">Os dois modelos giram sincronizados, no mesmo ângulo e zoom.
+      Arraste em qualquer um deles ou use os botões de vista do modelo 3D.</p>
+
+      <div class="comparacao-layers">
+        <figure>
+          <canvas id="comp-atual-1" width="64" height="32"></canvas>
+          <figcaption>Atual · layer 1</figcaption>
+        </figure>
+        <figure>
+          <canvas id="comp-ref-1" width="64" height="32"></canvas>
+          <figcaption>Referência · layer 1</figcaption>
+        </figure>
+        <figure>
+          <canvas id="comp-diff-1" width="64" height="32"></canvas>
+          <figcaption>Diferença layer 1 (magenta)</figcaption>
+        </figure>
+        <figure>
+          <canvas id="comp-atual-2" width="64" height="32"></canvas>
+          <figcaption>Atual · layer 2</figcaption>
+        </figure>
+        <figure>
+          <canvas id="comp-ref-2" width="64" height="32"></canvas>
+          <figcaption>Referência · layer 2</figcaption>
+        </figure>
+        <figure>
+          <canvas id="comp-diff-2" width="64" height="32"></canvas>
+          <figcaption>Diferença layer 2 (magenta)</figcaption>
+        </figure>
+      </div>
+      <p id="comparacao-stats" class="nota" aria-live="polite"></p>
+    </section>
   </main>
 
   <footer>
@@ -151,6 +231,7 @@
   </footer>
 
   <script src="src/armor-core.js"></script>
+  <script src="src/reference-models.js"></script>
   <script src="src/model3d.js"></script>
   <script src="src/app.js"></script>
 </body>

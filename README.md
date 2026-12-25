@@ -32,6 +32,20 @@ O núcleo é nativo **64×32**: cada pixel da tela é um pixel Minecraft — sem
   sem WebGL e sem sair da textura nativa.
 - **Preview frente/costas (2D)** montado das faces UV reais, sem borrão.
   Braço e perna esquerdos reutilizam o direito espelhado, como no jogo.
+- **Comparação com modelo de referência** — a fábrica já traz o modelo
+  **Evangeline ASJ NET (modelo gerado)** embutido (pixels exatos das layers
+  64×32, em paleta + RLE textual) para comparar lado a lado. Também dá para
+  enviar layer 1 e layer 2 próprias em PNG **exatamente 64×32**, só para
+  visualização: carregar/trocar/remover a referência **não sobrescreve** a
+  armadura em edição. Os dois modelos 3D giram sincronizados (mesmo ângulo e
+  zoom) e as layers aparecem lado a lado com a diferença em magenta.
+- **Gerar novo a partir do modelo selecionado** — deriva uma armadura nova
+  mantendo as bases iguais: mesma estrutura UV, silhueta/máscara e
+  distribuição das peças do modelo de referência. Mudam a paleta
+  (cores/material), detalhes do estilo e a variação determinística da
+  semente, com controle de fidelidade à base. O modelo de referência
+  permanece intacto para comparar. É derivação procedural dos pixels da
+  base, não IA generativa.
 - **Referência externa/IA com quantização** — a imagem é reduzida para 64×32,
   quantizada para uma paleta limitada e recortada pela máscara UV da layer.
   Referência é referência: nunca é esticada como textura final.
@@ -57,10 +71,13 @@ no Blockbench (formato Minecraft Skin, presets Armor Main/Leggings).
 | `styles.css` | Interface (responsiva, acessível, em português) |
 | `src/armor-core.js` | Núcleo puro: UV, gerador, ícones, quantização, ZIP — testável em Node |
 | `src/model3d.js` | Modelo pronto 3D: geometria, UV, mirror, rasterizador e fixture diagnóstica |
+| `src/reference-models.js` | Biblioteca de modelos de referência (Evangeline ASJ NET embutido, paleta + RLE) |
 | `src/app.js` | Interface: editor, modelo 3D, preview, importação e exportação |
 | `tests/armor-core.test.js` | Testes automatizados da lógica pura |
 | `tests/model3d.test.js` | Testes de batimento do modelo 3D (geometria, UV, fixture) |
+| `tests/reference-compare.test.js` | Testes de referência/comparação/derivação a partir da base |
 | `tools/render-model-proof.js` | Gera a imagem de prova do modelo 3D sem navegador |
+| `tools/render-compare-proof.js` | Gera a imagem de prova da comparação de modelos |
 | `tools/build-standalone.js` | Gera o HTML autocontido para testar sem servidor |
 | `javis_widget.html` | Apenas incorpora `index.html` (embed), sem código divergente |
 
