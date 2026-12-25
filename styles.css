@@ -97,3 +97,15 @@ figcaption { color: var(--mutado); margin-top: .3rem; }
 .status { color: var(--ciano); min-height: 1.4em; font-weight: 650; }
 footer { padding: 0 clamp(1rem, 4vw, 2.5rem) 2rem; color: var(--mutado); }
 code { color: var(--ciano); }
+
+.modelo-3d { display: grid; gap: .6rem; justify-items: center; }
+#modelo-3d {
+  width: min(100%, 360px); height: auto; aspect-ratio: 6 / 7;
+  background: radial-gradient(420px 300px at 50% 30%, #17345f 0, #0a1322 70%);
+  border: 1px solid var(--borda); border-radius: 12px;
+  cursor: grab; touch-action: none;
+}
+#modelo-3d:active { cursor: grabbing; }
+.modelo-controles { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; align-items: center; }
+.modelo-controles button { padding: .4rem .6rem; }
+.modelo-controles .check { display: flex; align-items: center; gap: .35rem; margin: 0; }

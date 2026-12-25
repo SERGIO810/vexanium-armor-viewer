@@ -94,7 +94,25 @@
     </section>
 
     <section class="painel" aria-labelledby="titulo-preview">
-      <h2 id="titulo-preview">3 · Preview do conjunto</h2>
+      <h2 id="titulo-preview">3 · Modelo pronto 3D</h2>
+      <div class="modelo-3d">
+        <canvas id="modelo-3d" width="360" height="420" tabindex="0"
+          aria-label="Modelo 3D girável da armadura. Arraste para girar, use a roda do mouse para zoom ou as setas do teclado."></canvas>
+        <div class="modelo-controles" role="group" aria-label="Vistas do modelo 3D">
+          <button type="button" data-vista="frente">Frente</button>
+          <button type="button" data-vista="costas">Costas</button>
+          <button type="button" data-vista="direita">Direita</button>
+          <button type="button" data-vista="esquerda">Esquerda</button>
+          <button type="button" data-vista="tresQuartos">3/4</button>
+          <button type="button" id="modelo-reset">Reset</button>
+          <label class="check"><input id="modelo-girar" type="checkbox"> Girar sozinho</label>
+        </div>
+        <p class="nota">Arraste para girar e use a roda do mouse para zoom. O modelo é montado
+        direto das layers 64×32, com o inflate da armadura (layer 1 = 1, layer 2 = 0,5),
+        e atualiza ao gerar, editar ou importar referência.</p>
+      </div>
+
+      <h3>Preview frente/costas (2D)</h3>
       <div class="previews">
         <figure>
           <canvas id="preview-frente" width="24" height="32"></canvas>
@@ -133,6 +151,7 @@
   </footer>
 
   <script src="src/armor-core.js"></script>
+  <script src="src/model3d.js"></script>
   <script src="src/app.js"></script>
 </body>
 </html>

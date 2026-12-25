@@ -22,7 +22,15 @@ O núcleo é nativo **64×32**: cada pixel da tela é um pixel Minecraft — sem
   `image-rendering: pixelated`, pincel de 1 pixel Minecraft, borracha,
   conta-gotas, preencher, desfazer/refazer e guias UV rotuladas de todas as
   faces (topo, base, direita, frente, esquerda, trás de cada caixa).
-- **Preview frente/costas** montado das faces UV reais, sem borrão.
+- **Modelo pronto 3D girável** montado direto das layers 64×32:
+  arrastar gira, roda do mouse dá zoom, botões fixam frente/costas/
+  direita/esquerda/3/4 e há giro automático opcional. As caixas usam
+  o inflate da armadura (layer 1 = 1, camada externa do capacete = 1,5,
+  layer 2 = 0,5) e atualizam ao gerar, editar ou importar referência.
+  É o reaproveitamento da visualização do site anterior (que usava
+  skinview3d com uma skin 64×64 composta e upscale), agora sem CDN,
+  sem WebGL e sem sair da textura nativa.
+- **Preview frente/costas (2D)** montado das faces UV reais, sem borrão.
   Braço e perna esquerdos reutilizam o direito espelhado, como no jogo.
 - **Referência externa/IA com quantização** — a imagem é reduzida para 64×32,
   quantizada para uma paleta limitada e recortada pela máscara UV da layer.
@@ -48,8 +56,12 @@ no Blockbench (formato Minecraft Skin, presets Armor Main/Leggings).
 | `index.html` | Entrada principal: a fábrica |
 | `styles.css` | Interface (responsiva, acessível, em português) |
 | `src/armor-core.js` | Núcleo puro: UV, gerador, ícones, quantização, ZIP — testável em Node |
-| `src/app.js` | Interface: editor, preview, importação e exportação |
+| `src/model3d.js` | Modelo pronto 3D: geometria, UV, mirror, rasterizador e fixture diagnóstica |
+| `src/app.js` | Interface: editor, modelo 3D, preview, importação e exportação |
 | `tests/armor-core.test.js` | Testes automatizados da lógica pura |
+| `tests/model3d.test.js` | Testes de batimento do modelo 3D (geometria, UV, fixture) |
+| `tools/render-model-proof.js` | Gera a imagem de prova do modelo 3D sem navegador |
+| `tools/build-standalone.js` | Gera o HTML autocontido para testar sem servidor |
 | `javis_widget.html` | Apenas incorpora `index.html` (embed), sem código divergente |
 
 O antigo laboratório 1024×512 (J.A.V.I.S.) foi substituído por esta fábrica;
@@ -68,7 +80,18 @@ node --test "tests/*.test.js"
 
 Os testes cobrem dimensões, determinismo por semente, coordenadas UV dentro
 dos limites e sem sobreposição, máscaras das layers, quantização/paleta,
-ícones, plano de exportação e o ZIP gerado.
+ícones, plano de exportação, o ZIP gerado e o **batimento do modelo 3D**:
+geometria/inflate das caixas, correspondência face geométrica → retângulo
+UV (com mirror nos membros esquerdos) e uma fixture diagnóstica com cor
+única por caixa/face renderizada de frente, costas, laterais, topo e 3/4,
+provando que cada face UV cai na face 3D certa, sem troca de lado/layer.
+
+Para gerar a imagem de prova do modelo (ASJ NET + fixture diagnóstica):
+
+```bash
+node tools/render-model-proof.js preview-modelo-3d.png
+node tools/build-standalone.js fabrica-de-armaduras.html
+```
 
 Para rodar localmente, sirva a pasta com qualquer servidor estático, por
 exemplo `python3 -m http.server 8000`, e abra `http://localhost:8000`.

@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   const C = window.ArmorCore;
+  const M = window.ArmorModel3D;
   const $ = id => document.getElementById(id);
 
   const estado = {
@@ -12,7 +13,8 @@
     tool: 'pencil',
     undo: [],
     redo: [],
-    reference: null
+    reference: null,
+    vista: { yaw: M.VIEWS.tresQuartos.yaw, pitch: M.VIEWS.tresQuartos.pitch, zoom: 1 }
   };
 
   const editor = $('editor');
@@ -143,8 +145,21 @@
     }
   }
 
+  function desenharModelo() {
+    const canvas = $('modelo-3d');
+    const render = M.renderModel({
+      layer1: estado.layer1, layer2: estado.layer2,
+      width: canvas.width, height: canvas.height,
+      yaw: estado.vista.yaw, pitch: estado.vista.pitch, zoom: estado.vista.zoom,
+      background: [10, 19, 34, 255]
+    });
+    canvas.getContext('2d').putImageData(
+      new ImageData(render.data, render.width, render.height), 0, 0);
+  }
+
   function desenharTudo() {
     desenharEditor();
+    desenharModelo();
     desenharPreview($('preview-frente'), 'front');
     desenharPreview($('preview-costas'), 'back');
     desenharIcones();
@@ -359,6 +374,66 @@
   }
   $('exp-pack').addEventListener('click', baixarPack);
   $('btn-pack').addEventListener('click', baixarPack);
+
+  // Modelo pronto 3D: arrastar gira, roda dá zoom, botões fixam a vista.
+  const canvasModelo = $('modelo-3d');
+  let arrastandoModelo = null;
+  canvasModelo.addEventListener('pointerdown', e => {
+    arrastandoModelo = { x: e.clientX, y: e.clientY };
+    canvasModelo.setPointerCapture(e.pointerId);
+  });
+  canvasModelo.addEventListener('pointermove', e => {
+    if (!arrastandoModelo) return;
+    estado.vista.yaw -= (e.clientX - arrastandoModelo.x) * 0.012;
+    estado.vista.pitch = Math.max(-1.2, Math.min(1.2,
+      estado.vista.pitch + (e.clientY - arrastandoModelo.y) * 0.008));
+    arrastandoModelo = { x: e.clientX, y: e.clientY };
+    desenharModelo();
+  });
+  const pararModelo = () => { arrastandoModelo = null; };
+  canvasModelo.addEventListener('pointerup', pararModelo);
+  canvasModelo.addEventListener('pointercancel', pararModelo);
+  canvasModelo.addEventListener('wheel', e => {
+    e.preventDefault();
+    estado.vista.zoom = Math.max(0.55, Math.min(2.4,
+      estado.vista.zoom * (e.deltaY < 0 ? 1.1 : 0.9)));
+    desenharModelo();
+  }, { passive: false });
+  canvasModelo.addEventListener('keydown', e => {
+    const passo = 0.18;
+    if (e.key === 'ArrowLeft') estado.vista.yaw += passo;
+    else if (e.key === 'ArrowRight') estado.vista.yaw -= passo;
+    else if (e.key === 'ArrowUp') estado.vista.pitch = Math.min(1.2, estado.vista.pitch + passo / 2);
+    else if (e.key === 'ArrowDown') estado.vista.pitch = Math.max(-1.2, estado.vista.pitch - passo / 2);
+    else return;
+    e.preventDefault();
+    desenharModelo();
+  });
+  document.querySelectorAll('[data-vista]').forEach(botao => {
+    botao.addEventListener('click', () => {
+      const vista = M.VIEWS[botao.dataset.vista];
+      if (!vista) return;
+      estado.vista.yaw = vista.yaw;
+      estado.vista.pitch = vista.pitch;
+      desenharModelo();
+      status('Modelo 3D: vista ' + vista.label + '.');
+    });
+  });
+  $('modelo-reset').addEventListener('click', () => {
+    estado.vista = { yaw: M.VIEWS.tresQuartos.yaw, pitch: M.VIEWS.tresQuartos.pitch, zoom: 1 };
+    desenharModelo();
+  });
+  let giroAutomatico = null;
+  $('modelo-girar').addEventListener('change', e => {
+    if (giroAutomatico) { clearInterval(giroAutomatico); giroAutomatico = null; }
+    if (e.target.checked) {
+      giroAutomatico = setInterval(() => {
+        if (arrastandoModelo) return;
+        estado.vista.yaw -= 0.03;
+        desenharModelo();
+      }, 50);
+    }
+  });
 
   preencherSelects();
   aplicarPreset();
