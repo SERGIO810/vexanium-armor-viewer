@@ -4,6 +4,8 @@
   const C = window.ArmorCore;
   const M = window.ArmorModel3D;
   const R = window.ArmorReferences;
+  const A = window.ArmorAdvanced;
+  const S = window.ArmorSymbiont;
   const $ = id => document.getElementById(id);
 
   const estado = {
@@ -18,7 +20,14 @@
     // Modelo de comparação: somente visualização até gerar a partir dele.
     modeloRef: null,
     customRef: { layer1: C.blankLayer(), layer2: C.blankLayer(), tem1: false, tem2: false },
-    vista: { yaw: M.VIEWS.tresQuartos.yaw, pitch: M.VIEWS.tresQuartos.pitch, zoom: 1 }
+    vista: { yaw: M.VIEWS.tresQuartos.yaw, pitch: M.VIEWS.tresQuartos.pitch, zoom: 1 },
+    avancado: null,
+    modoAvancado: true,
+    animacaoPausada: window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    animacaoRaf: null,
+    animacaoUltimo: 0,
+    cacheAnimacao: null
   };
 
   const editor = $('editor');
@@ -35,6 +44,10 @@
       .map(([k, p]) => `<option value="${k}">${p.label}</option>`).join('');
     $('estilo').innerHTML = Object.entries(C.STYLES)
       .map(([k, label]) => `<option value="${k}">${label}</option>`).join('');
+    $('preset-avancado').innerHTML = Object.entries(A.ADVANCED_PRESETS)
+      .map(([k, p]) => `<option value="${k}">${p.label}</option>`).join('');
+    $('modulos-avancados').innerHTML = Object.entries(A.MODULES)
+      .map(([k, label]) => `<label><input type="checkbox" data-modulo="${k}"> ${label}</label>`).join('');
     $('lista-faces').innerHTML = C.ALL_FACES
       .map(f => `<li>${f.label}: x ${f.x}–${f.x + f.w - 1}, y ${f.y}–${f.y + f.h - 1} (${f.w}×${f.h})</li>`)
       .join('');
@@ -58,17 +71,23 @@
 
   function gerar() {
     snapshotHistorico();
-    const resultado = C.generateArmor({
-      preset: $('preset').value,
-      primary: $('cor-primaria').value,
-      secondary: $('cor-secundaria').value,
-      accent: $('cor-acento').value,
-      style: $('estilo').value,
-      seed: $('semente').value
-    });
+    const resultado = $('preset').value === 'simbionte'
+      ? S.generateSymbiontLayers({
+          seed: $('semente').value, phase: 0.12,
+          pulseIntensity: Number($('pulso-intensidade').value)
+        })
+      : C.generateArmor({
+          preset: $('preset').value,
+          primary: $('cor-primaria').value,
+          secondary: $('cor-secundaria').value,
+          accent: $('cor-acento').value,
+          style: $('estilo').value,
+          seed: $('semente').value
+        });
     estado.layer1 = resultado.layer1;
     estado.layer2 = resultado.layer2;
     estado.icons = resultado.icons;
+    atualizarAvancado();
     desenharTudo();
     status(`Conjunto gerado: layer 1 e 2 em 64×32, ícones 16×16 (semente “${resultado.meta.seed}”).`);
   }
@@ -158,11 +177,193 @@
     });
     canvas.getContext('2d').putImageData(
       new ImageData(render.data, render.width, render.height), 0, 0);
+    return render;
   }
 
   function desenharModelo() {
     renderizarEm($('modelo-3d'), estado.layer1, estado.layer2);
     desenharComparacao();
+    desenharAvancado();
+  }
+
+  function modulosSelecionados() {
+    return [...document.querySelectorAll('[data-modulo]:checked')].map(input => input.dataset.modulo);
+  }
+
+  function efeitosAtuais() {
+    return {
+      pulseSpeed: Number($('pulso-velocidade').value),
+      pulseIntensity: Number($('pulso-intensidade').value),
+      auraIntensity: Number($('aura-intensidade').value),
+      soulIntensity: Number($('almas-intensidade').value)
+    };
+  }
+  function atualizarOutputsEfeitos() {
+    const e = efeitosAtuais();
+    $('pulso-velocidade-valor').textContent =
+      e.pulseSpeed.toLocaleString('pt-BR', { minimumFractionDigits: 1 }) + '×';
+    $('pulso-intensidade-valor').textContent = Math.round(e.pulseIntensity * 100) + '%';
+    $('aura-intensidade-valor').textContent = Math.round(e.auraIntensity * 100) + '%';
+    $('almas-intensidade-valor').textContent = Math.round(e.soulIntensity * 100) + '%';
+  }
+  function ehSimbionte() {
+    return !!(estado.avancado && estado.avancado.preset === 'simbionteParasita');
+  }
+
+  function atualizarAvancado() {
+    atualizarOutputsEfeitos();
+    estado.avancado = A.generateAdvancedArmor({
+      preset: $('preset-avancado').value,
+      thickness: Number($('espessura').value),
+      modules: modulosSelecionados(),
+      primary: $('cor-primaria').value,
+      secondary: $('cor-secundaria').value,
+      accent: $('cor-acento').value,
+      style: $('estilo').value,
+      seed: $('semente').value,
+      name: $('nome-conjunto').value,
+      effects: efeitosAtuais()
+    });
+    const d = estado.avancado;
+    $('espessura-valor').textContent =
+      d.thickness.toLocaleString('pt-BR') + ' px de espessura';
+    $('avancado-resumo').textContent =
+      `${d.presetLabel}: ${d.cuboids.length} cuboides, atlas 256×256, ` +
+      `largura ${d.bounds.size[0].toFixed(1)} px e altura ${d.bounds.size[1].toFixed(1)} px ` +
+      `(a silhueta vanilla tem cerca de 16×32 px). ` +
+      `Módulos ativos: ${d.recipe.modules.length}. Semente “${d.seed}”.`;
+    return d;
+  }
+
+  function desenharAvancado() {
+    if (!estado.avancado) atualizarAvancado();
+    const renderClassica = renderizarEm($('avancado-classica'), estado.layer1, estado.layer2);
+    const canvas = $('avancado-modelo');
+    const render = A.renderAdvanced(estado.avancado, {
+      width: canvas.width, height: canvas.height,
+      yaw: estado.vista.yaw, pitch: estado.vista.pitch, zoom: estado.vista.zoom,
+      background: [10, 19, 34, 255],
+      effects: ehSimbionte() && estado.animacaoPausada
+        ? Object.assign({}, efeitosAtuais(), { time: 1.35 }) : null
+    });
+    canvas.getContext('2d').putImageData(
+      new ImageData(render.data, render.width, render.height), 0, 0);
+    const atlas = $('avancado-atlas');
+    atlas.getContext('2d').putImageData(new ImageData(
+      new Uint8ClampedArray(estado.avancado.atlas.data), 256, 256), 0, 0);
+    estado.cacheAnimacao = ehSimbionte() ? {
+      classica: new ImageData(new Uint8ClampedArray(renderClassica.data),
+        renderClassica.width, renderClassica.height),
+      modelo: new ImageData(new Uint8ClampedArray(render.data), render.width, render.height)
+    } : null;
+    if (ehSimbionte()) iniciarAnimacaoSimbionte(); else pararAnimacaoSimbionte();
+  }
+
+  // Animação do simbionte: pulso recolorindo só pixels ciano/de alma do
+  // render em cache + partículas desenhadas por cima. Barato o bastante
+  // para requestAnimationFrame sem re-renderizar a geometria a cada quadro.
+  function pseudoAleatorio(i, salt) {
+    let h = Math.imul(i + 1, 374761393) ^ Math.imul(salt + 1, 668265263);
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  }
+  function desenharParticulas(ctx, width, height, tempo, efeitos, escala) {
+    const origensAura = [[0.30, 0.30], [0.70, 0.30], [0.50, 0.48], [0.38, 0.92], [0.62, 0.92]];
+    const totalAura = Math.round(30 * efeitos.auraIntensity * escala);
+    for (let i = 0; i < totalAura; i++) {
+      const ciclo = (tempo * (0.10 + pseudoAleatorio(i, 7) * 0.08) + pseudoAleatorio(i, 11)) % 1;
+      const origem = origensAura[i % origensAura.length];
+      const x = (origem[0] + Math.sin(tempo * 1.7 + i * 2.39) * 0.035 * (1 + ciclo)) * width;
+      const y = (origem[1] - ciclo * 0.30) * height;
+      const raio = (10 + ciclo * 34) * escala;
+      const grad = ctx.createRadialGradient(x, y, 0, x, y, raio);
+      grad.addColorStop(0, `rgba(2,5,8,${0.34 * efeitos.auraIntensity * (1 - ciclo)})`);
+      grad.addColorStop(1, 'rgba(2,5,8,0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(x, y, raio, 0, Math.PI * 2); ctx.fill();
+    }
+    const origensAlmas = [[0.50, 0.46], [0.30, 0.34], [0.70, 0.34], [0.42, 0.94], [0.58, 0.94], [0.50, 0.22]];
+    const totalAlmas = Math.round(28 * efeitos.soulIntensity * escala);
+    for (let i = 0; i < totalAlmas; i++) {
+      const ciclo = (tempo * (0.16 + pseudoAleatorio(i, 17) * 0.13) + pseudoAleatorio(i, 19)) % 1;
+      const origem = origensAlmas[i % origensAlmas.length];
+      const x = (origem[0] + Math.sin(tempo * 2.6 + i * 1.71) * 0.028 * (1 + ciclo)) * width;
+      const y = (origem[1] - ciclo * 0.28) * height;
+      const alpha = 0.8 * Math.min(1, efeitos.soulIntensity) * Math.sin(Math.PI * ciclo);
+      ctx.fillStyle = `rgba(37,230,207,${alpha})`;
+      ctx.beginPath(); ctx.arc(x, y, (2.2 + ciclo * 2.4) * escala, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = `rgba(190,255,246,${alpha})`;
+      ctx.beginPath(); ctx.arc(x, y, 1.2 * escala, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  function desenharQuadroSimbionte(fase, tempo) {
+    if (!estado.cacheAnimacao) return;
+    const efeitos = efeitosAtuais();
+    const alvo = C.hexToRgb(S.pulseColor(fase, efeitos.pulseIntensity, true));
+    const aplicar = (canvas, cache, escala) => {
+      const img = new ImageData(new Uint8ClampedArray(cache.data), cache.width, cache.height);
+      const d = img.data;
+      for (let i = 0; i < d.length; i += 4) {
+        const r = d[i], g = d[i + 1], b = d[i + 2];
+        if (b > 90 && g > 90 && r < 120 && g > r + 35) {
+          const luz = Math.max(g, b) / 255;
+          d[i] = alvo[0] * luz; d[i + 1] = alvo[1] * luz; d[i + 2] = alvo[2] * luz;
+        }
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.putImageData(img, 0, 0);
+      desenharParticulas(ctx, canvas.width, canvas.height, tempo, efeitos, escala);
+    };
+    aplicar($('avancado-classica'), estado.cacheAnimacao.classica, 0.8);
+    aplicar($('avancado-modelo'), estado.cacheAnimacao.modelo, 1);
+  }
+  function pararAnimacaoSimbionte() {
+    if (estado.animacaoRaf) cancelAnimationFrame(estado.animacaoRaf);
+    estado.animacaoRaf = null;
+  }
+  function iniciarAnimacaoSimbionte() {
+    if (estado.animacaoRaf || estado.animacaoPausada || !ehSimbionte()) return;
+    const tick = timestamp => {
+      estado.animacaoRaf = null;
+      if (estado.animacaoPausada || !ehSimbionte()) return;
+      if (timestamp - estado.animacaoUltimo >= 66) {
+        estado.animacaoUltimo = timestamp;
+        const tempo = timestamp / 1000;
+        const fase = (tempo * 0.22 * efeitosAtuais().pulseSpeed) % 1;
+        desenharQuadroSimbionte(fase, tempo);
+      }
+      estado.animacaoRaf = requestAnimationFrame(tick);
+    };
+    estado.animacaoRaf = requestAnimationFrame(tick);
+  }
+  function atualizarBotaoPausa() {
+    const botao = $('btn-pausar-animacao');
+    botao.textContent = estado.animacaoPausada ? 'Retomar animação' : 'Pausar animação';
+    botao.setAttribute('aria-pressed', String(estado.animacaoPausada));
+  }
+
+  function aplicarPresetAvancado() {
+    const preset = A.ADVANCED_PRESETS[$('preset-avancado').value];
+    if (!preset) return;
+    $('cor-primaria').value = preset.primary;
+    $('cor-secundaria').value = preset.secondary;
+    $('cor-acento').value = preset.accent;
+    $('cor-pincel').value = preset.accent;
+    $('estilo').value = preset.style;
+    $('espessura').value = preset.thickness;
+    const efeitos = Object.assign(
+      { pulseSpeed: 1, pulseIntensity: 1, auraIntensity: 0, soulIntensity: 0 },
+      preset.effects || {});
+    $('pulso-velocidade').value = efeitos.pulseSpeed;
+    $('pulso-intensidade').value = efeitos.pulseIntensity;
+    $('aura-intensidade').value = efeitos.auraIntensity;
+    $('almas-intensidade').value = efeitos.soulIntensity;
+    if ($('preset-avancado').value === 'simbionteParasita') $('preset').value = 'simbionte';
+    if ($('preset-avancado').value === 'evangelineMeka') $('preset').value = 'asj';
+    document.querySelectorAll('[data-modulo]').forEach(input => {
+      input.checked = preset.modules.includes(input.dataset.modulo);
+    });
+    atualizarAvancado();
   }
 
   function pintarLayerCanvas(id, dados) {
@@ -304,7 +505,14 @@
   window.addEventListener('resize', posicionarGuias);
   editor.parentElement.addEventListener('scroll', posicionarGuias);
 
-  $('preset').addEventListener('change', aplicarPreset);
+  $('preset').addEventListener('change', () => {
+    aplicarPreset();
+    if ($('preset').value === 'simbionte') {
+      $('preset-avancado').value = 'simbionteParasita';
+      aplicarPresetAvancado();
+      desenharAvancado();
+    }
+  });
   $('btn-gerar').addEventListener('click', gerar);
   $('btn-semente').addEventListener('click', () => {
     $('semente').value = 'vexanium-' + Math.floor(Math.random() * 100000);
@@ -420,7 +628,7 @@
   $('btn-pack').addEventListener('click', baixarPack);
 
   // Modelo pronto 3D: arrastar gira, roda dá zoom, botões fixam a vista.
-  const canvasesModelo = [$('modelo-3d'), $('comparacao-atual'), $('comparacao-referencia')];
+  const canvasesModelo = [$('modelo-3d'), $('comparacao-atual'), $('comparacao-referencia'), $('avancado-classica'), $('avancado-modelo')];
   let arrastandoModelo = null;
   for (const canvasModelo of canvasesModelo) {
   canvasModelo.addEventListener('pointerdown', e => {
@@ -480,6 +688,152 @@
       }, 50);
     }
   });
+
+
+  // ---- Design avançado volumétrico ----
+  function avancadoStatus(msg) { $('avancado-status').textContent = msg; }
+  function definirModo(avancada) {
+    estado.modoAvancado = avancada;
+    $('modo-classica').setAttribute('aria-pressed', String(!avancada));
+    $('modo-avancada').setAttribute('aria-pressed', String(avancada));
+    avancadoStatus(avancada
+      ? 'Modo avançado: espessura real no modelo customizado exportável.'
+      : 'Modo clássico: a fábrica 64×32 continua principal; o volumétrico segue ao lado para comparar/exportar.');
+    desenharAvancado();
+  }
+  $('modo-classica').addEventListener('click', () => definirModo(false));
+  $('modo-avancada').addEventListener('click', () => definirModo(true));
+  $('btn-simbionte').addEventListener('click', () => {
+    $('preset-avancado').value = 'simbionteParasita';
+    aplicarPresetAvancado();
+    $('nome-conjunto').value = 'simbionte_parasita';
+    gerar();
+    avancadoStatus('Simbionte Parasita aplicado: maw, costelas, tentáculos, núcleo pulsante, almas e aura negra no preview.');
+  });
+  for (const id of ['pulso-velocidade', 'pulso-intensidade', 'aura-intensidade', 'almas-intensidade']) {
+    $(id).addEventListener('input', () => { atualizarAvancado(); desenharAvancado(); });
+  }
+  $('btn-pausar-animacao').addEventListener('click', () => {
+    estado.animacaoPausada = !estado.animacaoPausada;
+    atualizarBotaoPausa();
+    if (estado.animacaoPausada) {
+      pararAnimacaoSimbionte();
+      desenharAvancado();
+      avancadoStatus('Animação pausada. O pulso continua exportável em frames/emissivo.');
+    } else {
+      desenharAvancado();
+      iniciarAnimacaoSimbionte();
+      avancadoStatus('Animação retomada: núcleo, veias e olhos pulsando com almas e aura negra.');
+    }
+  });
+  $('preset-avancado').addEventListener('change', () => {
+    aplicarPresetAvancado();
+    gerar();
+    avancadoStatus('Preset volumétrico aplicado: ' + estado.avancado.presetLabel + '.');
+  });
+  $('espessura').addEventListener('input', () => { atualizarAvancado(); desenharAvancado(); });
+  $('modulos-avancados').addEventListener('change', () => { atualizarAvancado(); desenharAvancado(); });
+  for (const id of ['cor-primaria', 'cor-secundaria', 'cor-acento', 'estilo', 'semente']) {
+    $(id).addEventListener('input', () => { atualizarAvancado(); desenharAvancado(); });
+    $(id).addEventListener('change', () => { atualizarAvancado(); desenharAvancado(); });
+  }
+  $('btn-variacao-avancada').addEventListener('click', () => {
+    $('btn-semente').click();
+    gerar();
+    avancadoStatus('Nova variação volumétrica gerada com a semente “' + estado.avancado.seed + '”.');
+  });
+  $('btn-aplicar-vanilla').addEventListener('click', () => {
+    snapshotHistorico();
+    const resultado = ehSimbionte()
+      ? S.generateSymbiontLayers({
+          seed: estado.avancado.seed, phase: 0.12,
+          pulseIntensity: efeitosAtuais().pulseIntensity
+        })
+      : A.generateVanillaSimulation({
+          design: estado.avancado,
+          classicPreset: $('preset').value
+        });
+    estado.layer1 = resultado.layer1;
+    estado.layer2 = resultado.layer2;
+    estado.icons = resultado.icons;
+    desenharTudo();
+    avancadoStatus(ehSimbionte()
+      ? 'Layers clássicas do Simbionte aplicadas em 64×32: maw, costelas, núcleo e veias. O pulso animado fica no preview/frames; resource pack Java vanilla não garante animar a layer.'
+      : 'Espessura simulada aplicada nas layers vanilla 64×32: placas, bevel, costuras e sombra. Isso não cria geometria nova no resource pack Java.');
+    status('Textura vanilla atualizada com simulação de volume, pronta para editar/exportar.');
+  });
+  document.querySelectorAll('[data-vista-avancada]').forEach(botao => {
+    botao.addEventListener('click', () => {
+      const vista = M.VIEWS[botao.dataset.vistaAvancada];
+      if (!vista) return;
+      estado.vista.yaw = vista.yaw;
+      estado.vista.pitch = vista.pitch;
+      desenharModelo();
+      avancadoStatus('Modelo volumétrico: vista ' + vista.label + '.');
+    });
+  });
+  function baixarTexto(texto, nome, tipo) {
+    baixarBlob(new Blob([texto], { type: tipo || 'application/json;charset=utf-8' }), nome);
+    avancadoStatus('Exportado ' + nome + '.');
+  }
+  function nomeAvancado(sufixo) {
+    return plano().slug + '_volumetrica_' + sufixo;
+  }
+  $('exp-atlas').addEventListener('click', () =>
+    baixarPng(estado.avancado.atlas.data, 256, 256, nomeAvancado('atlas_256x256.png')));
+  $('exp-blockbench').addEventListener('click', () => baixarTexto(
+    JSON.stringify(A.exportBlockbench(estado.avancado, nomeAvancado('atlas_256x256.png')), null, 2),
+    nomeAvancado('modelo.bbmodel')));
+  $('exp-bedrock').addEventListener('click', () => baixarTexto(
+    JSON.stringify(A.exportBedrockGeometry(estado.avancado), null, 2),
+    nomeAvancado('bedrock.geo.json')));
+  $('exp-geckolib').addEventListener('click', () => baixarTexto(
+    JSON.stringify(A.exportGeckoLibGeometry(estado.avancado), null, 2),
+    nomeAvancado('geckolib.geo.json')));
+  $('exp-receita').addEventListener('click', () => {
+    const receita = ehSimbionte()
+      ? Object.assign({}, estado.avancado.recipe, {
+          symbiont: {
+            label: 'Simbionte Parasita — Alma do Warden',
+            reference: 'Inspiração temática apenas; nenhum pixel da imagem de referência foi copiado ou embutido.',
+            particles: S.particleConfig({ effects: efeitosAtuais() })
+          }
+        })
+      : estado.avancado.recipe;
+    baixarTexto(JSON.stringify(receita, null, 2), nomeAvancado('receita.json'));
+  });
+  $('exp-emissivo').addEventListener('click', () => {
+    const emissivo = S.emissiveAtlas(estado.avancado, 0.12, efeitosAtuais().pulseIntensity);
+    baixarPng(emissivo.data, emissivo.width, emissivo.height, nomeAvancado('atlas_emissivo.png'));
+    avancadoStatus('Atlas emissivo exportado: só núcleo, veias e olhos brilham; o resto fica transparente.');
+  });
+  $('exp-frames-atlas').addEventListener('click', () => {
+    const strip = S.pulseFramesAtlas(estado.avancado,
+      { frames: 8, pulseIntensity: efeitosAtuais().pulseIntensity });
+    baixarPng(strip.data, strip.width, strip.height, nomeAvancado('frames_pulso_atlas.png'));
+    avancadoStatus('Frames de pulso do atlas exportados (8 fases). Base para mod/add-on/emissive.');
+  });
+  $('exp-frames-layers').addEventListener('click', async () => {
+    const frames = S.pulseFramesLayers({
+      seed: estado.avancado.seed, frames: 8,
+      pulseIntensity: efeitosAtuais().pulseIntensity
+    });
+    await baixarPng(frames.layer1.data, frames.layer1.width, frames.layer1.height,
+      nomeAvancado('frames_pulso_layer_1.png'));
+    await baixarPng(frames.layer2.data, frames.layer2.width, frames.layer2.height,
+      nomeAvancado('frames_pulso_layer_2.png'));
+    avancadoStatus('Frames de pulso das layers 64×32 exportados (8 fases cada).');
+  });
+  $('exp-mcmeta').addEventListener('click', () => {
+    baixarTexto(JSON.stringify(S.animationMcmeta({ frames: 8, frametime: 4 }), null, 2),
+      nomeAvancado('frames_pulso.png.mcmeta'));
+    baixarTexto(JSON.stringify(S.flipbookMetadata({ frames: 8, frametime: 4 }), null, 2),
+      nomeAvancado('flipbook_pulso.json'));
+    avancadoStatus('.mcmeta e flipbook JSON exportados, com o limite vanilla registrado no flipbook.');
+  });
+  $('exp-particulas').addEventListener('click', () => baixarTexto(
+    JSON.stringify(S.particleConfig({ effects: efeitosAtuais() }), null, 2),
+    nomeAvancado('particulas_aura.json')));
 
   // ---- Modelo de referência / comparação (somente visualização) ----
   function refStatus(msg) { $('ref-status').textContent = msg; }
@@ -580,7 +934,11 @@
 
 
   preencherSelects();
+  $('preset').value = 'asj';
+  $('preset-avancado').value = 'evangelineMeka';
   aplicarPreset();
+  aplicarPresetAvancado();
+  atualizarBotaoPausa();
   document.documentElement.style.setProperty('--zoom', $('zoom').value + 'px');
   selecionarReferencia();
   gerar();

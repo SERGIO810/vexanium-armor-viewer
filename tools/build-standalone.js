@@ -17,7 +17,7 @@ function main() {
   html = html.replace(
     '<link rel="stylesheet" href="styles.css">',
     () => '<style>\n' + ler('styles.css') + '\n</style>');
-  for (const script of ['src/armor-core.js', 'src/reference-models.js', 'src/model3d.js', 'src/app.js']) {
+  for (const script of ['src/armor-core.js', 'src/reference-models.js', 'src/model3d.js', 'src/advanced-armor.js', 'src/symbiont-armor.js', 'src/app.js']) {
     html = html.replace(
       '<script src="' + script + '"></script>',
       () => '<script>\n' + seguro(ler(script)) + '\n</script>');
