@@ -4,6 +4,7 @@
   const C = window.ArmorCore;
   const M = window.ArmorModel3D;
   const R = window.ArmorReferences;
+  const A = window.ArmorAdvanced;
   const $ = id => document.getElementById(id);
 
   const estado = {
@@ -18,7 +19,9 @@
     // Modelo de comparação: somente visualização até gerar a partir dele.
     modeloRef: null,
     customRef: { layer1: C.blankLayer(), layer2: C.blankLayer(), tem1: false, tem2: false },
-    vista: { yaw: M.VIEWS.tresQuartos.yaw, pitch: M.VIEWS.tresQuartos.pitch, zoom: 1 }
+    vista: { yaw: M.VIEWS.tresQuartos.yaw, pitch: M.VIEWS.tresQuartos.pitch, zoom: 1 },
+    avancado: null,
+    modoAvancado: true
   };
 
   const editor = $('editor');
@@ -35,6 +38,10 @@
       .map(([k, p]) => `<option value="${k}">${p.label}</option>`).join('');
     $('estilo').innerHTML = Object.entries(C.STYLES)
       .map(([k, label]) => `<option value="${k}">${label}</option>`).join('');
+    $('preset-avancado').innerHTML = Object.entries(A.ADVANCED_PRESETS)
+      .map(([k, p]) => `<option value="${k}">${p.label}</option>`).join('');
+    $('modulos-avancados').innerHTML = Object.entries(A.MODULES)
+      .map(([k, label]) => `<label><input type="checkbox" data-modulo="${k}"> ${label}</label>`).join('');
     $('lista-faces').innerHTML = C.ALL_FACES
       .map(f => `<li>${f.label}: x ${f.x}–${f.x + f.w - 1}, y ${f.y}–${f.y + f.h - 1} (${f.w}×${f.h})</li>`)
       .join('');
@@ -69,6 +76,7 @@
     estado.layer1 = resultado.layer1;
     estado.layer2 = resultado.layer2;
     estado.icons = resultado.icons;
+    atualizarAvancado();
     desenharTudo();
     status(`Conjunto gerado: layer 1 e 2 em 64×32, ícones 16×16 (semente “${resultado.meta.seed}”).`);
   }
@@ -163,6 +171,65 @@
   function desenharModelo() {
     renderizarEm($('modelo-3d'), estado.layer1, estado.layer2);
     desenharComparacao();
+    desenharAvancado();
+  }
+
+  function modulosSelecionados() {
+    return [...document.querySelectorAll('[data-modulo]:checked')].map(input => input.dataset.modulo);
+  }
+
+  function atualizarAvancado() {
+    estado.avancado = A.generateAdvancedArmor({
+      preset: $('preset-avancado').value,
+      thickness: Number($('espessura').value),
+      modules: modulosSelecionados(),
+      primary: $('cor-primaria').value,
+      secondary: $('cor-secundaria').value,
+      accent: $('cor-acento').value,
+      style: $('estilo').value,
+      seed: $('semente').value,
+      name: $('nome-conjunto').value
+    });
+    const d = estado.avancado;
+    $('espessura-valor').textContent =
+      d.thickness.toLocaleString('pt-BR') + ' px de espessura';
+    $('avancado-resumo').textContent =
+      `${d.presetLabel}: ${d.cuboids.length} cuboides, atlas 256×256, ` +
+      `largura ${d.bounds.size[0].toFixed(1)} px e altura ${d.bounds.size[1].toFixed(1)} px ` +
+      `(a silhueta vanilla tem cerca de 16×32 px). ` +
+      `Módulos ativos: ${d.recipe.modules.length}. Semente “${d.seed}”.`;
+    return d;
+  }
+
+  function desenharAvancado() {
+    if (!estado.avancado) atualizarAvancado();
+    renderizarEm($('avancado-classica'), estado.layer1, estado.layer2);
+    const canvas = $('avancado-modelo');
+    const render = A.renderAdvanced(estado.avancado, {
+      width: canvas.width, height: canvas.height,
+      yaw: estado.vista.yaw, pitch: estado.vista.pitch, zoom: estado.vista.zoom,
+      background: [10, 19, 34, 255]
+    });
+    canvas.getContext('2d').putImageData(
+      new ImageData(render.data, render.width, render.height), 0, 0);
+    const atlas = $('avancado-atlas');
+    atlas.getContext('2d').putImageData(new ImageData(
+      new Uint8ClampedArray(estado.avancado.atlas.data), 256, 256), 0, 0);
+  }
+
+  function aplicarPresetAvancado() {
+    const preset = A.ADVANCED_PRESETS[$('preset-avancado').value];
+    if (!preset) return;
+    $('cor-primaria').value = preset.primary;
+    $('cor-secundaria').value = preset.secondary;
+    $('cor-acento').value = preset.accent;
+    $('cor-pincel').value = preset.accent;
+    $('estilo').value = preset.style;
+    $('espessura').value = preset.thickness;
+    document.querySelectorAll('[data-modulo]').forEach(input => {
+      input.checked = preset.modules.includes(input.dataset.modulo);
+    });
+    atualizarAvancado();
   }
 
   function pintarLayerCanvas(id, dados) {
@@ -420,7 +487,7 @@
   $('btn-pack').addEventListener('click', baixarPack);
 
   // Modelo pronto 3D: arrastar gira, roda dá zoom, botões fixam a vista.
-  const canvasesModelo = [$('modelo-3d'), $('comparacao-atual'), $('comparacao-referencia')];
+  const canvasesModelo = [$('modelo-3d'), $('comparacao-atual'), $('comparacao-referencia'), $('avancado-classica'), $('avancado-modelo')];
   let arrastandoModelo = null;
   for (const canvasModelo of canvasesModelo) {
   canvasModelo.addEventListener('pointerdown', e => {
@@ -480,6 +547,80 @@
       }, 50);
     }
   });
+
+
+  // ---- Design avançado volumétrico ----
+  function avancadoStatus(msg) { $('avancado-status').textContent = msg; }
+  function definirModo(avancada) {
+    estado.modoAvancado = avancada;
+    $('modo-classica').setAttribute('aria-pressed', String(!avancada));
+    $('modo-avancada').setAttribute('aria-pressed', String(avancada));
+    avancadoStatus(avancada
+      ? 'Modo avançado: espessura real no modelo customizado exportável.'
+      : 'Modo clássico: a fábrica 64×32 continua principal; o volumétrico segue ao lado para comparar/exportar.');
+    desenharAvancado();
+  }
+  $('modo-classica').addEventListener('click', () => definirModo(false));
+  $('modo-avancada').addEventListener('click', () => definirModo(true));
+  $('preset-avancado').addEventListener('change', () => {
+    aplicarPresetAvancado();
+    gerar();
+    avancadoStatus('Preset volumétrico aplicado: ' + estado.avancado.presetLabel + '.');
+  });
+  $('espessura').addEventListener('input', () => { atualizarAvancado(); desenharAvancado(); });
+  $('modulos-avancados').addEventListener('change', () => { atualizarAvancado(); desenharAvancado(); });
+  for (const id of ['cor-primaria', 'cor-secundaria', 'cor-acento', 'estilo', 'semente']) {
+    $(id).addEventListener('input', () => { atualizarAvancado(); desenharAvancado(); });
+    $(id).addEventListener('change', () => { atualizarAvancado(); desenharAvancado(); });
+  }
+  $('btn-variacao-avancada').addEventListener('click', () => {
+    $('btn-semente').click();
+    gerar();
+    avancadoStatus('Nova variação volumétrica gerada com a semente “' + estado.avancado.seed + '”.');
+  });
+  $('btn-aplicar-vanilla').addEventListener('click', () => {
+    snapshotHistorico();
+    const resultado = A.generateVanillaSimulation({
+      design: estado.avancado,
+      classicPreset: $('preset').value
+    });
+    estado.layer1 = resultado.layer1;
+    estado.layer2 = resultado.layer2;
+    estado.icons = resultado.icons;
+    desenharTudo();
+    avancadoStatus('Espessura simulada aplicada nas layers vanilla 64×32: placas, bevel, costuras e sombra. Isso não cria geometria nova no resource pack Java.');
+    status('Textura vanilla atualizada com simulação de volume, pronta para editar/exportar.');
+  });
+  document.querySelectorAll('[data-vista-avancada]').forEach(botao => {
+    botao.addEventListener('click', () => {
+      const vista = M.VIEWS[botao.dataset.vistaAvancada];
+      if (!vista) return;
+      estado.vista.yaw = vista.yaw;
+      estado.vista.pitch = vista.pitch;
+      desenharModelo();
+      avancadoStatus('Modelo volumétrico: vista ' + vista.label + '.');
+    });
+  });
+  function baixarTexto(texto, nome, tipo) {
+    baixarBlob(new Blob([texto], { type: tipo || 'application/json;charset=utf-8' }), nome);
+    avancadoStatus('Exportado ' + nome + '.');
+  }
+  function nomeAvancado(sufixo) {
+    return plano().slug + '_volumetrica_' + sufixo;
+  }
+  $('exp-atlas').addEventListener('click', () =>
+    baixarPng(estado.avancado.atlas.data, 256, 256, nomeAvancado('atlas_256x256.png')));
+  $('exp-blockbench').addEventListener('click', () => baixarTexto(
+    JSON.stringify(A.exportBlockbench(estado.avancado, nomeAvancado('atlas_256x256.png')), null, 2),
+    nomeAvancado('modelo.bbmodel')));
+  $('exp-bedrock').addEventListener('click', () => baixarTexto(
+    JSON.stringify(A.exportBedrockGeometry(estado.avancado), null, 2),
+    nomeAvancado('bedrock.geo.json')));
+  $('exp-geckolib').addEventListener('click', () => baixarTexto(
+    JSON.stringify(A.exportGeckoLibGeometry(estado.avancado), null, 2),
+    nomeAvancado('geckolib.geo.json')));
+  $('exp-receita').addEventListener('click', () => baixarTexto(
+    JSON.stringify(estado.avancado.recipe, null, 2), nomeAvancado('receita.json')));
 
   // ---- Modelo de referência / comparação (somente visualização) ----
   function refStatus(msg) { $('ref-status').textContent = msg; }
@@ -581,6 +722,7 @@
 
   preencherSelects();
   aplicarPreset();
+  aplicarPresetAvancado();
   document.documentElement.style.setProperty('--zoom', $('zoom').value + 'px');
   selecionarReferencia();
   gerar();

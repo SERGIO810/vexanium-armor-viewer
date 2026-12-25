@@ -49,6 +49,21 @@ O núcleo é nativo **64×32**: cada pixel da tela é um pixel Minecraft — sem
 - **Referência externa/IA com quantização** — a imagem é reduzida para 64×32,
   quantizada para uma paleta limitada e recortada pela máscara UV da layer.
   Referência é referência: nunca é esticada como textura final.
+- **Design avançado — armadura volumétrica** — logo após o gerador principal,
+  sem tirar a fábrica clássica do centro. Presets próprios **Evangeline Meka**
+  (preto/azul/ciano ASJ NET), **Titã**, **Recon** e **Paladino Tech**, controle
+  de espessura das placas e módulos ligáveis fora da silhueta vanilla:
+  ombreiras grandes em camadas, mochila/jetpack com tanques e bocais, núcleo
+  de energia no peito, antenas/sensores, viseira reforçada, manoplas,
+  joelheiras, saias laterais da cintura, botas reforçadas e aletas nas costas.
+  A inspiração é só o conceito de armadura modular poderosa; nenhum modelo,
+  textura ou asset de outro mod é copiado.
+- **Modelo volumétrico exportável** — atlas pixel art próprio 256×256 gerado
+  proceduralmente (painéis, costuras, rebites, luzes e bevel por face), preview
+  3D girável ao lado da clássica e exportações: atlas PNG, modelo
+  **Blockbench `.bbmodel`**, geometria **Bedrock `.geo.json`**, geometria
+  **GeckoLib `.geo.json`** (base para mod) e receita/design JSON com preset,
+  espessura, módulos, cores e semente.
 - **Exportação** — PNG layer 1 e layer 2 exatamente 64×32, PNGs dos ícones
   16×16 e **pacote de recursos Java (.zip)** gerado no navegador, sem
   dependência externa (ZIP “store” implementado no próprio código).
@@ -60,8 +75,29 @@ atuais (1.21.2+, `entity/equipment/humanoid[_leggings]/`) e os legados
 (`models/armor/<material>_layer_1/2.png`), além dos ícones em `textures/item/`.
 Para usar: coloque o arquivo em `.minecraft/resourcepacks` e ative no jogo.
 
-Compatibilidade **Bedrock não é prometida**. As texturas 64×32 também abrem
-no Blockbench (formato Minecraft Skin, presets Armor Main/Leggings).
+Compatibilidade **Bedrock não é prometida** para o pacote Java. As texturas
+64×32 também abrem no Blockbench (formato Minecraft Skin, presets Armor
+Main/Leggings).
+
+## Espessura real × simulação vanilla
+
+Esta é a parte que precisa ficar clara:
+
+- **Espessura real** — placas grossas, ombreiras fora da silhueta, jetpack,
+  antenas e aletas existem na **geometria** do modelo volumétrico. Para usar
+  no jogo, essa geometria precisa de um caminho que aceite modelo
+  customizado: editar no Blockbench, add-on Bedrock com a geometria
+  exportada ou mod Java/GeckoLib ligando a geometria ao item/armadura.
+- **Simulação vanilla** — resource pack Java comum só troca a textura
+  64×32; ele **não cria geometria nova**. O botão “Aplicar espessura simulada
+  na textura vanilla 64×32” desenha placas, bevel, costuras, rebites e sombra
+  dentro das layers clássicas para sugerir volume. Fica mais bonito e legível,
+  mas ombreira/jetpack continuam não existindo como peças fora do corpo no
+  vanilla.
+- As exportações Bedrock/GeckoLib são **bases estruturais validadas por
+  testes** (JSON parseável, cubos e UV coerentes). Elas não prometem, sozinhas,
+  funcionamento em jogo sem o add-on/mod correspondente registrar entidade,
+  item, camada de armadura e animações.
 
 ## Estrutura
 
@@ -72,12 +108,15 @@ no Blockbench (formato Minecraft Skin, presets Armor Main/Leggings).
 | `src/armor-core.js` | Núcleo puro: UV, gerador, ícones, quantização, ZIP — testável em Node |
 | `src/model3d.js` | Modelo pronto 3D: geometria, UV, mirror, rasterizador e fixture diagnóstica |
 | `src/reference-models.js` | Biblioteca de modelos de referência (Evangeline ASJ NET embutido, paleta + RLE) |
+| `src/advanced-armor.js` | Design volumétrico: cuboides, módulos, atlas, render, simulação vanilla e exportações de modelo |
 | `src/app.js` | Interface: editor, modelo 3D, preview, importação e exportação |
 | `tests/armor-core.test.js` | Testes automatizados da lógica pura |
 | `tests/model3d.test.js` | Testes de batimento do modelo 3D (geometria, UV, fixture) |
 | `tests/reference-compare.test.js` | Testes de referência/comparação/derivação a partir da base |
+| `tests/advanced-armor.test.js` | Testes do design volumétrico, módulos, UV, render e exportações |
 | `tools/render-model-proof.js` | Gera a imagem de prova do modelo 3D sem navegador |
 | `tools/render-compare-proof.js` | Gera a imagem de prova da comparação de modelos |
+| `tools/render-advanced-proof.js` | Gera a imagem de prova clássica × volumétrica |
 | `tools/build-standalone.js` | Gera o HTML autocontido para testar sem servidor |
 | `javis_widget.html` | Apenas incorpora `index.html` (embed), sem código divergente |
 
@@ -102,11 +141,16 @@ geometria/inflate das caixas, correspondência face geométrica → retângulo
 UV (com mirror nos membros esquerdos) e uma fixture diagnóstica com cor
 única por caixa/face renderizada de frente, costas, laterais, topo e 3/4,
 provando que cada face UV cai na face 3D certa, sem troca de lado/layer.
+Os testes do design avançado cobrem determinismo, espessura alterando
+dimensões, módulos ligando/desligando cuboides, UV dentro do atlas,
+render frente/costas/3/4, simulação vanilla continuando 64×32 e
+exportações Blockbench/Bedrock/GeckoLib/receita parseáveis.
 
 Para gerar a imagem de prova do modelo (ASJ NET + fixture diagnóstica):
 
 ```bash
 node tools/render-model-proof.js preview-modelo-3d.png
+node tools/render-advanced-proof.js preview-armadura-volumetrica.png
 node tools/build-standalone.js fabrica-de-armaduras.html
 ```
 

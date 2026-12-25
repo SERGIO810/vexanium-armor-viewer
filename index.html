@@ -58,6 +58,87 @@
       <button id="btn-referencia" type="button" disabled>Aplicar referência quantizada na layer atual</button>
     </section>
 
+    <section class="painel avancado" aria-labelledby="titulo-avancado">
+      <div class="cabecalho-painel">
+        <div>
+          <p class="selo">NOVO · DESIGN MODULAR</p>
+          <h2 id="titulo-avancado">Design avançado — armadura volumétrica</h2>
+        </div>
+        <div class="segmento" role="group" aria-label="Modo de design">
+          <button id="modo-classica" type="button" aria-pressed="false">Clássica 64×32</button>
+          <button id="modo-avancada" type="button" aria-pressed="true">Avançada com espessura</button>
+        </div>
+      </div>
+      <p class="nota"><strong>A fábrica atual continua sendo a principal.</strong>
+      Aqui ela ganha uma camada de design com placas grossas e peças fora da silhueta
+      vanilla — ombreiras, mochila/jetpack, núcleo de energia, antenas e aletas —
+      inspirada no conceito de armadura modular, sem copiar modelo ou textura de outro mod.</p>
+      <div class="aviso-tecnico">
+        <strong>Limite técnico importante:</strong> resource pack Java vanilla só troca a
+        textura 64×32 e <strong>não cria geometria nova</strong>. A espessura real e as peças
+        fora do escopo existem no modelo customizado exportável para Blockbench, Bedrock
+        geometry ou mod/GeckoLib. Na textura vanilla, o botão de simulação desenha placas,
+        bevel, costuras e sombra para <em>parecer</em> volume, sem prometer geometria nova.
+      </div>
+
+      <div class="avancado-controles">
+        <label>Preset volumétrico
+          <select id="preset-avancado"></select>
+        </label>
+        <label>Espessura das placas
+          <input id="espessura" type="range" min="0.5" max="3" step="0.25" value="1.5">
+          <output id="espessura-valor">1,5 px de espessura</output>
+        </label>
+        <div class="avancado-acoes">
+          <button id="btn-variacao-avancada" class="primario" type="button">Gerar variação volumétrica</button>
+          <button id="btn-aplicar-vanilla" type="button">Aplicar espessura simulada na textura vanilla 64×32</button>
+        </div>
+        <fieldset class="modulos">
+          <legend>Módulos fora da silhueta vanilla</legend>
+          <div id="modulos-avancados" class="modulos-grade"></div>
+        </fieldset>
+      </div>
+
+      <div class="avancado-modelos">
+        <figure>
+          <canvas id="avancado-classica" width="360" height="420" tabindex="0"
+            aria-label="Modelo clássico 64 por 32 para comparar com o volumétrico. Arraste para girar os dois."></canvas>
+          <figcaption>Clássica · textura vanilla 64×32</figcaption>
+        </figure>
+        <figure>
+          <canvas id="avancado-modelo" width="420" height="500" tabindex="0"
+            aria-label="Modelo volumétrico girável com espessura e módulos. Arraste para girar, use a roda do mouse para zoom."></canvas>
+          <figcaption>Avançada · espessura real no modelo customizado</figcaption>
+        </figure>
+        <figure>
+          <canvas id="avancado-atlas" width="256" height="256"
+            aria-label="Atlas pixel art 256 por 256 do modelo volumétrico"></canvas>
+          <figcaption>Atlas pixel art do modelo · 256×256</figcaption>
+        </figure>
+      </div>
+      <div class="modelo-controles" role="group" aria-label="Vistas do modelo volumétrico">
+        <button type="button" data-vista-avancada="frente">Frente</button>
+        <button type="button" data-vista-avancada="costas">Costas</button>
+        <button type="button" data-vista-avancada="direita">Direita</button>
+        <button type="button" data-vista-avancada="esquerda">Esquerda</button>
+        <button type="button" data-vista-avancada="tresQuartos">3/4</button>
+      </div>
+      <p id="avancado-resumo" class="nota" aria-live="polite"></p>
+
+      <h3>Exportar design avançado</h3>
+      <div class="exportacoes avancado-exportacoes">
+        <button id="exp-atlas" type="button">Atlas PNG · 256×256</button>
+        <button id="exp-blockbench" class="primario" type="button">Modelo Blockbench (.bbmodel)</button>
+        <button id="exp-bedrock" type="button">Geometria Bedrock (.geo.json)</button>
+        <button id="exp-geckolib" type="button">Geometria GeckoLib (.geo.json)</button>
+        <button id="exp-receita" type="button">Receita/design JSON</button>
+      </div>
+      <p class="nota">Blockbench abre o modelo para editar. Bedrock/GeckoLib são bases de
+      geometria para add-on/mod correspondente; sem esse add-on/mod, o jogo vanilla não
+      ganha a geometria nova. A receita guarda preset, espessura, módulos, cores e semente.</p>
+      <p id="avancado-status" class="status" role="status" aria-live="polite"></p>
+    </section>
+
     <section class="painel editor" aria-labelledby="titulo-editor">
       <div class="cabecalho-painel">
         <h2 id="titulo-editor">2 · Editor pixel a pixel</h2>
@@ -233,6 +314,7 @@
   <script src="src/armor-core.js"></script>
   <script src="src/reference-models.js"></script>
   <script src="src/model3d.js"></script>
+  <script src="src/advanced-armor.js"></script>
   <script src="src/app.js"></script>
 </body>
 </html>
