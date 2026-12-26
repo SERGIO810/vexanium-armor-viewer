@@ -590,3 +590,8 @@ body[data-area="mao-livre"] .modelo-figura canvas { max-width: 260px; }
 .arquetipo-carta.selecionada { border-color: var(--ciano, #22d3ee);
   box-shadow: 0 0 0 1px var(--ciano, #22d3ee) inset; }
 .arquetipo-carta.selecionada strong { color: var(--ciano, #22d3ee); }
+
+.extras-sacerdote { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center;
+  border: 1px solid var(--borda, #2b4a73); border-radius: 10px; padding: 0.6rem 0.8rem; margin: 0.6rem 0; }
+.extras-sacerdote[hidden] { display: none; }
+.extras-sacerdote label { display: inline-flex; gap: 0.35rem; align-items: center; }

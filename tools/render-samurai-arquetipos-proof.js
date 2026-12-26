@@ -163,7 +163,7 @@ function main() {
 
   // Grade dos arquétipos das outras classes.
   const gy = 830;
-  texto(30, gy, 'OUTRAS CLASSES - 3 ARQUETIPOS CADA', ciano, 3);
+  texto(30, gy, '18 ARQUETIPOS - 6 CLASSES X 3 (+ EVANGELINE/SIMBIONTE)', ciano, 3);
   const outras = ST.CHARACTERS.filter(l => l !== 'samurai');
   outras.forEach((line, li) => {
     const x = 30 + li * 248, y = gy + 44;

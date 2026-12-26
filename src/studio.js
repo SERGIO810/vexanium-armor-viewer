@@ -57,7 +57,7 @@
     },
     sagrado: {
       label: 'Sacerdote', classId: 'paladino', effect: 'sagrado',
-      description: 'Halo, manto, estandarte e cajado sagrado.',
+      description: 'Ancião da cruz, estola roxa e manto branco; auréola/asas de luz opcionais.',
       tags: ['sacerdote', 'luz', 'manto'],
       palette: ['#e5e7eb', '#475569', '#facc15'],
       effects: ['sagrado','alma','nenhum'],
@@ -66,7 +66,7 @@
     },
     arcanoAlmas: {
       label: 'Mago', classId: 'magoArcano', effect: 'alma',
-      description: 'Chapéu/capuz, manto, runas, cristal e cajado arcano.',
+      description: 'Manto carmesim, arcano de capa vermelha e sombra prateada.',
       tags: ['mago', 'runas', 'tecido'],
       palette: ['#4c1d95', '#1e1b4b', '#a78bfa'],
       effects: ['alma','eclipse','flamejante','sagrado'],

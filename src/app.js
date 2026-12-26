@@ -403,6 +403,7 @@
     const novo = CL.createDesignState(anterior.classId, base, anterior.cape,
       anterior.taxonomy, anterior.archetype);
     novo.variety = anterior.variety;
+    novo.extras = anterior.extras;
     for (const parte of Object.keys(CL.PARTS)) {
       novo.parts[parte].locked = anterior.parts[parte].locked;
       novo.parts[parte].counter = anterior.parts[parte].counter;
@@ -494,6 +495,12 @@
         <span class="personagem-paleta">${[a.colors.primary, a.colors.secondary, a.colors.accent]
           .map(cor => `<i style="background:${cor}"></i>`).join('')}</span>
       </button>`).join('');
+    const extrasCaixa = $('extras-sacerdote');
+    if (extrasCaixa) {
+      extrasCaixa.hidden = design.line !== 'sagrado';
+      $('extra-aureola').checked = !!design.extras.halo;
+      $('extra-asas').checked = !!design.extras.asas;
+    }
     $('variedade-status').textContent = design.variety.rotulo +
       ' · ' + design.variety.rolls + ' rolagens nesta sessão do personagem.';
     const cobertura = CL.coverageMatrix({ lines: [design.line] })[design.line];
@@ -2405,6 +2412,15 @@
   document.querySelectorAll('[data-proxima]').forEach(botao => {
     botao.addEventListener('click', () => passoParteUI(botao.dataset.proxima, 1));
   });
+  for (const [id, chave] of [['extra-aureola', 'halo'], ['extra-asas', 'asas']]) {
+    $(id).addEventListener('change', () => {
+      estado.classeState = CL.setExtras(estado.classeState,
+        { [chave]: $(id).checked });
+      gerar({ historico: false });
+      status((chave === 'halo' ? 'Auréola de anjo ' : 'Asas de luz ') +
+        ($(id).checked ? 'adicionada.' : 'removida.'));
+    });
+  }
   $('arquetipos').addEventListener('click', e => {
     const botao = e.target.closest('[data-arquetipo]');
     if (botao) aplicarArquetipoUI(botao.dataset.arquetipo);

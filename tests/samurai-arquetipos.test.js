@@ -47,6 +47,10 @@ test('3 arquétipos nomeados por personagem, distintos entre si', () => {
     ['Combate Carmesim', 'Médico Branco', 'Glitch RGB']);
   assert.deepEqual(CL.archetypesForLine('darkMedieval').map(a => a.label),
     ['Guerreiro Barbudo', 'Fera Selvagem', 'Mercenário de Couro']);
+  assert.deepEqual(CL.archetypesForLine('sagrado').map(a => a.label),
+    ['Ancião da Cruz', 'Estola Roxa', 'Manto Branco']);
+  assert.deepEqual(CL.archetypesForLine('arcanoAlmas').map(a => a.label),
+    ['Manto Carmesim', 'Arcano de Capa Vermelha', 'Sombra Prateada']);
 });
 
 test('samurai lamelar, ninja das referências e robô focal', () => {
@@ -156,6 +160,33 @@ test('trocar arquétipo respeita trava e receita registra arquétipo/variedade',
   assert.equal(pintado.layer2.length, 64 * 32 * 4);
 });
 
+test('sacerdote: auréola e asas de luz com toggles independentes', () => {
+  let state = estadoArquetipo('sagrado', 'anciaoCruz');
+  let design = CL.resolveDesign(state);
+  assert.equal(design.parts.peitoral.variant, 'tunicaCruz');
+  assert.deepEqual(design.extras, { halo: true, asas: true });
+  let ids = CL.buildClassCuboids(design, design.thickness).map(c => c.id);
+  assert.ok(ids.some(id => id.startsWith('extra_halo_')));
+  assert.ok(ids.some(id => id.startsWith('extra_wing_')));
+  // Remover só as asas mantém a auréola, e vice-versa.
+  state = CL.setExtras(state, { asas: false });
+  design = CL.resolveDesign(state);
+  ids = CL.buildClassCuboids(design, design.thickness).map(c => c.id);
+  assert.ok(ids.some(id => id.startsWith('extra_halo_')));
+  assert.ok(!ids.some(id => id.startsWith('extra_wing_')));
+  state = CL.setExtras(state, { halo: false, asas: true });
+  design = CL.resolveDesign(state);
+  ids = CL.buildClassCuboids(design, design.thickness).map(c => c.id);
+  assert.ok(!ids.some(id => id.startsWith('extra_halo_')));
+  assert.ok(ids.some(id => id.startsWith('extra_wing_')));
+  assert.deepEqual(CL.recipe(state).extras, { halo: false, asas: true });
+  const estola = CL.resolveDesign(estadoArquetipo('sagrado', 'estolaRoxa'));
+  assert.equal(estola.parts.peitoral.variant, 'tunicaEstola');
+  const manto = CL.resolveDesign(estadoArquetipo('sagrado', 'mantoBranco'));
+  assert.equal(manto.parts.peitoral.variant, 'mantoBranco');
+  assert.equal(manto.parts.capacete.variant, 'capuz');
+});
+
 test('interface: seletor de arquétipos, variedade e cobertura', () => {
   for (const trecho of ['id="arquetipos"', 'id="variedade-status"',
       'id="cobertura-status"', '3 modelos-base', 'anti-repetição',
@@ -163,7 +194,7 @@ test('interface: seletor de arquétipos, variedade e cobertura', () => {
     assert.ok(html.includes(trecho), trecho);
   }
   for (const trecho of ['data-arquetipo=', 'aplicarArquetipoUI',
-      'atualizarArquetiposUI', 'CL.setArchetype', 'CL.coverageMatrix']) {
+      'atualizarArquetiposUI', 'CL.setArchetype', 'CL.coverageMatrix', 'extra-aureola', 'CL.setExtras']) {
     assert.ok(app.includes(trecho), trecho);
   }
 });

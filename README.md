@@ -423,9 +423,15 @@ contador de variedade na tela.
 - **Bárbaro**: Guerreiro Barbudo, Fera Selvagem e Mercenário de Couro —
   peito nu/correias desenhados na layer clássica; volumétrico com
   ombreira, correia e machado.
-- Sacerdote, Mago, Evangeline/ASJ e Simbionte já têm 3 arquétipos
-  coerentes; a estrutura está pronta para receber as 3 referências de
-  cada classe e refinarmos os modelos-base.
+- **Sacerdote**: Ancião da Cruz, Estola Roxa e Manto Branco, com
+  **auréola de anjo e asas de luz** em toggles independentes
+  (geometria exportável no volumétrico/GeckoLib, desenho simulado
+  no clássico 64×32).
+- **Mago**: Manto Carmesim, Arcano de Capa Vermelha e Sombra Prateada.
+- Evangeline/ASJ e Simbionte já têm 3 arquétipos
+  coerentes, prontos para refinamento se Sergio enviar referências deles.
+  As 6 classes principais (Samurai, Ninja, Robô, Bárbaro, Sacerdote e
+  Mago) já usam as 3 referências enviadas por ele: 18 arquétipos.
 
 Verificação profunda (`coverageMatrix`): matriz classe × arquétipo ×
 parte com variantes distintas por parte e diferença mínima de pixels
