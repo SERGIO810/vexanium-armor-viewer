@@ -34,13 +34,13 @@ test('design avançado é determinístico por semente e muda com outra semente',
 
 test('espessura altera dimensões reais das placas e dos limites', () => {
   const fina = A.generateAdvancedArmor({ thickness: 0.5, modules: [] });
-  const grossa = A.generateAdvancedArmor({ thickness: 3, modules: [] });
+  const grossa = A.generateAdvancedArmor({ thickness: 2.5, modules: [] });
   const peitoFino = fina.cuboids.find(c => c.id === 'chest_shell');
   const peitoGrosso = grossa.cuboids.find(c => c.id === 'chest_shell');
   assert.ok(peitoGrosso.size[0] > peitoFino.size[0]);
   assert.ok(peitoGrosso.size[2] > peitoFino.size[2]);
   assert.ok(grossa.bounds.size[0] > fina.bounds.size[0]);
-  assert.equal(A.clampThickness(99), 3);
+  assert.equal(A.clampThickness(99), 2.5, 'teto de espessura calibrado');
   assert.equal(A.clampThickness(-2), 0.5);
 });
 
@@ -57,7 +57,7 @@ test('módulos ligam e desligam cuboides fora do escopo vanilla', () => {
 });
 
 test('UV de todos os cuboides fica dentro do atlas 256×256', () => {
-  const design = A.generateAdvancedArmor({ preset: 'titan', thickness: 3 });
+  const design = A.generateAdvancedArmor({ preset: 'titan', thickness: 2.5 });
   for (const cuboid of design.cuboids) {
     const fp = A.uvFootprint(cuboid.size);
     assert.ok(cuboid.uv[0] >= 0 && cuboid.uv[1] >= 0, cuboid.id);

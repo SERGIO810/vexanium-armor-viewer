@@ -28,6 +28,9 @@
   const C = typeof module !== 'undefined' && module.exports
     ? require('./armor-core.js')
     : global.ArmorCore;
+  const SC = typeof module !== 'undefined' && module.exports
+    ? require('./minecraft-scale.js')
+    : global.ArmorScale;
 
   // Peças do modelo pronto. center/size são a caixa base (sem inflate);
   // a caixa renderizada cresce `inflate` para cada lado.
@@ -168,10 +171,12 @@
     }
     const depth = new Float32Array(width * height).fill(-Infinity);
 
-    // Modelo tem ~20 de largura (braços com inflate) e ~35 de altura.
-    const scale = Math.min(width / 24, height / 38) * zoom;
+    // Câmera única compartilhada com o volumétrico: o corpo clássico
+    // (gabarito confirmado) tem o mesmo tamanho de tela dos dois lados.
+    // Só o enquadramento mudou; a geometria clássica não foi alterada.
+    const scale = SC.frameScale(width, height, zoom);
     const cx = width / 2;
-    const cy = height / 2 + 16 * scale; // centro vertical do modelo ≈ y 16
+    const cy = height / 2 + SC.FRAME.centerY * scale;
 
     const project = p => {
       const [x, y, z] = rotatePoint(p, yaw, pitch);
@@ -267,6 +272,7 @@
 
   const api = {
     MODEL_PARTS, FACE_NORMALS, FACE_SHADE, DIAGNOSTIC_COLORS, VIEWS,
+    FRAME: SC.FRAME, frameScale: SC.frameScale,
     partBounds, faceVertices, uvFaceFor, buildFaces, sampleFace,
     rotatePoint, renderModel, diagnosticTextures
   };

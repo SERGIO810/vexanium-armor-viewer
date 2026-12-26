@@ -23,6 +23,12 @@
   const M = typeof module !== 'undefined' && module.exports
     ? require('./model3d.js')
     : global.ArmorModel3D;
+  const SC = typeof module !== 'undefined' && module.exports
+    ? require('./minecraft-scale.js')
+    : global.ArmorScale;
+  const CL = typeof module !== 'undefined' && module.exports
+    ? require('./classes-cape.js')
+    : global.ArmorClasses;
 
   const ATLAS_SIZE = 256;
 
@@ -49,42 +55,45 @@
     simbionteParasita: {
       label: '★ Simbionte Parasita — Alma do Warden',
       primary: '#052a33', secondary: '#020a0e', accent: '#25e6cf',
-      style: 'simbionte', thickness: 1.6,
+      style: 'simbionte', thickness: 1.25,
       modules: ['pauldrons', 'core', 'gauntlets', 'kneePads', 'waistSkirts',
         'reinforcedBoots', 'backFins', 'maw', 'ribcage', 'tentacles',
         'soulVeins', 'clawBoots', 'tornSkirts'],
-      effects: { pulseSpeed: 1, pulseIntensity: 1, auraIntensity: 0.85, soulIntensity: 0.9 }
+      effects: { theme: 'magico', pulseSpeed: 1, pulseIntensity: 1, auraIntensity: 0.85, soulIntensity: 0.9 }
     },
     evangelineMeka: {
       label: 'Evangeline Meka · ASJ NET',
       primary: '#1e40af', secondary: '#0f172a', accent: '#22d3ee',
-      style: 'runas', thickness: 1.5,
-      modules: ['pauldrons', 'jetpack', 'core', 'antennae', 'visor', 'gauntlets', 'kneePads', 'waistSkirts', 'reinforcedBoots', 'backFins']
+      style: 'runas', thickness: 1.25,
+      modules: ['pauldrons', 'jetpack', 'core', 'visor', 'gauntlets', 'kneePads', 'waistSkirts', 'reinforcedBoots']
     },
     titan: {
       label: 'Titã',
       primary: '#475569', secondary: '#1f2937', accent: '#fb923c',
-      style: 'placas', thickness: 2.4,
+      style: 'placas', thickness: 2,
       modules: ['pauldrons', 'jetpack', 'core', 'visor', 'gauntlets', 'kneePads', 'waistSkirts', 'reinforcedBoots']
     },
     recon: {
       label: 'Recon',
       primary: '#0f766e', secondary: '#111827', accent: '#a3e635',
-      style: 'listras', thickness: 0.9,
+      style: 'listras', thickness: 0.75,
       modules: ['core', 'antennae', 'visor', 'kneePads', 'reinforcedBoots', 'backFins']
     },
     paladinTech: {
       label: 'Paladino Tech',
       primary: '#e5e7eb', secondary: '#334155', accent: '#facc15',
-      style: 'placas', thickness: 1.7,
+      style: 'placas', thickness: 1.5,
       modules: ['pauldrons', 'core', 'visor', 'gauntlets', 'kneePads', 'waistSkirts', 'reinforcedBoots', 'backFins']
     }
   });
 
+  // Espessura em px Minecraft sobre o corpo vanilla. O teto de 2,5 px
+  // evita o efeito "personagem gigante": mesmo no máximo, o casco fica
+  // a poucos px da silhueta clássica (inflate vanilla = 1 px).
   function clampThickness(value) {
-    const n = Number(value == null ? 1.5 : value);
-    if (!Number.isFinite(n)) return 1.5;
-    return Math.max(0.5, Math.min(3, Math.round(n * 4) / 4));
+    const n = Number(value == null ? 1.25 : value);
+    if (!Number.isFinite(n)) return 1.25;
+    return Math.max(0.5, Math.min(2.5, Math.round(n * 4) / 4));
   }
 
   function normalizeModules(modules, preset) {
@@ -185,36 +194,36 @@
 
     // Cascos principais com espessura real (inflate vira dimensão).
     add('helmet_shell', 'Capacete volumétrico', 'capacete', [0, 28, 0], [8 + 2 * t, 8 + 2 * t, 8 + 2 * t], 'primary');
-    add('helmet_crown_plate', 'Placa superior do capacete', 'capacete', [0, 32 + t + 0.5, 0], [6 + t, 1, 6 + t], 'secondary');
-    add('helmet_chin_guard', 'Proteção de queixo', 'capacete', [0, 24.2, 4 + t], [6, 2.2, 1.2], 'secondary');
-    add('chest_shell', 'Peitoral volumétrico', 'peitoral', [0, 18.5, 0], [8 + 2 * t, 11, 4 + 2 * t], 'primary');
-    add('abdomen_shell', 'Abdômen segmentado', 'peitoral', [0, 12.7, 0], [7 + 1.5 * t, 3.4, 3.6 + 1.5 * t], 'secondary');
-    add('pelvis_shell', 'Cintura volumétrica', 'cintura', [0, 10.8, 0], [8 + 1.6 * t, 3, 4 + 1.6 * t], 'secondary');
+    add('helmet_crown_plate', 'Placa superior do capacete', 'capacete', [0, 32 + t + 0.25, 0], [6 + t, 0.75, 6 + t], 'secondary');
+    add('helmet_chin_guard', 'Proteção de queixo', 'capacete', [0, 24.2, 3.8 + t], [6, 2.2, 1], 'secondary');
+    add('chest_shell', 'Peitoral volumétrico', 'peitoral', [0, 18.5, 0], [8 + 1.6 * t, 11, 4 + 1.6 * t], 'primary');
+    add('abdomen_shell', 'Abdômen segmentado', 'peitoral', [0, 12.7, 0], [7 + 1.2 * t, 3.4, 3.6 + 1.2 * t], 'secondary');
+    add('pelvis_shell', 'Cintura volumétrica', 'cintura', [0, 10.8, 0], [8 + 1.3 * t, 3, 4 + 1.3 * t], 'secondary');
 
     // Placas sobrepostas em degraus: frente, costas e laterais.
     for (let i = 0; i < 3; i++) {
       const y = 21.5 - i * 3.1;
       const w = 7.6 - i * 0.7 + jitter() * 0.4;
       add('chest_front_plate_' + i, 'Placa frontal ' + (i + 1), 'peitoral',
-        [0, y, 2 + t + 0.55 + i * 0.18], [w, 2.5, 1.1], i === 1 ? 'secondary' : 'primary');
+        [0, y, 2 + t + 0.35 + i * 0.12], [w, 2.5, 0.9], i === 1 ? 'secondary' : 'primary');
       add('chest_back_plate_' + i, 'Placa das costas ' + (i + 1), 'peitoral',
-        [0, y, -2 - t - 0.55 - i * 0.18], [w, 2.5, 1.1], i === 1 ? 'primary' : 'secondary');
+        [0, y, -2 - t - 0.35 - i * 0.12], [w, 2.5, 0.9], i === 1 ? 'primary' : 'secondary');
     }
     for (const s of sides) {
       add('chest_side_plate_' + s.key.toLowerCase(), 'Placa lateral ' + s.label, 'peitoral',
-        [s.sign * (4 + t + 0.45), 18.5, 0], [0.9, 8.5, 4.6], 'secondary');
+        [s.sign * (4 + 0.8 * t + 0.15), 18.5, 0], [0.6, 8.5, 4.4], 'secondary');
       add('arm_shell_' + s.key.toLowerCase(), 'Braço volumétrico ' + s.label, 'bracos',
-        [s.sign * 6, 18, 0], [4 + 2 * t, 12, 4 + 2 * t], 'primary');
+        [s.sign * 6, 18, 0], [4 + 1.6 * t, 12, 4 + 1.6 * t], 'primary');
       add('forearm_plate_' + s.key.toLowerCase(), 'Placa do antebraço ' + s.label, 'bracos',
-        [s.sign * (6 + 2 + t + 0.35), 15, 0], [0.8, 6.5, 4.4], 'secondary');
+        [s.sign * (8 + 0.8 * t - 0.05), 15, 0], [0.6, 6.5, 4.2], 'secondary');
       add('leg_shell_' + s.key.toLowerCase(), 'Perna volumétrica ' + s.label, 'pernas',
-        [s.sign * 2, 6, 0], [4 + 1.7 * t, 12, 4 + 1.7 * t], 'primary');
+        [s.sign * 2, 6, 0], [4 + 1.4 * t, 12, 4 + 1.4 * t], 'primary');
       add('thigh_plate_' + s.key.toLowerCase(), 'Placa da coxa ' + s.label, 'pernas',
-        [s.sign * 2, 8.8, 2 + 0.85 * t + 0.45], [4.4, 4.6, 0.9], 'secondary');
+        [s.sign * 2, 8.8, 2 + 0.85 * t + 0.3], [4.4, 4.6, 0.8], 'secondary');
       add('shin_plate_' + s.key.toLowerCase(), 'Placa da canela ' + s.label, 'pernas',
-        [s.sign * 2, 3.2, 2 + 0.85 * t + 0.5], [4.6, 5.2, 1], 'primary');
+        [s.sign * 2, 3.2, 2 + 0.85 * t + 0.35], [4.6, 5.2, 0.9], 'primary');
       add('boot_base_' + s.key.toLowerCase(), 'Bota ' + s.label, 'botas',
-        [s.sign * 2, 1.1, 0.7], [4.8 + t, 2.2, 6.4 + t], 'secondary');
+        [s.sign * 2, 1.1, 0.5], [4.4 + 0.6 * t, 2.2, 5.6 + 0.6 * t], 'secondary');
     }
 
     if (modules.pauldrons) {
@@ -223,75 +232,75 @@
         for (let i = 0; i < 3; i++) {
           add('pauldron_' + s.key.toLowerCase() + '_' + i,
             'Ombreira ' + s.label + ' camada ' + (i + 1), 'modulos',
-            [s.sign * (7.2 + i * 1.15), 24.6 - i * 1.55, 0],
-            [(6.8 - i * 0.8 + t * 0.5) * asym, 2.2 * asym, 7.2 - i * 0.7], i === 1 ? 'secondary' : 'primary', 'pauldrons');
+            [s.sign * (6.6 + i * 0.7), 23.8 - i * 1.4, 0],
+            [(5.2 - i * 0.5 + t * 0.3) * asym, 1.8 * asym, 6 - i * 0.5], i === 1 ? 'secondary' : 'primary', 'pauldrons');
         }
         if (opts.preset === 'simbionteParasita') {
           add('pauldron_spike_' + s.key.toLowerCase(), 'Espinho da ombreira ' + s.label, 'modulos',
-            [s.sign * 9.6, 27.4 + (s.sign > 0 ? 0.8 : 0), -1.8], [0.9, 3.8, 0.9], 'bone', 'pauldrons');
+            [s.sign * 8.4, 26.2 + (s.sign > 0 ? 0.6 : 0), -1.8], [0.9, 3, 0.9], 'bone', 'pauldrons');
         }
         add('pauldron_light_' + s.key.toLowerCase(), 'Luz da ombreira ' + s.label, 'modulos',
-          [s.sign * 9.8, 25.2, 3.2], [1.4, 1, 0.7], 'accent', 'pauldrons');
+          [s.sign * 8.9, 24.4, 2.8], [1.1, 1, 0.7], 'accent', 'pauldrons');
       }
     }
 
     if (modules.jetpack) {
-      add('jetpack_body', 'Mochila / jetpack', 'modulos', [0, 19, -5.2 - t], [8.5, 10.5, 3.2], 'primary', 'jetpack');
-      add('jetpack_back_panel', 'Painel traseiro do jetpack', 'modulos', [0, 19.4, -7 - t], [4.8, 7.6, 0.7], 'secondary', 'jetpack');
-      add('jetpack_core_light', 'Luz central do jetpack', 'modulos', [0, 20.2, -7.6 - t], [1.8, 3.8, 0.5], 'accent', 'jetpack');
-      add('jetpack_top', 'Topo do jetpack', 'modulos', [0, 24.8, -5.2 - t], [7, 1.6, 3.8], 'primary', 'jetpack');
+      add('jetpack_body', 'Mochila / jetpack', 'modulos', [0, 19, -4.6 - t * 0.5], [7.6, 9.8, 2.6], 'primary', 'jetpack');
+      add('jetpack_back_panel', 'Painel traseiro do jetpack', 'modulos', [0, 19.4, -6.1 - t * 0.5], [4.8, 7.6, 0.6], 'secondary', 'jetpack');
+      add('jetpack_core_light', 'Luz central do jetpack', 'modulos', [0, 20.2, -6.55 - t * 0.5], [1.8, 3.8, 0.5], 'accent', 'jetpack');
+      add('jetpack_top', 'Topo do jetpack', 'modulos', [0, 24.4, -4.6 - t * 0.5], [6.6, 1.4, 3.2], 'primary', 'jetpack');
       for (const s of sides) {
         add('jetpack_tank_' + s.key.toLowerCase(), 'Tanque ' + s.label, 'modulos',
-          [s.sign * 3.1, 19.2, -7.3 - t], [2.5, 8.5, 2.5], 'primary', 'jetpack');
+          [s.sign * 3.1, 19.2, -6.2 - t * 0.5], [2.2, 8.5, 2.2], 'primary', 'jetpack');
         add('jetpack_nozzle_' + s.key.toLowerCase(), 'Bocal ' + s.label, 'modulos',
-          [s.sign * 3.1, 13.4, -7.3 - t], [3.1, 2.4, 3.1], 'dark', 'jetpack');
+          [s.sign * 3.1, 13.6, -6.2 - t * 0.5], [2.8, 2.2, 2.8], 'dark', 'jetpack');
         add('jetpack_light_' + s.key.toLowerCase(), 'Luz do jetpack ' + s.label, 'modulos',
-          [s.sign * 3.1, 22.8, -8.8 - t], [1.5, 1.2, 0.5], 'accent', 'jetpack');
+          [s.sign * 3.1, 22.8, -7.5 - t * 0.5], [1.5, 1.2, 0.5], 'accent', 'jetpack');
       }
     }
 
     if (modules.core) {
-      add('core_housing', 'Carcaça do núcleo', 'modulos', [0, 19.4, 3.2 + t], [4.6, 4.6, 1.2], 'dark', 'core');
-      add('core_crystal', 'Núcleo de energia', 'modulos', [0, 19.4, 4 + t], [2.7, 2.7, 1.1], 'accent', 'core');
-      add('core_crystal_inner', 'Centro do núcleo', 'modulos', [0, 19.4, 4.7 + t], [1.3, 1.3, 0.8], 'accentLight', 'core');
-      add('core_conduit_top', 'Condutor superior do núcleo', 'modulos', [0, 22.4, 3.1 + t], [1, 2, 0.7], 'accent', 'core');
-      add('core_conduit_bottom', 'Condutor inferior do núcleo', 'modulos', [0, 16.4, 3.1 + t], [1, 2, 0.7], 'accent', 'core');
+      add('core_housing', 'Carcaça do núcleo', 'modulos', [0, 19.4, 3 + t], [4.6, 4.6, 1], 'dark', 'core');
+      add('core_crystal', 'Núcleo de energia', 'modulos', [0, 19.4, 3.7 + t], [2.7, 2.7, 1], 'accent', 'core');
+      add('core_crystal_inner', 'Centro do núcleo', 'modulos', [0, 19.4, 4.1 + t], [1.3, 1.3, 0.8], 'accentLight', 'core');
+      add('core_conduit_top', 'Condutor superior do núcleo', 'modulos', [0, 22.4, 2.7 + t], [1, 2, 0.7], 'accent', 'core');
+      add('core_conduit_bottom', 'Condutor inferior do núcleo', 'modulos', [0, 16.4, 2.7 + t], [1, 2, 0.7], 'accent', 'core');
     }
 
     if (modules.antennae) {
       for (const s of sides) {
-        const h = 6.5 + Math.max(0, jitter()) + (s.sign > 0 ? 1 : 0);
+        const h = 2.8 + Math.max(0, jitter()) + (s.sign > 0 ? 0.6 : 0);
         add('antenna_' + s.key.toLowerCase(), 'Antena ' + s.label, 'modulos',
-          [s.sign * (4.6 + t * 0.4), 32 + t + h / 2, -1.5], [0.55, h, 0.55], 'dark', 'antennae');
+          [s.sign * (4.4 + t * 0.4), 32 + t + h / 2 - 0.4, -1.5], [0.55, h, 0.55], 'dark', 'antennae');
         add('antenna_tip_' + s.key.toLowerCase(), 'Sensor da antena ' + s.label, 'modulos',
-          [s.sign * (4.6 + t * 0.4), 32 + t + h + 0.45, -1.5], [1.15, 0.9, 1.15], 'accent', 'antennae');
+          [s.sign * (4.4 + t * 0.4), 32 + t + h - 0.1, -1.5], [1.15, 0.9, 1.15], 'accent', 'antennae');
         add('ear_sensor_' + s.key.toLowerCase(), 'Sensor lateral ' + s.label, 'modulos',
-          [s.sign * (4.7 + t), 28.8, 0], [1, 3.2, 3.4], 'secondary', 'antennae');
+          [s.sign * (4.4 + t), 28.8, 0], [0.9, 3.2, 3.4], 'secondary', 'antennae');
       }
     }
 
     if (modules.visor) {
-      add('visor_brow', 'Viseira reforçada', 'modulos', [0, 29.6, 4.4 + t], [8.6, 1.7, 1.3], 'dark', 'visor');
-      add('visor_glass', 'Vidro da viseira', 'modulos', [0, 28.2, 4.35 + t], [7.2, 1.5, 0.8], 'accent', 'visor');
+      add('visor_brow', 'Viseira reforçada', 'modulos', [0, 29.6, 4.1 + t], [8.4, 1.7, 1.1], 'dark', 'visor');
+      add('visor_glass', 'Vidro da viseira', 'modulos', [0, 28.2, 4.05 + t], [7.2, 1.5, 0.8], 'accent', 'visor');
       for (const s of sides) {
         add('visor_guard_' + s.key.toLowerCase(), 'Guarda da viseira ' + s.label, 'modulos',
-          [s.sign * (4.5 + t), 28.6, 2.8], [1, 3.6, 3.8], 'secondary', 'visor');
+          [s.sign * (4.3 + t), 28.6, 2.6], [0.9, 3.6, 3.6], 'secondary', 'visor');
       }
     }
 
     if (modules.gauntlets) {
       for (const s of sides) {
         add('gauntlet_' + s.key.toLowerCase(), 'Manopla ' + s.label, 'modulos',
-          [s.sign * 6, 11.4, 0.3], [5.8 + t, 4.8, 5.8 + t], 'secondary', 'gauntlets');
+          [s.sign * 6, 11.4, 0.3], [5 + t, 4.8, 5 + t], 'secondary', 'gauntlets');
         add('gauntlet_knuckles_' + s.key.toLowerCase(), 'Nós da manopla ' + s.label, 'modulos',
-          [s.sign * 6, 10.2, 3.2 + t * 0.5], [5.2, 1.6, 1.2], 'primary', 'gauntlets');
+          [s.sign * 6, 10.2, 2.9 + t * 0.4], [5, 1.6, 1.1], 'primary', 'gauntlets');
         add('gauntlet_light_' + s.key.toLowerCase(), 'Luz da manopla ' + s.label, 'modulos',
-          [s.sign * (8.8 + t * 0.5), 12.2, 0], [0.6, 1.4, 2.2], 'accent', 'gauntlets');
+          [s.sign * (8.2 + t * 0.4), 12.2, 0], [0.6, 1.4, 2.2], 'accent', 'gauntlets');
         if (opts.preset === 'simbionteParasita') {
           for (let claw = -1; claw <= 1; claw++) {
             add('gauntlet_claw_' + s.key.toLowerCase() + '_' + (claw + 1),
               'Garra da manopla ' + s.label, 'modulos',
-              [s.sign * 6 + claw * 1.7, 8.4, 1.8], [0.75, 3.2, 0.75], 'bone', 'gauntlets');
+              [s.sign * 6 + claw * 1.7, 8.8, 1.8], [0.75, 2.6, 0.75], 'bone', 'gauntlets');
           }
         }
       }
@@ -300,9 +309,9 @@
     if (modules.kneePads) {
       for (const s of sides) {
         add('knee_pad_' + s.key.toLowerCase(), 'Joelheira ' + s.label, 'modulos',
-          [s.sign * 2, 6.1, 3.1 + t], [4.9, 3.6, 1.5], 'secondary', 'kneePads');
+          [s.sign * 2, 6.1, 2.8 + t], [4.8, 3.6, 1.4], 'secondary', 'kneePads');
         add('knee_core_' + s.key.toLowerCase(), 'Centro da joelheira ' + s.label, 'modulos',
-          [s.sign * 2, 6.1, 4 + t], [1.7, 1.7, 0.8], 'accent', 'kneePads');
+          [s.sign * 2, 6.1, 3.6 + t], [1.7, 1.7, 0.8], 'accent', 'kneePads');
       }
     }
 
@@ -311,52 +320,52 @@
         for (let i = 0; i < 3; i++) {
           add('waist_skirt_' + s.key.toLowerCase() + '_' + i,
             'Saia lateral ' + s.label + ' placa ' + (i + 1), 'modulos',
-            [s.sign * (5.1 + i * 0.75), 9.4 - i * 2.05, 0],
+            [s.sign * (5 + i * 0.6), 9.4 - i * 2.05, 0],
             [1.15, 3.4, 6.4 - i * 0.55], i === 1 ? 'primary' : 'secondary', 'waistSkirts');
         }
       }
-      add('waist_skirt_front', 'Placa frontal da cintura', 'modulos', [0, 8.8, 3.2 + t * 0.5], [5.4, 4.4, 1], 'primary', 'waistSkirts');
-      add('waist_skirt_back', 'Placa traseira da cintura', 'modulos', [0, 8.8, -3.2 - t * 0.5], [5.4, 4.4, 1], 'secondary', 'waistSkirts');
+      add('waist_skirt_front', 'Placa frontal da cintura', 'modulos', [0, 8.8, 2.9 + t * 0.4], [5.4, 4.4, 1], 'primary', 'waistSkirts');
+      add('waist_skirt_back', 'Placa traseira da cintura', 'modulos', [0, 8.8, -2.9 - t * 0.4], [5.4, 4.4, 1], 'secondary', 'waistSkirts');
     }
 
     if (modules.reinforcedBoots) {
       for (const s of sides) {
         add('boot_toe_' + s.key.toLowerCase(), 'Biqueira reforçada ' + s.label, 'modulos',
-          [s.sign * 2, 1.25, 4.4 + t * 0.4], [5.4, 2.5, 2.4], 'primary', 'reinforcedBoots');
+          [s.sign * 2, 1.25, 3.9 + t * 0.3], [5.2, 2.5, 2.2], 'primary', 'reinforcedBoots');
         add('boot_heel_' + s.key.toLowerCase(), 'Calcanhar reforçado ' + s.label, 'modulos',
-          [s.sign * 2, 1.1, -3.4], [5.2, 2.2, 1.8], 'dark', 'reinforcedBoots');
+          [s.sign * 2, 1.1, -3], [5, 2.2, 1.6], 'dark', 'reinforcedBoots');
         add('boot_fin_' + s.key.toLowerCase(), 'Aleta da bota ' + s.label, 'modulos',
-          [s.sign * (5 + t * 0.4), 3.4, -1.6], [0.75, 4.6, 3.4], 'secondary', 'reinforcedBoots');
+          [s.sign * (4.45 + t * 0.3), 3.2, -1.6], [0.7, 4.2, 3.2], 'secondary', 'reinforcedBoots');
         add('boot_light_' + s.key.toLowerCase(), 'Luz da bota ' + s.label, 'modulos',
-          [s.sign * 2, 2.15, 5.8 + t * 0.4], [2.4, 0.8, 0.5], 'accent', 'reinforcedBoots');
+          [s.sign * 2, 2.15, 5.05 + t * 0.3], [2.4, 0.8, 0.5], 'accent', 'reinforcedBoots');
       }
     }
 
     if (modules.backFins) {
       for (const s of sides) {
-        const h = 11 + Math.max(0, jitter() * 2);
+        const h = 8.5 + Math.max(0, jitter());
         add('back_fin_' + s.key.toLowerCase(), 'Aleta das costas ' + s.label, 'modulos',
-          [s.sign * (5.4 + t * 0.4), 23.5, -4.6 - t * 0.4], [0.85, h, 4.8], 'primary', 'backFins');
+          [s.sign * (5.1 + t * 0.3), 22.8, -4.1 - t * 0.3], [0.8, h, 4.2], 'primary', 'backFins');
         add('back_fin_edge_' + s.key.toLowerCase(), 'Borda luminosa da aleta ' + s.label, 'modulos',
-          [s.sign * (5.4 + t * 0.4), 23.5 + h / 2 - 0.6, -6.9 - t * 0.4], [0.95, 1.2, 0.7], 'accent', 'backFins');
+          [s.sign * (5.1 + t * 0.3), 22.8 + h / 2 - 0.6, -6.1 - t * 0.3], [0.9, 1.2, 0.7], 'accent', 'backFins');
       }
     }
 
     if (modules.maw) {
-      add('maw_dark', 'Boca escura do capacete', 'simbionte', [0, 25.4, 4.35 + t], [5.6, 3.4, 0.9], 'maw', 'maw');
-      add('maw_eye_right', 'Olho de alma direito', 'simbionte', [-2.1, 29.2, 4.45 + t], [1.5, 1.1, 0.65], 'soul', 'maw');
-      add('maw_eye_left', 'Olho de alma esquerdo', 'simbionte', [2.1, 29.2, 4.45 + t], [1.5, 1.1, 0.65], 'soul', 'maw');
+      add('maw_dark', 'Boca escura do capacete', 'simbionte', [0, 25.4, 4.1 + t], [5.6, 3.4, 0.9], 'maw', 'maw');
+      add('maw_eye_right', 'Olho de alma direito', 'simbionte', [-2.1, 29.2, 4.2 + t], [1.5, 1.1, 0.65], 'soul', 'maw');
+      add('maw_eye_left', 'Olho de alma esquerdo', 'simbionte', [2.1, 29.2, 4.2 + t], [1.5, 1.1, 0.65], 'soul', 'maw');
       for (let i = -2; i <= 2; i++) {
         add('maw_tooth_top_' + (i + 2), 'Dente superior da maw', 'simbionte',
-          [i * 1.25, 27.35, 4.75 + t], [0.72, 1.5 - Math.abs(i) * 0.18, 0.65], 'bone', 'maw');
+          [i * 1.25, 27.35, 4.5 + t], [0.72, 1.5 - Math.abs(i) * 0.18, 0.65], 'bone', 'maw');
         add('maw_tooth_bottom_' + (i + 2), 'Dente inferior da maw', 'simbionte',
-          [i * 1.25, 23.65, 4.75 + t], [0.72, 1.35 - Math.abs(i) * 0.15, 0.65], 'bone', 'maw');
+          [i * 1.25, 23.65, 4.5 + t], [0.72, 1.35 - Math.abs(i) * 0.15, 0.65], 'bone', 'maw');
       }
       for (const s of sides) {
         add('maw_fang_' + s.key.toLowerCase(), 'Presa lateral da maw ' + s.label, 'simbionte',
-          [s.sign * 3.25, 25.5, 4.7 + t], [0.85, 3.4, 0.7], 'bone', 'maw');
+          [s.sign * 3.25, 25.5, 4.45 + t], [0.85, 3.4, 0.7], 'bone', 'maw');
         add('helmet_horn_' + s.key.toLowerCase(), 'Chifre de casca ' + s.label, 'simbionte',
-          [s.sign * (4.4 + t * 0.35), 33.2 + t, -1.2], [0.85, 4.2 + (s.sign > 0 ? 0.9 : 0), 0.85], 'bone', 'maw');
+          [s.sign * (4.2 + t * 0.35), 32.7 + t, -1.2], [0.85, 3.4 + (s.sign > 0 ? 0.6 : 0), 0.85], 'bone', 'maw');
       }
     }
 
@@ -366,18 +375,18 @@
         const w = 3.7 - Math.abs(i - 2) * 0.32;
         for (const s of sides) {
           add('rib_' + s.key.toLowerCase() + '_' + i, 'Costela ' + s.label + ' ' + (i + 1), 'simbionte',
-            [s.sign * (1.35 + w / 2), y, 3.15 + t], [w, 0.78, 0.72], 'bone', 'ribcage');
+            [s.sign * (1.35 + w / 2), y, 2.95 + t], [w, 0.78, 0.72], 'bone', 'ribcage');
           add('rib_tip_' + s.key.toLowerCase() + '_' + i, 'Ponta da costela ' + s.label, 'simbionte',
-            [s.sign * (4.25 - i * 0.12), y - 0.55, 2.9 + t], [0.72, 1.35, 0.68], 'bone', 'ribcage');
+            [s.sign * (4.25 - i * 0.12), y - 0.55, 2.7 + t], [0.72, 1.35, 0.68], 'bone', 'ribcage');
         }
       }
-      add('soul_core_outer', 'Núcleo de alma do peito', 'simbionte', [0, 19.35, 3.95 + t], [3.1, 4.1, 1], 'soul', 'ribcage');
-      add('soul_core_inner', 'Centro pulsante da alma', 'simbionte', [0, 19.35, 4.65 + t], [1.55, 2.35, 0.8], 'soulLight', 'ribcage');
+      add('soul_core_outer', 'Núcleo de alma do peito', 'simbionte', [0, 19.35, 3.7 + t], [3.1, 4.1, 1], 'soul', 'ribcage');
+      add('soul_core_inner', 'Centro pulsante da alma', 'simbionte', [0, 19.35, 4.35 + t], [1.55, 2.35, 0.8], 'soulLight', 'ribcage');
       for (let i = 0; i < 5; i++) {
         add('spine_bone_' + i, 'Vértebra das costas ' + (i + 1), 'simbionte',
-          [0, 22.4 - i * 2.15, -3.25 - t], [1.65, 1.25, 0.75], 'bone', 'ribcage');
+          [0, 22.4 - i * 2.15, -2.9 - t], [1.65, 1.25, 0.75], 'bone', 'ribcage');
       }
-      add('soul_spine_light', 'Veia de alma da coluna', 'simbionte', [0, 18.2, -3.75 - t], [0.72, 8.6, 0.55], 'soul', 'ribcage');
+      add('soul_spine_light', 'Veia de alma da coluna', 'simbionte', [0, 18.2, -3.35 - t], [0.72, 8.6, 0.55], 'soul', 'ribcage');
     }
 
     if (modules.tentacles) {
@@ -389,15 +398,15 @@
             const bend = Math.sin(i * 0.85 + chain) * 1.15;
             add('tentacle_' + s.key.toLowerCase() + '_' + chain + '_' + i,
               'Tentáculo ' + s.label + ' segmento ' + (i + 1), 'simbionte',
-              [s.sign * (6.4 + chain * 1.7 + i * 0.62), 25.2 - i * 1.72 + bend * 0.22,
-               -3.4 - chain * 1.15 - i * 0.28],
+              [s.sign * (5.9 + chain * 1.4 + i * 0.5), 24.6 - i * 1.55 + bend * 0.22,
+               -3.1 - chain - i * 0.22],
               [1.12 - i * 0.09, 1.9, 1.12 - i * 0.09],
               i % 2 ? 'secondary' : 'primary', 'tentacles');
           }
           add('tentacle_tip_' + s.key.toLowerCase() + '_' + chain,
             'Ponta luminosa do tentáculo ' + s.label, 'simbionte',
-            [s.sign * (6.4 + chain * 1.7 + segments * 0.62), 25.2 - segments * 1.72,
-             -3.4 - chain * 1.15 - segments * 0.28],
+            [s.sign * (5.9 + chain * 1.4 + segments * 0.5), 24.6 - segments * 1.55,
+             -3.1 - chain - segments * 0.22],
             [0.82, 1.25, 0.82], 'soul', 'tentacles');
         }
       }
@@ -406,13 +415,13 @@
     if (modules.soulVeins) {
       for (const s of sides) {
         add('soul_vein_arm_' + s.key.toLowerCase(), 'Veia de alma do braço ' + s.label, 'simbionte',
-          [s.sign * 6, 17.4, 2.25 + t], [0.72, 9.6, 0.55], 'soul', 'soulVeins');
+          [s.sign * 6, 17.4, 2.05 + t], [0.72, 9.6, 0.55], 'soul', 'soulVeins');
         add('soul_vein_arm_branch_' + s.key.toLowerCase(), 'Ramo da veia do braço ' + s.label, 'simbionte',
-          [s.sign * 7.25, 15.2, 2.2 + t], [0.55, 4.8, 0.5], 'soul', 'soulVeins');
+          [s.sign * 7.25, 15.2, 2 + t], [0.55, 4.8, 0.5], 'soul', 'soulVeins');
         add('soul_vein_leg_' + s.key.toLowerCase(), 'Veia de alma da perna ' + s.label, 'simbionte',
           [s.sign * 2, 6.2, 2.75 + t * 0.85], [0.68, 9.8, 0.55], 'soul', 'soulVeins');
         add('soul_vein_chest_' + s.key.toLowerCase(), 'Veia de alma do peito ' + s.label, 'simbionte',
-          [s.sign * 3.15, 17.1, 3.35 + t], [0.58, 6.4, 0.5], 'soul', 'soulVeins');
+          [s.sign * 3.15, 17.1, 3.15 + t], [0.58, 6.4, 0.5], 'soul', 'soulVeins');
       }
     }
 
@@ -421,10 +430,10 @@
         for (let claw = -1; claw <= 1; claw++) {
           add('boot_claw_' + s.key.toLowerCase() + '_' + (claw + 1),
             'Garra da bota ' + s.label, 'simbionte',
-            [s.sign * 2 + claw * 1.65, 0.85, 5.9 + t * 0.4], [0.78, 1.35, 2.5], 'bone', 'clawBoots');
+            [s.sign * 2 + claw * 1.65, 0.85, 5 + t * 0.3], [0.78, 1.35, 2.2], 'bone', 'clawBoots');
         }
         add('boot_soul_light_' + s.key.toLowerCase(), 'Alma da bota ' + s.label, 'simbionte',
-          [s.sign * 2, 2.55, 4.9 + t * 0.4], [1.35, 0.72, 0.55], 'soul', 'clawBoots');
+          [s.sign * 2, 2.55, 4.5 + t * 0.3], [1.35, 0.72, 0.55], 'soul', 'clawBoots');
       }
     }
 
@@ -432,7 +441,7 @@
       for (let i = -3; i <= 3; i++) {
         const len = 2.1 + ((i + 5) % 3) * 0.75 + (i === 2 ? 0.8 : 0);
         add('torn_skirt_front_' + (i + 3), 'Tira rasgada frontal da cintura', 'simbionte',
-          [i * 1.45, 9.2 - len / 2, 3.15 + t * 0.5], [1.05, len, 0.62],
+          [i * 1.45, 9.2 - len / 2, 2.95 + t * 0.5], [1.05, len, 0.62],
           i % 2 ? 'secondary' : 'primary', 'tornSkirts');
         add('torn_skirt_back_' + (i + 3), 'Tira rasgada traseira da cintura', 'simbionte',
           [i * 1.45, 9.0 - len / 2, -3.15 - t * 0.5], [1.05, len * 0.92, 0.62],
@@ -440,7 +449,7 @@
       }
       for (const s of sides) {
         add('torn_skirt_side_' + s.key.toLowerCase(), 'Tira rasgada lateral ' + s.label, 'simbionte',
-          [s.sign * (5.6 + t * 0.4), 6.9, 0], [0.72, 6.2 + (s.sign > 0 ? 1 : 0), 2.4],
+          [s.sign * (5.2 + t * 0.3), 6.9, 0], [0.72, 6.2 + (s.sign > 0 ? 1 : 0), 2.4],
           'primary', 'tornSkirts');
       }
     }
@@ -460,6 +469,8 @@
       maw: '#010405',
       soul: pal.accent,
       soulLight: pal.accentLight,
+      capeOuter: pal.secondary,
+      capeInner: pal.primary,
       skin: '#c8a07a',
       body: '#334155'
     }[role] || pal.primary;
@@ -472,54 +483,72 @@
     data[i] = r; data[i + 1] = g; data[i + 2] = b; data[i + 3] = 255;
   }
 
-  function paintAtlas(cuboids, pal, seed, style) {
+  function paintAtlas(cuboids, pal, seed, style, visualInput) {
+    const visual = C.normalizeVisualDesign(visualInput);
+    const detail = 100 - visual.cleanliness;
     const data = new Uint8ClampedArray(ATLAS_SIZE * ATLAS_SIZE * 4);
     const glowMask = new Uint8Array(ATLAS_SIZE * ATLAS_SIZE);
     cuboids.forEach((cuboid, cuboidIndex) => {
-      const base = roleColor(cuboid.role, pal);
+      const base = cuboid.color || roleColor(cuboid.role, pal);
       const rects = faceRects(cuboid);
       for (const [face, rect] of Object.entries(rects)) {
         for (let ly = 0; ly < rect.h; ly++) {
           for (let lx = 0; lx < rect.w; lx++) {
             const edgeX = lx === 0 || lx === rect.w - 1;
             const edgeY = ly === 0 || ly === rect.h - 1;
-            const seam = (lx % 4 === 3 && rect.w > 5) || (ly % 4 === 3 && rect.h > 5);
-            const rivet = rect.w > 3 && rect.h > 3 &&
-              ((lx === 1 && ly === 1) || (lx === rect.w - 2 && ly === 1) ||
-               (lx === 1 && ly === rect.h - 2) || (lx === rect.w - 2 && ly === rect.h - 2));
             const organic = style === 'simbionte';
-            const lightStrip = !organic && cuboid.role !== 'accent' && cuboid.role !== 'accentLight' &&
-              face === 'front' && rect.w >= 5 && rect.h >= 5 &&
-              ly === Math.floor(rect.h / 2) && lx > 1 && lx < rect.w - 2 &&
-              noise(seed, cuboidIndex, lx, 91) < 0.42;
-            const soulVein = organic && cuboid.role !== 'soul' && cuboid.role !== 'soulLight' &&
-              cuboid.role !== 'bone' && cuboid.role !== 'maw' &&
-              ((lx + ly * 2 + cuboidIndex) % 17 === 0 || (face === 'front' && lx === Math.floor(rect.w / 2) && ly % 5 === 1));
             let color = base;
-            if (face === 'top') color = C.shade(base, 0.16);
-            if (face === 'bottom') color = C.shade(base, -0.38);
-            if (face === 'back') color = C.shade(base, -0.14);
-            if (face === 'right') color = C.shade(base, -0.08);
-            if (noise(seed, rect.x + lx, rect.y + ly, cuboidIndex + 3) < 0.10) {
-              color = C.shade(color, -0.13);
+            if (face === 'top') color = C.shade(base, 0.14);
+            else if (face === 'bottom') color = C.shade(base, -0.34);
+            else if (face === 'back') color = C.shade(base, -0.12);
+            else if (face === 'right' || face === 'left') color = C.shade(base, -0.07);
+            else if (ly < Math.max(1, Math.floor(rect.h / 4))) color = C.mix(base, C.shade(base, 0.24), 0.45);
+            else if (ly >= rect.h - Math.max(1, Math.floor(rect.h / 4))) color = C.mix(base, C.shade(base, -0.3), 0.45);
+
+            if (visual.legacy) {
+              const seam = (lx % 4 === 3 && rect.w > 5) || (ly % 4 === 3 && rect.h > 5);
+              const rivet = rect.w > 3 && rect.h > 3 &&
+                ((lx === 1 && ly === 1) || (lx === rect.w - 2 && ly === 1) ||
+                 (lx === 1 && ly === rect.h - 2) || (lx === rect.w - 2 && ly === rect.h - 2));
+              if (noise(seed, rect.x + lx, rect.y + ly, cuboidIndex + 3) < 0.10) color = C.shade(color, -0.13);
+              if (seam) color = C.shade(base, -0.34);
+              if (edgeY && ly === 0) color = C.shade(base, 0.34);
+              else if (edgeY) color = C.shade(base, -0.42);
+              else if (edgeX && lx === 0) color = C.shade(base, 0.20);
+              else if (edgeX) color = C.shade(base, -0.28);
+              if (!organic && rivet) color = pal.accentLight;
+              if (!organic && face === 'front' && rect.w >= 5 && rect.h >= 5 &&
+                  ly === Math.floor(rect.h / 2) && lx > 1 && lx < rect.w - 2 &&
+                  noise(seed, cuboidIndex, lx, 91) < 0.42) color = pal.accent;
+            } else {
+              // Limpo: uma costura larga só em placas grandes e quando o
+              // usuário baixa a limpeza; rebites só com detalhe alto.
+              if (detail > 35 && rect.h >= 7 && ly === Math.floor(rect.h * 0.62) &&
+                  face !== 'top' && face !== 'bottom') {
+                color = C.mix(color, C.shade(base, -0.34), 0.5);
+              }
+              if (detail > 55 && rect.w > 5 && rect.h > 5 &&
+                  ((lx === 1 && ly === 1) || (lx === rect.w - 2 && ly === rect.h - 2))) {
+                color = pal.accentLight;
+              }
+              if (noise(seed, rect.x + lx, rect.y + ly, cuboidIndex + 3) < detail / 100 * 0.08) {
+                color = C.shade(color, -0.07);
+              }
+              if ((edgeX || edgeY) && visual.outline > 0) {
+                const bevel = edgeY && ly === 0 ? 0.22 : edgeX && lx === 0 ? 0.12 : -0.24;
+                const outlined = C.mix(C.shade(base, bevel), C.shade(pal.secondary, -0.55),
+                  visual.outline / 100 * 0.62);
+                color = C.mix(color, outlined, Math.min(1, 0.25 + visual.outline / 100));
+              }
+              if (organic && cuboid.role === 'bone') color = '#d7ded2';
+              if (organic && cuboid.role === 'maw') color = '#010405';
             }
-            if (seam) color = C.shade(base, -0.34);
-            if (edgeY && ly === 0) color = C.shade(base, 0.34);       // bevel superior
-            else if (edgeY) color = C.shade(base, -0.42);             // sombra inferior
-            else if (edgeX && lx === 0) color = C.shade(base, 0.20);  // bevel lateral
-            else if (edgeX) color = C.shade(base, -0.28);
-            if (organic) {
-              // Casca orgânica: sem rebites mecânicos, com veias e ossos foscos.
-              if (cuboid.role === 'bone') color = noise(seed, lx, ly, cuboidIndex) < 0.18 ? '#aeb8aa' : '#d7ded2';
-              else if (cuboid.role === 'maw') color = '#010405';
-              else if (soulVein) color = pal.accent;
-              else if (seam) color = C.shade(base, -0.22);
-            } else if (rivet) color = pal.accentLight;
-            if (lightStrip) color = pal.accent;
             setAtlasPixel(data, rect.x + lx, rect.y + ly, color);
+            // Emissivo só dos cuboides focais já modelados: núcleo, viseira,
+            // olhos/veias e luzes pontuais. Nada de listra aleatória brilhando.
             const glowRole = ['accent', 'accentLight', 'soul', 'soulLight'].includes(cuboid.role);
-            if (glowRole || lightStrip || soulVein) {
-              const strong = /core|eye|soul_core/.test(cuboid.id) || cuboid.role === 'soulLight';
+            if (glowRole) {
+              const strong = /core|eye|soul_core|visor_glass|cape_emblem|class_orb|class_heart|class_crystal/.test(cuboid.id) || cuboid.role === 'soulLight';
               glowMask[(rect.y + ly) * ATLAS_SIZE + rect.x + lx] = strong ? 2 : 1;
             }
           }
@@ -544,7 +573,7 @@
 
   function normalizeEffects(effects, preset) {
     const base = Object.assign(
-      { pulseSpeed: 1, pulseIntensity: 1, auraIntensity: 0, soulIntensity: 0 },
+      { theme: 'tecnologico', pulseSpeed: 1, pulseIntensity: 1, auraIntensity: 0, soulIntensity: 0 },
       preset && preset.effects ? preset.effects : {},
       effects || {});
     const clamp = (v, min, max, fallback) => {
@@ -552,12 +581,18 @@
       return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
     };
     return {
-      pulseSpeed: clamp(base.pulseSpeed, 0.1, 3, 1),
-      pulseIntensity: clamp(base.pulseIntensity, 0, 2, 1),
+      theme: ['tecnologico', 'flamejante', 'magico', 'nenhum'].includes(base.theme)
+        ? base.theme : 'tecnologico',
+      pulseSpeed: clamp(base.speed == null ? base.pulseSpeed : base.speed, 0.1, 3, 1),
+      pulseIntensity: clamp(base.intensity == null ? base.pulseIntensity : base.intensity, 0, 2, 1),
       auraIntensity: clamp(base.auraIntensity, 0, 2, 0),
       soulIntensity: clamp(base.soulIntensity, 0, 2, 0),
       phase: ((Number(base.phase) || 0) % 1 + 1) % 1
     };
+  }
+
+  function recipeModulesCount(built) {
+    return Object.keys(MODULES).filter(key => built.modules[key]).length;
   }
 
   function generateAdvancedArmor(options) {
@@ -569,10 +604,20 @@
     const accent = opts.accent || preset.accent;
     const style = C.STYLES[opts.style] ? opts.style : preset.style;
     const built = buildCuboids(Object.assign({}, opts, { preset: presetKey }));
+    // Classe/arquétipo + capa + variantes por parte (design original).
+    const classDesign = opts.classDesign ||
+      (opts.classState ? CL.resolveDesign(opts.classState,
+        { primary, secondary, accent }) : null);
+    if (classDesign) {
+      built.cuboids.push(...CL.buildClassCuboids(classDesign, built.thickness));
+    }
     const atlasInfo = packAtlas(built.cuboids);
     const pal = C.paletteFor(primary, secondary, accent);
-    const effects = normalizeEffects(opts.effects, preset);
-    const atlas = paintAtlas(built.cuboids, pal, built.seed, style);
+    const effects = normalizeEffects(Object.assign({}, opts.effects, opts.visual), preset);
+    const visual = C.normalizeVisualDesign(Object.assign({}, opts.visual, opts.effects, {
+      theme: effects.theme, intensity: effects.pulseIntensity, speed: effects.pulseSpeed
+    }));
+    const atlas = paintAtlas(built.cuboids, pal, built.seed, style, visual);
     const bounds = designBounds(built.cuboids);
     const recipe = {
       format: 'vexanium-advanced-armor',
@@ -587,10 +632,27 @@
       atlas: { width: atlas.width, height: atlas.height },
       cuboidCount: built.cuboids.length,
       effects,
+      visual,
       animation: presetKey === 'simbionteParasita'
         ? 'Pulso/aura garantidos no preview e como base para mod/add-on/emissive; resource pack Java vanilla não garante animar a layer da armadura.'
         : undefined,
       bounds,
+      classe: classDesign ? CL.recipe(
+        opts.classState || {
+          classId: classDesign.classId, baseSeed: classDesign.baseSeed,
+          taxonomy: classDesign.taxonomy,
+          parts: Object.fromEntries(Object.entries(classDesign.parts).map(
+            ([part, p]) => [part, {
+              seed: p.seed, counter: p.counter, locked: p.locked,
+              variant: p.variant, theme: p.theme
+            }])),
+          cape: classDesign.cape
+        }, { primary, secondary, accent }) : undefined,
+      scale: SC.scaleReport(bounds, presetKey, recipeModulesCount(built), built.thickness,
+        classDesign ? {
+          size: classDesign.scaleLimit,
+          label: classDesign.scaleLimitLabel
+        } : null),
       note: 'Modelo customizado. Resource pack Java vanilla não cria esta geometria; use Blockbench, Bedrock geometry ou mod/GeckoLib.'
     };
     return {
@@ -607,6 +669,8 @@
       atlasInfo,
       bounds,
       effects,
+      visual,
+      classDesign,
       recipe
     };
   }
@@ -656,12 +720,24 @@
   }
 
   function drawEffects(data, width, height, project, scale, effects, layer) {
-    if (!effects) return;
+    if (!effects || effects.theme === 'nenhum') return;
     const time = Number(effects.time) || 0;
-    const aura = Math.max(0, Math.min(2, Number(effects.auraIntensity) || 0));
-    const souls = Math.max(0, Math.min(2, Number(effects.soulIntensity) || 0));
+    const intensity = Math.max(0, Math.min(2,
+      Number(effects.intensity == null ? (effects.pulseIntensity == null ? 1 : effects.pulseIntensity) : effects.intensity) || 0));
+    if (intensity <= 0) return;
+    const theme = effects.theme || 'tecnologico';
+    const aura = Math.max(0, Math.min(2,
+      Number(effects.auraIntensity == null ? intensity * 0.45 : effects.auraIntensity) || 0));
+    const souls = Math.max(0, Math.min(2,
+      Number(effects.soulIntensity == null ? intensity : effects.soulIntensity) || 0));
+    const auraColor = theme === 'flamejante' ? [69, 10, 10]
+      : theme === 'magico' ? [30, 27, 75] : [8, 47, 73];
+    const particleColor = theme === 'flamejante' ? [251, 146, 60]
+      : theme === 'magico' ? [103, 232, 249] : [34, 211, 238];
+    const coreColor = theme === 'flamejante' ? [254, 243, 199]
+      : theme === 'magico' ? [245, 208, 254] : [236, 254, 255];
     if (layer === 'aura' && aura > 0) {
-      const count = Math.round(34 * aura);
+      const count = Math.round((theme === 'magico' ? 30 : 18) * aura);
       const origins = [[-6, 25, -5], [6, 25, -5], [0, 19, -6], [-4, 3, -3], [4, 3, -3], [0, 30, -4]];
       for (let i = 0; i < count; i++) {
         const cycle = (time * (0.10 + particleRandom(i, 7) * 0.08) + particleRandom(i, 11)) % 1;
@@ -673,12 +749,14 @@
           origin[2] - cycle * 3
         ]);
         blendDisc(data, width, height, p[0], p[1], scale * (1.5 + cycle * 4.2),
-          [1, 3, 6], 0.46 * aura * (1 - cycle));
+          auraColor, (theme === 'magico' ? 0.42 : 0.22) * aura * (1 - cycle));
       }
     }
     if (layer === 'souls' && souls > 0) {
-      const count = Math.round(30 * souls);
-      const origins = [[0, 19.4, 5], [-6, 24, 2], [6, 24, 2], [-2, 2, 4], [2, 2, 4], [0, 28, 5]];
+      const count = Math.round((theme === 'flamejante' ? 34 : 24) * souls);
+      const origins = theme === 'flamejante'
+        ? [[-7, 12, 3], [7, 12, 3], [-3, 2, 4], [3, 2, 4], [0, 17, 5], [-8, 24, 2], [8, 24, 2]]
+        : [[0, 19.4, 5], [-6, 24, 2], [6, 24, 2], [-2, 2, 4], [2, 2, 4], [0, 28, 5]];
       for (let i = 0; i < count; i++) {
         const cycle = (time * (0.16 + particleRandom(i, 17) * 0.13) + particleRandom(i, 19)) % 1;
         const origin = origins[i % origins.length];
@@ -690,9 +768,9 @@
         ]);
         const alpha = 0.75 * souls * Math.sin(Math.PI * cycle);
         blendDisc(data, width, height, p[0], p[1], scale * (0.8 + cycle * 0.65),
-          [37, 230, 207], alpha);
+          particleColor, alpha);
         blendDisc(data, width, height, p[0], p[1], scale * 0.4,
-          [190, 255, 246], alpha);
+          coreColor, alpha);
       }
     }
   }
@@ -712,21 +790,34 @@
       data[i * 4 + 2] = background[2]; data[i * 4 + 3] = background[3];
     }
     const depth = new Float32Array(width * height).fill(-Infinity);
-    const scale = Math.min(width / 36, height / 52) * zoom;
+    // Mesma câmera do modelo clássico (gabarito): o corpo tem o mesmo
+    // tamanho de tela dos dois lados; só os módulos passam da silhueta.
+    const scale = SC.frameScale(width, height, zoom);
     const cx = width / 2;
-    const cy = height / 2 + 21 * scale;
+    const cy = height / 2 + SC.FRAME.centerY * scale;
     const project = p => {
       const [x, y, z] = M.rotatePoint(p, yaw, pitch);
       return [cx + x * scale, cy - y * scale, z];
     };
 
     drawEffects(data, width, height, project, scale, opts.effects, 'aura');
+    const capePhase = opts.capePhase == null ? null : Number(opts.capePhase);
+    const capeAngle = capePhase == null ? 0 : Math.sin(capePhase * Math.PI * 2) * 0.14;
+    const capePivot = [0, 24.5, -3.4];
+    const swayVertex = (cuboid, vertex) => {
+      if (!capeAngle || cuboid.group !== 'capa') return vertex;
+      const dy = vertex[1] - capePivot[1];
+      const dz = vertex[2] - capePivot[2];
+      const cos = Math.cos(capeAngle), sin = Math.sin(capeAngle);
+      return [vertex[0], capePivot[1] + dy * cos - dz * sin,
+        capePivot[2] + dy * sin + dz * cos];
+    };
     for (const cuboid of design.cuboids) {
       const rects = faceRects(cuboid);
       for (const face of Object.keys(M.FACE_NORMALS)) {
         const normal = M.rotatePoint(M.FACE_NORMALS[face], yaw, pitch);
         if (normal[2] <= 0.001) continue;
-        const pts = faceVertices(cuboid, face).map(project);
+        const pts = faceVertices(cuboid, face).map(v => project(swayVertex(cuboid, v)));
         const st = [[0, 0], [1, 0], [1, 1], [0, 1]];
         const factor = shade ? M.FACE_SHADE[face] : 1;
         for (const tri of [[0, 1, 2], [0, 2, 3]]) {
@@ -749,7 +840,7 @@
               if (z <= depth[idx]) continue;
               const s = w0 * st[tri[0]][0] + w1 * st[tri[1]][0] + w2 * st[tri[2]][0];
               const t = w0 * st[tri[0]][1] + w1 * st[tri[1]][1] + w2 * st[tri[2]][1];
-              const [r, g, bl, alpha] = sampleAtlas(design.atlas, rects[face], s, t);
+              const [r, g, bl, alpha] = sampleAtlas(opts.atlas || design.atlas, rects[face], s, t);
               if (alpha < 128) continue;
               depth[idx] = z;
               data[idx * 4] = Math.min(255, r * factor);
@@ -779,12 +870,14 @@
       secondary: design.colors.secondary,
       accent: design.colors.accent,
       style: design.style,
-      seed: design.seed
+      seed: design.seed,
+      visual: design.visual
     });
     const pal = design.palette;
     const simulate = (source, layer) => {
       const out = source.slice();
       const mask = C.usedMask(layer);
+      const visual = C.normalizeVisualDesign(design.visual);
       for (let y = 0; y < C.HEIGHT; y++) {
         for (let x = 0; x < C.WIDTH; x++) {
           const i = y * C.WIDTH + x;
@@ -794,31 +887,40 @@
           const lx = x - face.x, ly = y - face.y;
           const current = C.rgbToHex(source[i * 4], source[i * 4 + 1], source[i * 4 + 2]);
           let color = current;
-          if (ly === 0) color = C.shade(current, 0.38);
-          else if (ly === face.h - 1) color = C.shade(current, -0.42);
-          else if (lx === 0) color = C.shade(current, 0.22);
-          else if (lx === face.w - 1) color = C.shade(current, -0.30);
-          else if (ly % 3 === 2) color = C.shade(current, -0.26); // degrau entre placas
-          else if (ly % 3 === 0) color = C.shade(current, 0.16);
-          if ((lx === 1 || lx === face.w - 2) && ly % 3 === 1) color = pal.accentLight; // rebite
+          const bevel = visual.outline / 100;
+          if (ly === 0) color = C.shade(current, 0.22 * bevel + 0.06);
+          else if (ly === face.h - 1) color = C.shade(current, -0.28 * bevel - 0.05);
+          else if (lx === 0) color = C.shade(current, 0.12 * bevel);
+          else if (lx === face.w - 1) color = C.shade(current, -0.18 * bevel);
+          else if (visual.cleanliness < 65 && ly === Math.floor(face.h * 0.62)) {
+            color = C.shade(current, -0.16);
+          }
           if (face.box === 'body' && face.face === 'front' && design.modules.core &&
               lx >= 3 && lx <= 4 && ly >= 4 && ly <= 5) color = pal.accent;
           if (face.box === 'head' && face.face === 'front' && design.modules.visor &&
               ly === 3 && lx >= 1 && lx <= 6) color = pal.accent;
-          if (face.box === 'arm' && ly <= 2 && design.modules.pauldrons) {
-            color = ly === 0 ? pal.light : pal.secondary;
-          }
+          if (face.box === 'arm' && ly === 0 && design.modules.pauldrons) color = pal.light;
           const [r, g, b] = C.hexToRgb(color);
           out[i * 4] = r; out[i * 4 + 1] = g; out[i * 4 + 2] = b; out[i * 4 + 3] = 255;
         }
       }
       return out;
     };
+    const simulado = {
+      layer1: simulate(classic.layer1, 1),
+      layer2: simulate(classic.layer2, 2),
+      icons: classic.icons,
+      palette: pal,
+      meta: classic.meta
+    };
+    const comClasse = design.classDesign
+      ? CL.paintClassLayers(simulado, design.classDesign)
+      : simulado;
     return {
       width: C.WIDTH,
       height: C.HEIGHT,
-      layer1: simulate(classic.layer1, 1),
-      layer2: simulate(classic.layer2, 2),
+      layer1: comClasse.layer1,
+      layer2: comClasse.layer2,
       icons: classic.icons,
       palette: pal,
       meta: Object.assign({}, classic.meta, {
