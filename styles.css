@@ -246,3 +246,24 @@ code { color: var(--ciano); }
   .vitrine-itens > div { grid-column: 1 / -1; }
   .vitrine-itens canvas { width: min(38vw, 144px); height: auto; aspect-ratio: 1; }
 }
+
+/* Alternador Vanilla normal × GeckoLib animado (mesmo design). */
+.segmento-modo button { font-weight: 750; padding: .55rem .9rem; }
+.modo-explicacao {
+  border: 1px solid var(--ciano); border-radius: 12px;
+  background: rgb(34 211 238 / .08); padding: .8rem 1rem; margin: .8rem 0;
+}
+.modo-explicacao p { margin: .25rem 0; }
+#modo-nota { font-weight: 650; }
+.modo-exportacao-nota {
+  border: 1px dashed var(--ciano); border-radius: 10px;
+  padding: .6rem .8rem; color: var(--ciano); font-weight: 650;
+}
+.cartao[data-modo-export] { transition: border-color .15s ease, box-shadow .15s ease; }
+.cartao.destaque-modo {
+  border-color: var(--ciano);
+  box-shadow: 0 0 0 2px rgb(34 211 238 / .45), 0 0 22px rgb(34 211 238 / .14);
+}
+.cartao.destaque-modo > h3::after {
+  content: " · modo atual"; color: var(--ciano); font-size: .82em; font-weight: 750;
+}

@@ -8,6 +8,21 @@ O núcleo é nativo **64×32**: cada pixel da tela é um pixel Minecraft — sem
 
 ## O que a fábrica faz
 
+- **Alternador Vanilla normal × GeckoLib animado** — botão segmentado no
+  topo da seção 3 que troca o modo de renderização/exportação **sem mudar
+  o design**: preset, cores, semente, módulos, espessura, contorno, limpeza
+  e tema continuam exatamente os mesmos, sem regenerar nada. Em **Vanilla
+  normal**, o preview é a armadura clássica 64×32 no gabarito, sem geometria
+  fora da silhueta, sem partículas e sem pulso (espessura só simulada na
+  textura), e a seção 5 destaca layers 64×32, ícones 16×16 e o pacote Java —
+  funciona como resource pack, sem mod. Em **GeckoLib animado**, o mesmo
+  design vira o modelo volumétrico limpo com tema animado nos pontos focais,
+  glowmask/emissivo e partículas no preview, e a seção 5 destaca
+  `.geo.json`, `.animation.json` (idle/pulso/walk + partículas do tema),
+  atlas, emissivo, partículas JSON, receita (com o modo registrado) e
+  `.bbmodel` — precisa de mod com GeckoLib/MCreator; a fábrica gera os
+  arquivos, não instala o mod. Bedrock/Blockbench continuam como exportação,
+  sem confundir o alternador principal.
 - **Design limpo como padrão** — forma grande e silhueta primeiro, paleta
   curta e superfícies lisas com poucos degraus de sombra. Nada de circuitos,
   xadrez, listras finas e rebites em toda placa. O detalhe fica nos pontos
@@ -116,6 +131,16 @@ Compatibilidade **Bedrock não é prometida** para o pacote Java. As texturas
 64×32 também abrem no Blockbench (formato Minecraft Skin, presets Armor
 Main/Leggings).
 
+## Vanilla normal × GeckoLib animado (mesmo design, um botão)
+
+Na fábrica, alternar é um botão: o design não muda, só a forma de mostrar
+e exportar. **Dentro do Minecraft não é assim**: alternar exige trocar
+resource pack/mod ou um item/comando/tecla implementado no mod — o site
+sozinho não muda o jogo aberto. Quem quiser o botão dentro do jogo precisa
+implementá-lo no mod (por exemplo, uma tecla que troca o renderizador da
+armadura entre o modelo vanilla e o modelo GeckoLib); a fábrica entrega os
+dois conjuntos de arquivos do mesmo design para isso.
+
 ## Espessura real × simulação vanilla
 
 Esta é a parte que precisa ficar clara:
@@ -223,12 +248,14 @@ canvases de modelo mantêm a mesma proporção.
 | `src/clean-effects.js` | Design limpo e efeito por tema: contorno/limpeza, emissivo/frames/partículas e itens animados 32×32 |
 | `src/advanced-armor.js` | Design volumétrico: cuboides, módulos, atlas, render, simulação vanilla e exportações de modelo |
 | `src/symbiont-armor.js` | Simbionte Parasita: layers 64×32 originais, pulso do núcleo/veias/olhos, emissivo, frames, flipbook e partículas/aura |
+| `src/render-modes.js` | Alternador Vanilla × GeckoLib: perfis de modo, preservação do design, animação `.animation.json` e receita com o modo |
 | `src/app.js` | Interface: editor, modelo 3D, preview, importação e exportação |
 | `tests/armor-core.test.js` | Testes automatizados da lógica pura |
 | `tests/model3d.test.js` | Testes de batimento do modelo 3D (geometria, UV, fixture) |
 | `tests/reference-compare.test.js` | Testes de referência/comparação/derivação a partir da base |
 | `tests/advanced-armor.test.js` | Testes do design volumétrico, módulos, UV, render e exportações |
 | `tests/symbiont-armor.test.js` | Testes do simbionte: preset, pulso só no brilho, emissivo, frames e partículas |
+| `tests/render-modes.test.js` | Testes do alternador: design preservado, perfis vanilla/GeckoLib, animação parseável e UI |
 | `tests/clean-effects.test.js` | Testes do design limpo: menos ruído, contorno só nas bordas, temas só nos focais, frames e itens |
 | `tests/scale-layout.test.js` | Testes de escala (clássico intacto, volumétrico dentro do limite, mesma câmera, exportações) e do layout 1–5 |
 | `tools/render-model-proof.js` | Gera a imagem de prova do modelo 3D sem navegador |
@@ -236,6 +263,7 @@ canvases de modelo mantêm a mesma proporção.
 | `tools/render-advanced-proof.js` | Gera a imagem de prova clássica × volumétrica |
 | `tools/render-symbiont-proof.js` | Gera a prova do simbionte: clássica × volumétrica e duas fases do pulso |
 | `tools/render-scale-layout-proof.js` | Gera a prova de escala/layout: clássica × Meka × Simbionte na mesma câmera + esquema das seções |
+| `tools/render-vanilla-geckolib-proof.js` | Gera a prova do mesmo design em Vanilla × GeckoLib, frente e 3/4 na mesma câmera |
 | `tools/render-clean-animated-proof.js` | Gera a prova antes poluído × limpo tecnológico + itens em duas fases |
 | `tools/build-standalone.js` | Gera o HTML autocontido para testar sem servidor |
 | `javis_widget.html` | Apenas incorpora `index.html` (embed), sem código divergente |
@@ -267,7 +295,11 @@ render frente/costas/3/4, simulação vanilla continuando 64×32 e
 exportações Blockbench/Bedrock/GeckoLib/receita parseáveis. Os testes do
 design limpo provam menos transições/ruído que o estilo poluído anterior,
 contorno alterando só bordas, temas mudando só emissivo/pontos focais,
-frames parseáveis e espada/cajado determinísticos.
+frames parseáveis e espada/cajado determinísticos. Os testes do alternador
+provam que trocar Vanilla × GeckoLib preserva preset/cores/semente/módulos/
+contorno/limpeza/tema, que o perfil vanilla não tem geometria extra,
+partículas nem pulso, e que a animação GeckoLib exportada parseia com os
+bones da geometria.
 
 Para gerar a imagem de prova do modelo (ASJ NET + fixture diagnóstica):
 

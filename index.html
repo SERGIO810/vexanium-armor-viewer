@@ -246,10 +246,19 @@
           <p class="selo">DESIGN MODULAR · MESMO STEVE</p>
           <h2 id="titulo-avancado">3 · Design avançado — armadura volumétrica</h2>
         </div>
-        <div class="segmento" role="group" aria-label="Modo de design">
-          <button id="modo-classica" type="button" aria-pressed="false">Clássica 64×32</button>
-          <button id="modo-avancada" type="button" aria-pressed="true">Avançada com espessura</button>
+        <div class="segmento segmento-modo" role="group" aria-label="Modo de renderização e exportação">
+          <button id="modo-vanilla" type="button" aria-pressed="false">Vanilla normal</button>
+          <button id="modo-geckolib" type="button" aria-pressed="true">GeckoLib animado</button>
         </div>
+      </div>
+      <div class="modo-explicacao" id="modo-explicacao">
+        <p id="modo-nota" aria-live="polite"></p>
+        <p class="nota">Trocar de modo <strong>não muda o design</strong>: preset, cores,
+        semente, módulos, espessura, contorno, limpeza e tema continuam os mesmos —
+        só muda como ele é mostrado e quais exportações são destacadas na seção 5.
+        Na fábrica, alternar é um botão. Dentro do Minecraft, alternar exige trocar
+        resource pack/mod ou um item/comando/tecla implementado no mod — o site
+        sozinho não muda o jogo aberto.</p>
       </div>
       <p class="nota">O volumétrico estilo Meka foi <strong>recalibrado para vestir o mesmo
       Steve do modelo clássico</strong>: mesma altura, pés no chão, cabeça e ombros na mesma
@@ -331,12 +340,12 @@
         <figure>
           <canvas id="avancado-classica" width="360" height="500" tabindex="0"
             aria-label="Modelo clássico 64 por 32, gabarito de escala. Arraste para girar os dois."></canvas>
-          <figcaption>Clássica · gabarito de escala (Steve vanilla)</figcaption>
+          <figcaption id="legenda-classica">Gabarito clássico · escala do Steve vanilla</figcaption>
         </figure>
         <figure>
           <canvas id="avancado-modelo" width="360" height="500" tabindex="0"
-            aria-label="Modelo volumétrico girável na mesma câmera do clássico. Arraste para girar, use a roda do mouse para zoom."></canvas>
-          <figcaption>Avançada · mesmo Steve, mesma câmera</figcaption>
+            aria-label="Modelo no modo atual, girável na mesma câmera do clássico. Arraste para girar, use a roda do mouse para zoom."></canvas>
+          <figcaption id="legenda-modo-atual">GeckoLib animado · mesmo Steve, mesma câmera</figcaption>
         </figure>
         <figure class="medidor">
           <canvas id="medidor-escala" width="360" height="500"
@@ -420,12 +429,13 @@
         <p class="nota cabecalho-nota">Agrupado por destino: o que vai para o jogo vanilla,
         o que é textura do modelo avançado e o que é geometria para Blockbench/add-on/mod.</p>
       </div>
+      <p id="modo-exportacao-nota" class="modo-exportacao-nota" aria-live="polite"></p>
       <label class="nome-conjunto">Nome do conjunto
         <input id="nome-conjunto" type="text" value="vexanium" autocomplete="off">
       </label>
 
       <div class="grade-controles">
-        <div class="cartao">
+        <div class="cartao" data-modo-export="vanilla">
           <h3>Minecraft Java vanilla</h3>
           <p class="nota">Layers e ícones na escala normal; o pacote substitui o visual
           do conjunto de diamante (caminhos atuais 1.21.2+ e legados).</p>
@@ -438,7 +448,7 @@
           <p class="nota">Compatibilidade Bedrock não é prometida para este pacote.</p>
         </div>
 
-        <div class="cartao">
+        <div class="cartao" data-modo-export="geckolib">
           <h3>Textura do modelo avançado</h3>
           <figure class="atlas-figura">
             <canvas id="avancado-atlas" width="256" height="256"
@@ -453,7 +463,7 @@
           </div>
         </div>
 
-        <div class="cartao">
+        <div class="cartao" data-modo-export="geckolib">
           <h3>Modelo customizado (Blockbench / add-on / mod)</h3>
           <p class="nota">Geometria calibrada na mesma escala do Steve, com as medidas
           registradas na receita. Bedrock/GeckoLib são bases para o add-on/mod
@@ -462,6 +472,7 @@
             <button id="exp-blockbench" class="primario" type="button">Modelo Blockbench (.bbmodel)</button>
             <button id="exp-bedrock" type="button">Geometria Bedrock (.geo.json)</button>
             <button id="exp-geckolib" type="button">Geometria GeckoLib (.geo.json)</button>
+            <button id="exp-geckolib-animacao" type="button">Animação GeckoLib (.animation.json)</button>
             <button id="exp-receita" type="button">Receita/design JSON (com medidas)</button>
             <button id="exp-mcmeta" type="button">Animação .mcmeta + flipbook JSON</button>
             <button id="exp-particulas" type="button">Partículas/aura JSON</button>
@@ -498,6 +509,7 @@
   <script src="src/clean-effects.js"></script>
   <script src="src/advanced-armor.js"></script>
   <script src="src/symbiont-armor.js"></script>
+  <script src="src/render-modes.js"></script>
   <script src="src/app.js"></script>
 </body>
 </html>

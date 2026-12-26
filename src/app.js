@@ -8,6 +8,7 @@
   const S = window.ArmorSymbiont;
   const FX = window.ArmorCleanEffects;
   const SC = window.ArmorScale;
+  const RM = window.ArmorRenderModes;
   const $ = id => document.getElementById(id);
 
   const estado = {
@@ -25,6 +26,8 @@
     vista: { yaw: M.VIEWS.tresQuartos.yaw, pitch: M.VIEWS.tresQuartos.pitch, zoom: 1 },
     avancado: null,
     modoAvancado: true,
+    // Modo de renderização/exportação: 'vanilla' | 'geckolib' (mesmo design).
+    modoRender: 'geckolib',
     animacaoPausada: window.matchMedia &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches,
     animacaoRaf: null,
@@ -259,7 +262,7 @@
     const presetClassico = C.PRESETS[$('preset').value];
     $('estado-modelo').textContent =
       `Modelo atual: clássico “${presetClassico ? presetClassico.label : $('preset').value}” · ` +
-      `volumétrico “${d.presetLabel}” (${SC.formatSize(d.bounds.size)}) · semente “${d.seed}”.`;
+      `volumétrico “${d.presetLabel}” (${SC.formatSize(d.bounds.size)}) · semente “${d.seed}” · modo ${RM.modeProfile(estado.modoRender).label}.`;
     return d;
   }
 
@@ -358,6 +361,20 @@
   function desenharAvancado() {
     if (!estado.avancado) atualizarAvancado();
     const renderClassica = renderizarEm($('avancado-classica'), estado.layer1, estado.layer2);
+    if (estado.modoRender === 'vanilla') {
+      // Vanilla normal: o preview principal é a clássica 64×32 no
+      // gabarito — sem geometria extra, sem partículas, sem pulso.
+      // O design (preset/cores/semente/módulos/tema) não é regenerado.
+      pararAnimacaoSimbionte();
+      renderizarEm($('avancado-modelo'), estado.layer1, estado.layer2);
+      desenharMedidorEscala();
+      const atlasVanilla = $('avancado-atlas');
+      atlasVanilla.getContext('2d').putImageData(new ImageData(
+        new Uint8ClampedArray(estado.avancado.atlas.data), 256, 256), 0, 0);
+      estado.cacheAnimacao = null;
+      desenharItens(0.12, 1.35);
+      return;
+    }
     const canvas = $('avancado-modelo');
     const efeitos = efeitosAtuais();
     const atlasFase = FX.applyEffectToAtlas(estado.avancado, 0.12, visualAtual());
@@ -428,6 +445,7 @@
       tmp.getContext('2d').putImageData(
         new ImageData(new Uint8ClampedArray(animado.data), item.width, item.height), 0, 0);
       ctx.drawImage(tmp, 16, 16, 160, 160);
+      if (estado.modoRender === 'vanilla') return; // vanilla: item estático, sem partículas
       // Partículas do tema do item, ao redor da forma limpa.
       const tema = FX.THEMES[item.theme];
       const total = Math.round(18 * visual.intensity);
@@ -482,7 +500,7 @@
     }
   }
   function desenharQuadroSimbionte(fase, tempo) {
-    if (!estado.cacheAnimacao) return;
+    if (estado.modoRender === 'vanilla' || !estado.cacheAnimacao) return;
     const efeitos = efeitosAtuais();
     const visual = visualAtual();
     const alvo = C.hexToRgb(FX.effectColor(
@@ -533,7 +551,7 @@
     estado.animacaoRaf = null;
   }
   function iniciarAnimacaoSimbionte() {
-    if (estado.animacaoRaf || estado.animacaoPausada) return;
+    if (estado.modoRender === 'vanilla' || estado.animacaoRaf || estado.animacaoPausada) return;
     const tick = timestamp => {
       estado.animacaoRaf = null;
       if (estado.animacaoPausada) return;
@@ -906,17 +924,62 @@
 
   // ---- Design avançado volumétrico ----
   function avancadoStatus(msg) { $('avancado-status').textContent = msg; }
-  function definirModo(avancada) {
-    estado.modoAvancado = avancada;
-    $('modo-classica').setAttribute('aria-pressed', String(!avancada));
-    $('modo-avancada').setAttribute('aria-pressed', String(avancada));
-    avancadoStatus(avancada
-      ? 'Modo avançado: espessura real no modelo customizado exportável.'
-      : 'Modo clássico: a fábrica 64×32 continua principal; o volumétrico segue ao lado para comparar/exportar.');
-    desenharAvancado();
+  // Ajustes que definem o design: trocar de modo não pode mexer neles.
+  function ajustesDesignAtual() {
+    return {
+      preset: $('preset').value,
+      presetAvancado: $('preset-avancado').value,
+      primary: $('cor-primaria').value,
+      secondary: $('cor-secundaria').value,
+      accent: $('cor-acento').value,
+      style: $('estilo').value,
+      seed: $('semente').value,
+      thickness: Number($('espessura').value),
+      modules: modulosSelecionados(),
+      visual: visualAtual(),
+      effects: efeitosAtuais(),
+      name: $('nome-conjunto').value
+    };
   }
-  $('modo-classica').addEventListener('click', () => definirModo(false));
-  $('modo-avancada').addEventListener('click', () => definirModo(true));
+  function aplicarModoRenderUI() {
+    const perfil = RM.modeProfile(estado.modoRender);
+    $('modo-vanilla').setAttribute('aria-pressed', String(estado.modoRender === 'vanilla'));
+    $('modo-geckolib').setAttribute('aria-pressed', String(estado.modoRender === 'geckolib'));
+    $('modo-nota').textContent = perfil.note + ' ' + perfil.gameNote;
+    $('legenda-modo-atual').textContent = estado.modoRender === 'vanilla'
+      ? 'Vanilla normal · mesmo design em 64×32, sem partículas nem pulso'
+      : 'GeckoLib animado · mesmo Steve, mesma câmera, efeito nos pontos focais';
+    $('modo-exportacao-nota').textContent =
+      'Modo atual: ' + perfil.label + '. Exportações destacadas abaixo são as deste modo; ' +
+      'as outras continuam disponíveis. ' + RM.GAME_SWITCH_NOTE;
+    document.querySelectorAll('[data-modo-export]').forEach(cartao => {
+      cartao.classList.toggle('destaque-modo',
+        cartao.dataset.modoExport === estado.modoRender);
+    });
+    document.body.dataset.modoRender = estado.modoRender;
+    const estadoModelo = $('estado-modelo');
+    if (estadoModelo && estadoModelo.textContent.includes('Modelo atual:')) {
+      estadoModelo.textContent =
+        estadoModelo.textContent.replace(/ · modo .*\.$/, '') +
+        ' · modo ' + perfil.label + '.';
+    }
+  }
+  function definirModoRender(modo) {
+    const antes = ajustesDesignAtual();
+    const troca = RM.switchMode(antes, modo);
+    estado.modoRender = troca.mode;
+    estado.modoAvancado = troca.mode === 'geckolib';
+    aplicarModoRenderUI();
+    // Só redesenha: nada é regenerado e nenhum ajuste é tocado.
+    desenharAvancado();
+    const preservado = RM.designFingerprint(ajustesDesignAtual()) === troca.fingerprint;
+    avancadoStatus(troca.profile.label + ' ativo. ' +
+      (preservado
+        ? 'Mesmo design preservado: preset, cores, semente, módulos, contorno, limpeza e tema não mudaram.'
+        : 'Atenção: algum ajuste mudou durante a troca de modo.'));
+  }
+  $('modo-vanilla').addEventListener('click', () => definirModoRender('vanilla'));
+  $('modo-geckolib').addEventListener('click', () => definirModoRender('geckolib'));
   $('btn-simbionte').addEventListener('click', () => {
     $('preset-avancado').value = 'simbionteParasita';
     aplicarPresetAvancado();
@@ -1011,6 +1074,13 @@
   $('exp-geckolib').addEventListener('click', () => baixarTexto(
     JSON.stringify(A.exportGeckoLibGeometry(estado.avancado), null, 2),
     nomeAvancado('geckolib.geo.json')));
+  $('exp-geckolib-animacao').addEventListener('click', () => {
+    baixarTexto(
+      JSON.stringify(RM.exportGeckoLibAnimation(estado.avancado, visualAtual()), null, 2),
+      nomeAvancado('geckolib.animation.json'));
+    avancadoStatus('Animação GeckoLib exportada (idle/pulso/walk + partículas do tema). ' +
+      'Ela entra no mod com GeckoLib/MCreator junto da geometria, do atlas e do glowmask.');
+  });
   $('exp-receita').addEventListener('click', () => {
     const receita = ehSimbionte()
       ? Object.assign({}, estado.avancado.recipe, {
@@ -1021,7 +1091,9 @@
           }
         })
       : estado.avancado.recipe;
-    baixarTexto(JSON.stringify(receita, null, 2), nomeAvancado('receita.json'));
+    baixarTexto(JSON.stringify(
+      RM.recipeWithMode(receita, estado.modoRender, ajustesDesignAtual()), null, 2),
+      nomeAvancado('receita.json'));
   });
   $('exp-emissivo').addEventListener('click', () => {
     const emissivo = FX.emissiveAtlas(estado.avancado, 0.12, visualAtual());
@@ -1215,6 +1287,7 @@
   atualizarBotaoPausa();
   document.documentElement.style.setProperty('--zoom', $('zoom').value + 'px');
   selecionarReferencia();
+  aplicarModoRenderUI();
   gerar();
   estado.undo = []; // o conjunto inicial não é uma edição do usuário
 })();
