@@ -113,9 +113,11 @@
     return px + ' (' + blocos + ')';
   }
 
-  function withinLimits(bounds, presetKey, moduleCount, thickness) {
+  function withinLimits(bounds, presetKey, moduleCount, thickness, limitOverride) {
     const t = Number(thickness) || 1.25;
-    const limite = moduleCount === 0
+    const limite = limitOverride && Array.isArray(limitOverride.size)
+      ? limitOverride
+      : moduleCount === 0
       ? {
           // Sem módulos, só o casco passa da silhueta: a largura cresce
           // com a espessura escolhida, de forma declarada e proporcional.
@@ -130,9 +132,9 @@
     };
   }
 
-  function scaleReport(bounds, presetKey, moduleCount, thickness) {
+  function scaleReport(bounds, presetKey, moduleCount, thickness, limitOverride) {
     const over = overflowVsVanilla(bounds);
-    const check = withinLimits(bounds, presetKey, moduleCount, thickness);
+    const check = withinLimits(bounds, presetKey, moduleCount, thickness, limitOverride);
     return {
       unit: 'px Minecraft (16 px = 1 bloco de textura)',
       vanillaBody: VANILLA_BODY.size.slice(),

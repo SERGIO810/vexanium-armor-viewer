@@ -1,0 +1,1064 @@
+'use strict';
+/*
+ * Classes/arquétipos, capa e rolagem de design por parte.
+ *
+ * Inspiração apenas conceitual (arquétipos de fantasia: mago arcano de
+ * manto e capuz, chefe colossal/abissal de placas pesadas, ninja, morte,
+ * ciborgue, paladino). Nenhum modelo, textura, pixel, nome de item ou
+ * asset de Iron's Spells, Cataclysm ou qualquer outro mod é copiado, e
+ * nada aqui promete compatibilidade com esses mods. Todo o design é
+ * original e gerado proceduralmente na escala do Steve.
+ *
+ * Cada parte (capacete, peitoral, braços, calça, botas, capa, núcleo e
+ * acessório) tem semente própria: rolar uma parte muda só ela, travar
+ * preserva, "rolar tudo" respeita as travas e dá para desfazer.
+ */
+(function (global) {
+  const C = typeof module !== 'undefined' && module.exports
+    ? require('./armor-core.js')
+    : global.ArmorCore;
+
+  const INSPIRATION_NOTE =
+    'Estilos inspirados em arquétipos de fantasia (mago arcano, chefe ' +
+    'abissal, ninja, morte, ciborgue, paladino). Design original gerado ' +
+    'pela fábrica: nenhum modelo, textura ou asset de outro mod é ' +
+    'copiado, e não há promessa de compatibilidade com esses mods.';
+
+  const CAPE_NOTE =
+    'Capa vestível de verdade exige mod/add-on/attachable, ou substituir ' +
+    'a elytra/capa do perfil conforme a plataforma. No Vanilla, a capa ' +
+    'vai desenhada nas costas da textura e como PNG de capa separado; ' +
+    'no GeckoLib, como geometria + animação de balanço + glowmask.';
+
+  const PARTS = Object.freeze({
+    capacete: 'Capacete / capuz',
+    peitoral: 'Peitoral',
+    bracos: 'Braços / ombreiras',
+    calca: 'Calça',
+    botas: 'Botas',
+    capa: 'Capa',
+    nucleo: 'Núcleo / efeito',
+    acessorio: 'Acessório'
+  });
+
+  // Variantes originais por parte. A classe escolhe o repertório; a
+  // semente da parte escolhe a variante dentro dele.
+  const PART_VARIANTS = Object.freeze({
+    capacete: Object.freeze({
+      capuz: 'Capuz de tecido', elmo: 'Elmo fechado', viseira: 'Viseira tecnológica',
+      mascara: 'Máscara', coroa: 'Coroa de pontas', chifres: 'Chifres curvos',
+      antena: 'Antena sensor', halo: 'Halo luminoso', capuzRasgado: 'Capuz rasgado'
+    }),
+    peitoral: Object.freeze({
+      manto: 'Manto sobre o peito', placas: 'Placas em degraus',
+      couraca: 'Couraça lisa', tunica: 'Túnica com faixa',
+      exoesqueleto: 'Exoesqueleto segmentado', peitoralPesado: 'Peitoral pesado de chefe'
+    }),
+    bracos: Object.freeze({
+      ombreiras: 'Ombreiras em camadas', mangas: 'Mangas largas',
+      manoplas: 'Manoplas grandes', bracadeiras: 'Braçadeiras leves',
+      garras: 'Garras', bracoMecanico: 'Braço mecânico'
+    }),
+    calca: Object.freeze({
+      calca: 'Calça reforçada', saiaLonga: 'Saia longa de manto',
+      faixas: 'Faixas enroladas', perneiras: 'Perneiras de placa',
+      saiaRasgada: 'Saia rasgada'
+    }),
+    botas: Object.freeze({
+      botas: 'Botas reforçadas', botasLeves: 'Botas leves',
+      botasPesadas: 'Botas pesadas', garras: 'Botas com garras',
+      propulsores: 'Botas com propulsores'
+    }),
+    capa: Object.freeze({
+      capaLonga: 'Capa longa', capaCurta: 'Capa curta',
+      mantoRasgado: 'Manto rasgado', capaDupla: 'Capa dupla em camadas',
+      capaEstreita: 'Capa estreita'
+    }),
+    nucleo: Object.freeze({
+      cristal: 'Cristal arcano', orbe: 'Orbe flutuante', reator: 'Reator circular',
+      runa: 'Runa central', olho: 'Olho abissal', coracao: 'Coração pulsante'
+    }),
+    acessorio: Object.freeze({
+      cristalOmbro: 'Cristal no ombro', ombreiraUnica: 'Ombreira única',
+      corrente: 'Corrente com pingente', frasco: 'Frasco na cintura',
+      sensor: 'Sensor lateral', lanterna: 'Lanterna de alma',
+      estandarte: 'Mini estandarte nas costas'
+    })
+  });
+
+  const EMBLEMS = Object.freeze({
+    sinal: 'Sinal / ondas', runa: 'Runa', lua: 'Lua', olho: 'Olho',
+    engrenagem: 'Engrenagem', chama: 'Chama', nenhum: 'Sem emblema'
+  });
+
+  function capeDefaults(enabled, length, width, tear, wave, outer, inner, emblem) {
+    return { enabled, length, width, tear, wave, outer, inner, emblem };
+  }
+
+  const CLASSES = Object.freeze({
+    magoArcano: {
+      label: 'Mago Arcano',
+      descricao: 'Manto e capuz de tecido, runas simples e cristal focal. ' +
+        'Silhueta leve e vertical, detalhe concentrado no cristal e na capa.',
+      tags: ['tecido', 'cristal', 'leve', 'efeito mágico'],
+      materiais: 'tecido, couro e cristal',
+      peso: 'leve',
+      primary: '#4c1d95', secondary: '#1e1b4b', accent: '#a78bfa',
+      style: 'runas', theme: 'magico', thickness: 0.75,
+      modules: ['core', 'waistSkirts'],
+      cape: capeDefaults(true, 20, 12, 0.25, 0.6, '#312e81', '#7c3aed', 'runa'),
+      scaleLimit: [22, 36, 17],
+      pool: {
+        capacete: ['capuz', 'capuz', 'coroa', 'halo'],
+        peitoral: ['manto', 'tunica', 'manto'],
+        bracos: ['mangas', 'bracadeiras', 'mangas'],
+        calca: ['saiaLonga', 'calca', 'saiaLonga'],
+        botas: ['botasLeves', 'botas'],
+        capa: ['capaLonga', 'capaDupla', 'capaLonga'],
+        nucleo: ['cristal', 'orbe', 'runa'],
+        acessorio: ['cristalOmbro', 'frasco', 'corrente']
+      }
+    },
+    chefeAbissal: {
+      label: 'Chefe Abissal',
+      descricao: 'Placas pesadas em degraus, chifres/aletas contidos e núcleo ' +
+        'grande no peito. Presença de chefe sem virar outro personagem: o ' +
+        'medidor de escala avisa se passar do limite declarado.',
+      tags: ['metal pesado', 'placas', 'pesado', 'efeito mágico'],
+      materiais: 'metal escuro, osso e cristal',
+      peso: 'pesado',
+      primary: '#1f2937', secondary: '#030712', accent: '#2dd4bf',
+      style: 'placas', theme: 'magico', thickness: 2,
+      modules: ['pauldrons', 'core', 'gauntlets', 'kneePads', 'waistSkirts', 'reinforcedBoots', 'backFins'],
+      cape: capeDefaults(true, 18, 14, 0.55, 0.4, '#111827', '#134e4a', 'olho'),
+      scaleLimit: [25, 37, 18],
+      pool: {
+        capacete: ['chifres', 'elmo', 'coroa', 'chifres'],
+        peitoral: ['peitoralPesado', 'placas', 'peitoralPesado'],
+        bracos: ['ombreiras', 'manoplas', 'garras'],
+        calca: ['perneiras', 'saiaRasgada', 'perneiras'],
+        botas: ['botasPesadas', 'garras', 'botasPesadas'],
+        capa: ['mantoRasgado', 'capaLonga', 'mantoRasgado'],
+        nucleo: ['olho', 'coracao', 'cristal'],
+        acessorio: ['ombreiraUnica', 'estandarte', 'corrente']
+      }
+    },
+    ninja: {
+      label: 'Ninja',
+      descricao: 'Tecido escuro, máscara e faixas. Silhueta enxuta, quase ' +
+        'sem módulo fora do corpo; capa curta e estreita.',
+      tags: ['tecido', 'leve', 'furtivo', 'sem efeito ou chama'],
+      materiais: 'tecido e couro',
+      peso: 'leve',
+      primary: '#1f2937', secondary: '#0b0f14', accent: '#dc2626',
+      style: 'listras', theme: 'nenhum', thickness: 0.5,
+      modules: ['kneePads'],
+      cape: capeDefaults(true, 12, 9, 0.35, 0.8, '#111827', '#7f1d1d', 'lua'),
+      scaleLimit: [20, 35, 16],
+      pool: {
+        capacete: ['mascara', 'capuz', 'mascara'],
+        peitoral: ['tunica', 'couraca', 'tunica'],
+        bracos: ['bracadeiras', 'mangas', 'garras'],
+        calca: ['faixas', 'calca', 'faixas'],
+        botas: ['botasLeves', 'botasLeves', 'garras'],
+        capa: ['capaCurta', 'capaEstreita', 'capaCurta'],
+        nucleo: ['runa', 'cristal'],
+        acessorio: ['frasco', 'corrente', 'cristalOmbro']
+      }
+    },
+    morte: {
+      label: 'Morte / Ceifador',
+      descricao: 'Capuz rasgado, manto escuro e lanterna de alma. ' +
+        'Formas longas e simples, brilho só nos olhos, núcleo e lanterna.',
+      tags: ['tecido rasgado', 'osso', 'médio', 'efeito alma'],
+      materiais: 'tecido escuro, osso e metal fosco',
+      peso: 'médio',
+      primary: '#27272a', secondary: '#09090b', accent: '#67e8f9',
+      style: 'organico', theme: 'magico', thickness: 0.75,
+      modules: ['core', 'waistSkirts', 'tornSkirts'],
+      cape: capeDefaults(true, 21, 12, 0.8, 0.7, '#18181b', '#164e63', 'lua'),
+      scaleLimit: [22, 36.5, 17],
+      pool: {
+        capacete: ['capuzRasgado', 'mascara', 'capuzRasgado'],
+        peitoral: ['manto', 'tunica', 'manto'],
+        bracos: ['mangas', 'garras', 'bracadeiras'],
+        calca: ['saiaRasgada', 'saiaLonga', 'saiaRasgada'],
+        botas: ['botasLeves', 'garras', 'botas'],
+        capa: ['mantoRasgado', 'capaLonga', 'mantoRasgado'],
+        nucleo: ['coracao', 'orbe', 'olho'],
+        acessorio: ['lanterna', 'corrente', 'lanterna']
+      }
+    },
+    ciborgue: {
+      label: 'Ciborgue',
+      descricao: 'Exoesqueleto segmentado, viseira, antena e reator. ' +
+        'Tecnologia em linhas limpas: energia só na viseira, reator e juntas.',
+      tags: ['metal', 'tecnológico', 'médio', 'efeito energia'],
+      materiais: 'metal, polímero e energia',
+      peso: 'médio',
+      primary: '#475569', secondary: '#111827', accent: '#38bdf8',
+      style: 'placas', theme: 'tecnologico', thickness: 1.25,
+      modules: ['core', 'visor', 'antennae', 'gauntlets', 'kneePads', 'reinforcedBoots'],
+      cape: capeDefaults(false, 14, 10, 0.1, 0.3, '#1e293b', '#0369a1', 'engrenagem'),
+      scaleLimit: [23, 37.5, 17],
+      pool: {
+        capacete: ['viseira', 'antena', 'elmo', 'viseira'],
+        peitoral: ['exoesqueleto', 'placas', 'exoesqueleto'],
+        bracos: ['bracoMecanico', 'manoplas', 'ombreiras'],
+        calca: ['perneiras', 'calca', 'perneiras'],
+        botas: ['propulsores', 'botasPesadas', 'propulsores'],
+        capa: ['capaEstreita', 'capaCurta'],
+        nucleo: ['reator', 'cristal', 'reator'],
+        acessorio: ['sensor', 'cristalOmbro', 'sensor']
+      }
+    },
+    paladino: {
+      label: 'Paladino',
+      descricao: 'Placas claras, coroa/halo e capa de estandarte. ' +
+        'Silhueta nobre e limpa, brilho dourado nos pontos focais.',
+      tags: ['metal claro', 'tecido', 'pesado', 'efeito mágico'],
+      materiais: 'metal claro, tecido e ouro',
+      peso: 'pesado',
+      primary: '#e5e7eb', secondary: '#475569', accent: '#facc15',
+      style: 'placas', theme: 'magico', thickness: 1.5,
+      modules: ['pauldrons', 'core', 'visor', 'gauntlets', 'kneePads', 'waistSkirts', 'reinforcedBoots'],
+      cape: capeDefaults(true, 19, 12, 0.15, 0.5, '#f8fafc', '#b45309', 'chama'),
+      scaleLimit: [24, 36.5, 17],
+      pool: {
+        capacete: ['coroa', 'halo', 'elmo', 'coroa'],
+        peitoral: ['placas', 'couraca', 'placas'],
+        bracos: ['ombreiras', 'manoplas', 'ombreiras'],
+        calca: ['perneiras', 'calca', 'saiaLonga'],
+        botas: ['botasPesadas', 'botas', 'botasPesadas'],
+        capa: ['capaLonga', 'capaDupla', 'capaLonga'],
+        nucleo: ['cristal', 'runa', 'orbe'],
+        acessorio: ['estandarte', 'corrente', 'cristalOmbro']
+      }
+    },
+    evangeline: {
+      label: 'Evangeline / ASJ NET',
+      descricao: 'Identidade ASJ NET: preto e azul, viseira ciano, núcleo ' +
+        'de energia e símbolo de sinal. A classe da casa.',
+      tags: ['metal', 'tecnológico', 'médio', 'efeito energia'],
+      materiais: 'metal preto/azul e energia ciano',
+      peso: 'médio',
+      primary: '#1e40af', secondary: '#0f172a', accent: '#22d3ee',
+      style: 'runas', theme: 'tecnologico', thickness: 1.25,
+      modules: ['pauldrons', 'core', 'visor', 'gauntlets', 'kneePads', 'waistSkirts', 'reinforcedBoots'],
+      cape: capeDefaults(true, 17, 11, 0.2, 0.6, '#0f172a', '#1d4ed8', 'sinal'),
+      scaleLimit: [23, 36.5, 17],
+      pool: {
+        capacete: ['viseira', 'antena', 'elmo', 'viseira'],
+        peitoral: ['placas', 'exoesqueleto', 'placas'],
+        bracos: ['ombreiras', 'manoplas', 'bracoMecanico'],
+        calca: ['perneiras', 'calca', 'perneiras'],
+        botas: ['botas', 'propulsores', 'botasPesadas'],
+        capa: ['capaLonga', 'capaEstreita', 'capaDupla'],
+        nucleo: ['reator', 'cristal', 'runa'],
+        acessorio: ['sensor', 'cristalOmbro', 'corrente']
+      }
+    }
+  });
+
+  function classDef(classId) {
+    return CLASSES[classId] || CLASSES.evangeline;
+  }
+  function normalizeClassId(classId) {
+    return CLASSES[classId] ? classId : 'evangeline';
+  }
+
+  function clampNum(v, min, max, fallback) {
+    const n = Number(v);
+    return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : fallback;
+  }
+  function validHex(v, fallback) {
+    return /^#[0-9a-f]{6}$/i.test(String(v || '')) ? String(v).toLowerCase() : fallback;
+  }
+
+  function normalizeCape(input, classId) {
+    const def = classDef(classId).cape;
+    const src = Object.assign({}, def, input || {});
+    return {
+      enabled: src.enabled !== false,
+      length: Math.round(clampNum(src.length, 6, 22, def.length)),
+      width: Math.round(clampNum(src.width, 7, 15, def.width)),
+      tear: clampNum(src.tear, 0, 1, def.tear),
+      wave: clampNum(src.wave, 0, 1, def.wave),
+      outer: validHex(src.outer, def.outer),
+      inner: validHex(src.inner, def.inner),
+      emblem: EMBLEMS[src.emblem] ? src.emblem : def.emblem
+    };
+  }
+
+  function partSeed(baseSeed, part, counter) {
+    return String(baseSeed || 'vexanium-1') + ':' + part + ':' + counter;
+  }
+
+  function createDesignState(classId, baseSeed, capeOverrides) {
+    const id = normalizeClassId(classId);
+    const base = baseSeed == null || baseSeed === '' ? 'vexanium-1' : String(baseSeed);
+    const parts = {};
+    for (const part of Object.keys(PARTS)) {
+      parts[part] = { seed: partSeed(base, part, 0), counter: 0, locked: false };
+    }
+    return {
+      classId: id,
+      baseSeed: base,
+      parts,
+      cape: normalizeCape(capeOverrides, id),
+      history: []
+    };
+  }
+
+  function cloneState(state) {
+    return JSON.parse(JSON.stringify(state));
+  }
+
+  function variantFor(classId, part, seed) {
+    const pool = classDef(classId).pool[part] || Object.keys(PART_VARIANTS[part]);
+    const rng = C.rngFromSeed(seed);
+    const variant = pool[Math.floor(rng() * pool.length) % pool.length];
+    return {
+      variant,
+      label: PART_VARIANTS[part][variant],
+      // Parâmetros determinísticos da variante (tamanho/assimetria leves).
+      param: Math.round(rng() * 100) / 100,
+      param2: Math.round(rng() * 100) / 100
+    };
+  }
+
+  // Resolve o estado em design concreto: variante + parâmetros por parte.
+  function resolveDesign(state, colors) {
+    const id = normalizeClassId(state && state.classId);
+    const def = classDef(id);
+    const parts = {};
+    for (const part of Object.keys(PARTS)) {
+      const entry = (state.parts && state.parts[part]) ||
+        { seed: partSeed(state.baseSeed, part, 0), counter: 0, locked: false };
+      const resolved = variantFor(id, part, entry.seed);
+      parts[part] = Object.assign({}, resolved, {
+        seed: entry.seed, counter: entry.counter || 0, locked: !!entry.locked
+      });
+    }
+    return {
+      classId: id,
+      classLabel: def.label,
+      descricao: def.descricao,
+      tags: def.tags.slice(),
+      materiais: def.materiais,
+      peso: def.peso,
+      baseSeed: state.baseSeed,
+      parts,
+      cape: normalizeCape(state.cape, id),
+      colors: {
+        primary: validHex(colors && colors.primary, def.primary),
+        secondary: validHex(colors && colors.secondary, def.secondary),
+        accent: validHex(colors && colors.accent, def.accent)
+      },
+      style: def.style,
+      theme: def.theme,
+      thickness: def.thickness,
+      modules: def.modules.slice(),
+      scaleLimit: def.scaleLimit.slice(),
+      scaleLimitLabel: def.label + ': até ' + def.scaleLimit.join('×') +
+        ' px (com capa e módulos da classe)',
+      inspirationNote: INSPIRATION_NOTE,
+      capeNote: CAPE_NOTE
+    };
+  }
+
+  function snapshotOf(state) {
+    return JSON.parse(JSON.stringify({ parts: state.parts, cape: state.cape }));
+  }
+
+  /*
+   * Rola uma parte: nova semente determinística e, quando o repertório
+   * permite, variante diferente da atual. As outras partes não são
+   * tocadas. Parte travada não rola.
+   */
+  function rollPart(state, part) {
+    if (!PARTS[part]) throw new Error('Parte desconhecida: ' + part);
+    const next = cloneState(state);
+    if (next.parts[part].locked) return { state: next, rolled: false, part };
+    next.history = (next.history || []).concat([snapshotOf(state)]).slice(-30);
+    const atual = variantFor(next.classId, part, next.parts[part].seed).variant;
+    let counter = (next.parts[part].counter || 0) + 1;
+    let seed = partSeed(next.baseSeed, part, counter);
+    const pool = classDef(next.classId).pool[part] || [];
+    let guard = 0;
+    while (new Set(pool).size > 1 &&
+           variantFor(next.classId, part, seed).variant === atual && guard < 24) {
+      counter++; seed = partSeed(next.baseSeed, part, counter); guard++;
+    }
+    next.parts[part] = { seed, counter, locked: false };
+    return { state: next, rolled: true, part };
+  }
+
+  function rollAll(state) {
+    let next = cloneState(state);
+    const roladas = [];
+    const snapshot = snapshotOf(state);
+    for (const part of Object.keys(PARTS)) {
+      if (next.parts[part].locked) continue;
+      const resultado = rollPart(next, part);
+      next = resultado.state;
+      if (resultado.rolled) roladas.push(part);
+    }
+    // Uma entrada de histórico só para o "rolar tudo" inteiro.
+    next.history = (state.history || []).concat([snapshot]).slice(-30);
+    return { state: next, rolled: roladas };
+  }
+
+  function undoRoll(state) {
+    const next = cloneState(state);
+    const anterior = (next.history || []).pop();
+    if (!anterior) return { state: next, undone: false };
+    next.parts = anterior.parts;
+    next.cape = anterior.cape;
+    return { state: next, undone: true };
+  }
+
+  function setLock(state, part, locked) {
+    if (!PARTS[part]) throw new Error('Parte desconhecida: ' + part);
+    const next = cloneState(state);
+    next.parts[part].locked = !!locked;
+    return next;
+  }
+
+  function setCape(state, patch) {
+    const next = cloneState(state);
+    next.cape = normalizeCape(Object.assign({}, next.cape, patch || {}), next.classId);
+    return next;
+  }
+
+  // Impressão digital de uma parte resolvida (para provar isolamento).
+  function partFingerprint(design, part) {
+    const p = design.parts[part];
+    return [design.classId, part, p.variant, p.seed, p.param, p.param2].join('|');
+  }
+
+  function recipe(state, colors) {
+    const design = resolveDesign(state, colors);
+    const sementes = {}, travas = {}, variantes = {};
+    for (const part of Object.keys(PARTS)) {
+      sementes[part] = design.parts[part].seed;
+      travas[part] = design.parts[part].locked;
+      variantes[part] = {
+        variante: design.parts[part].variant,
+        rotulo: design.parts[part].label
+      };
+    }
+    return {
+      classe: design.classId,
+      classeRotulo: design.classLabel,
+      tags: design.tags,
+      materiais: design.materiais,
+      peso: design.peso,
+      sementeBase: design.baseSeed,
+      sementesPorParte: sementes,
+      travas,
+      variantesPorParte: variantes,
+      capa: design.cape,
+      capaNota: CAPE_NOTE,
+      inspiracao: INSPIRATION_NOTE,
+      limiteEscalaPx: design.scaleLimit
+    };
+  }
+
+  // ---- Geometria original por classe/parte (cuboides) ----
+  function buildClassCuboids(design, thickness) {
+    const t = Number(thickness) || design.thickness || 1.25;
+    const pal = C.paletteFor(design.colors.primary, design.colors.secondary, design.colors.accent);
+    const cuboids = [];
+    const add = (id, label, group, center, size, role, part, color) => {
+      cuboids.push({
+        id, label, group, center, size, role: role || 'primary',
+        module: null, part: part || null, color: color || null, uv: [0, 0]
+      });
+    };
+    const sides = [{ key: 'right', sign: -1 }, { key: 'left', sign: 1 }];
+    const P = design.parts;
+
+    // Capacete / capuz
+    const cap = P.capacete;
+    if (cap.variant === 'capuz' || cap.variant === 'capuzRasgado') {
+      add('class_hood_top', 'Capuz (topo)', 'capacete', [0, 32.6 + t * 0.4, -0.4],
+        [9.4, 1.6, 9.4], 'secondary', 'capacete');
+      for (const s of sides) {
+        add('class_hood_side_' + s.key, 'Capuz (lateral)', 'capacete',
+          [s.sign * (4.6 + t * 0.4), 28.6, -0.4], [1.1, 7.6, 8.6], 'secondary', 'capacete');
+      }
+      add('class_hood_back', 'Capuz (costas)', 'capacete', [0, 28.4, -4.5 - t * 0.4],
+        [9.4, 8, 1], 'secondary', 'capacete');
+      add('class_hood_face', 'Sombra do rosto no capuz', 'capacete', [0, 27.7, 4.15 + t * 0.4],
+        [5.8, 5.2, 0.5], 'dark', 'capacete');
+      for (const s of sides) {
+        add('class_hood_eye_' + s.key, 'Olho sob o capuz', 'capacete',
+          [s.sign * 1.7, 28.5, 4.5 + t * 0.4], [1.4, 0.8, 0.4], 'accent', 'capacete');
+      }
+      if (cap.variant === 'capuzRasgado') {
+        for (let i = -2; i <= 2; i++) {
+          add('class_hood_tear_' + (i + 2), 'Ponta rasgada do capuz', 'capacete',
+            [i * 1.9, 23.6 - ((i + 3) % 2) * 0.9, -4.5 - t * 0.4],
+            [1.2, 2.2, 0.8], 'secondary', 'capacete');
+        }
+      }
+    } else if (cap.variant === 'mascara') {
+      add('class_mask', 'Máscara', 'capacete', [0, 27.6, 4.2 + t], [7.4, 4.6, 0.8], 'dark', 'capacete');
+      for (const s of sides) {
+        add('class_mask_eye_' + s.key, 'Olho da máscara', 'capacete',
+          [s.sign * 1.9, 28.6, 4.7 + t], [1.7, 0.9, 0.5], 'accent', 'capacete');
+      }
+      add('class_mask_band', 'Faixa da máscara', 'capacete', [0, 30.6, 0],
+        [8.6 + t, 1.4, 8.6 + t], 'secondary', 'capacete');
+    } else if (cap.variant === 'coroa') {
+      add('class_crown_band', 'Coroa (faixa)', 'capacete', [0, 32.4 + t * 0.5, 0],
+        [8.8, 1.6, 8.8], 'accent', 'capacete');
+      for (let i = 0; i < 5; i++) {
+        const ang = (i / 5) * Math.PI * 2 + cap.param;
+        add('class_crown_spike_' + i, 'Ponta da coroa', 'capacete',
+          [Math.sin(ang) * 3.9, 34 + t * 0.5, Math.cos(ang) * 3.9],
+          [0.9, 2 + (i % 2) * 0.7, 0.9], 'accent', 'capacete');
+      }
+    } else if (cap.variant === 'chifres') {
+      for (const s of sides) {
+        add('class_horn_base_' + s.key, 'Chifre (base)', 'capacete',
+          [s.sign * (4.4 + t * 0.3), 31.8, -0.6], [1.2, 3.2, 1.2], 'bone', 'capacete');
+        add('class_horn_tip_' + s.key, 'Chifre (ponta)', 'capacete',
+          [s.sign * (5.1 + t * 0.3), 33.6, -1.4], [0.85, 2.4, 0.85], 'bone', 'capacete');
+      }
+    } else if (cap.variant === 'halo') {
+      add('class_halo', 'Halo luminoso', 'capacete', [0, 34.6 + t * 0.4, 0],
+        [6.4, 0.55, 6.4], 'accentLight', 'capacete');
+    } else if (cap.variant === 'antena') {
+      add('class_antenna', 'Antena sensor', 'capacete', [3.8, 33.6 + t * 0.4, -1.6],
+        [0.55, 2.8, 0.55], 'dark', 'capacete');
+      add('class_antenna_tip', 'Ponta da antena', 'capacete', [3.8, 35.2 + t * 0.4, -1.6],
+        [1.2, 0.9, 1.2], 'accent', 'capacete');
+    } else if (cap.variant === 'viseira') {
+      add('class_visor', 'Viseira da classe', 'capacete', [0, 28.4, 4.25 + t],
+        [7.6, 1.5, 0.7], 'accent', 'capacete');
+    } else { // elmo
+      add('class_helm_ridge', 'Crista do elmo', 'capacete', [0, 32.7 + t * 0.5, 0],
+        [1.1, 1.7, 8.6], 'secondary', 'capacete');
+    }
+
+    // Peitoral
+    const pei = P.peitoral;
+    if (pei.variant === 'manto' || pei.variant === 'tunica') {
+      add('class_robe_chest', 'Manto sobre o peito', 'peitoral', [0, 19.6, 2.6 + t * 0.8],
+        [8.6, 8.6, 0.8], 'secondary', 'peitoral');
+      add('class_robe_sash', 'Faixa do manto', 'peitoral', [0, 21.6, 3.1 + t * 0.8],
+        [8.6, 1.5, 0.6], 'accent', 'peitoral');
+    } else if (pei.variant === 'peitoralPesado') {
+      add('class_boss_chest', 'Peitoral pesado de chefe', 'peitoral', [0, 19.2, 2.4 + t],
+        [9.6, 10.4, 1.6], 'primary', 'peitoral');
+      add('class_boss_rim', 'Borda do peitoral pesado', 'peitoral', [0, 24.2, 2.6 + t],
+        [10, 1.6, 1.8], 'secondary', 'peitoral');
+    } else if (pei.variant === 'exoesqueleto') {
+      for (let i = 0; i < 3; i++) {
+        add('class_exo_rib_' + i, 'Segmento do exoesqueleto', 'peitoral',
+          [0, 21.6 - i * 3, 2.7 + t * 0.8], [7.8 - i * 0.5, 1.5, 0.8],
+          i === 1 ? 'accent' : 'secondary', 'peitoral');
+      }
+    } else if (pei.variant === 'couraca') {
+      add('class_cuirass', 'Couraça lisa', 'peitoral', [0, 19.4, 2.5 + t * 0.8],
+        [8.4, 9.6, 0.9], 'light', 'peitoral');
+    }
+
+    // Braços / ombreiras
+    const bra = P.bracos;
+    for (const s of sides) {
+      if (bra.variant === 'mangas') {
+        add('class_sleeve_' + s.key, 'Manga larga', 'bracos',
+          [s.sign * 6.2, 16.4, 0], [5.6, 9.6, 5.6], 'secondary', 'bracos');
+      } else if (bra.variant === 'garras') {
+        for (let claw = -1; claw <= 1; claw++) {
+          add('class_claw_' + s.key + '_' + (claw + 1), 'Garra', 'bracos',
+            [s.sign * 6 + claw * 1.6, 10.4, 1.6], [0.7, 2.8, 0.7], 'bone', 'bracos');
+        }
+      } else if (bra.variant === 'bracoMecanico') {
+        add('class_mech_arm_' + s.key, 'Braço mecânico', 'bracos',
+          [s.sign * 6.4, 15.6, 0], [4.6, 10.4, 4.6], 'dark', 'bracos');
+        add('class_mech_joint_' + s.key, 'Junta luminosa', 'bracos',
+          [s.sign * 6.4, 16.8, 2.5], [2.2, 1.2, 0.6], 'accent', 'bracos');
+      } else if (bra.variant === 'bracadeiras') {
+        add('class_bracer_' + s.key, 'Braçadeira leve', 'bracos',
+          [s.sign * 6, 13.4, 0], [4.9, 4.2, 4.9], 'secondary', 'bracos');
+      }
+    }
+
+    // Calça / saia
+    const cal = P.calca;
+    if (cal.variant === 'saiaLonga' || cal.variant === 'saiaRasgada') {
+      const len = cal.variant === 'saiaLonga' ? 9.5 : 7.5;
+      add('class_skirt_front', 'Saia do manto (frente)', 'pernas', [0, 12 - len / 2, 2.9],
+        [8.8, len, 0.8], 'secondary', 'calca');
+      add('class_skirt_back', 'Saia do manto (costas)', 'pernas', [0, 12 - len / 2, -2.9],
+        [8.8, len, 0.8], 'secondary', 'calca');
+      for (const s of sides) {
+        add('class_skirt_side_' + s.key, 'Saia do manto (lateral)', 'pernas',
+          [s.sign * 4.6, 12 - len / 2, 0], [0.8, len, 5.4], 'secondary', 'calca');
+      }
+      if (cal.variant === 'saiaRasgada') {
+        for (let i = -2; i <= 2; i++) {
+          add('class_skirt_tear_' + (i + 2), 'Ponta rasgada da saia', 'pernas',
+            [i * 1.8, 3.6 - ((i + 3) % 2) * 0.8, 2.9], [1.1, 2.4, 0.7], 'secondary', 'calca');
+        }
+      }
+    } else if (cal.variant === 'faixas') {
+      for (const s of sides) {
+        for (let i = 0; i < 3; i++) {
+          add('class_wrap_' + s.key + '_' + i, 'Faixa da perna', 'pernas',
+            [s.sign * 2, 9.6 - i * 3.1, 0], [4.7, 1.5, 4.7],
+            i === 1 ? 'accent' : 'secondary', 'calca');
+        }
+      }
+    }
+
+    // Botas
+    const bot = P.botas;
+    for (const s of sides) {
+      if (bot.variant === 'propulsores') {
+        add('class_thruster_' + s.key, 'Propulsor da bota', 'botas',
+          [s.sign * 2, 0.7, -3.4], [3, 1.6, 1.8], 'dark', 'botas');
+        add('class_thruster_glow_' + s.key, 'Brilho do propulsor', 'botas',
+          [s.sign * 2, 0.7, -4.4], [2.2, 1, 0.5], 'accent', 'botas');
+      } else if (bot.variant === 'garras') {
+        for (let claw = -1; claw <= 1; claw++) {
+          add('class_boot_claw_' + s.key + '_' + (claw + 1), 'Garra da bota', 'botas',
+            [s.sign * 2 + claw * 1.55, 0.8, 4.9], [0.7, 1.3, 2], 'bone', 'botas');
+        }
+      } else if (bot.variant === 'botasPesadas') {
+        add('class_heavy_boot_' + s.key, 'Bota pesada', 'botas',
+          [s.sign * 2, 1.5, 0.9], [5.6, 3, 6.8], 'secondary', 'botas');
+      }
+    }
+
+    // Núcleo / efeito
+    const nuc = P.nucleo;
+    const coreZ = 3.6 + t;
+    if (nuc.variant === 'orbe') {
+      add('class_orb', 'Orbe flutuante', 'modulos', [0, 20.6, coreZ + 1.6],
+        [2.2, 2.2, 2.2], 'accentLight', 'nucleo');
+      add('class_orb_ring', 'Anel do orbe', 'modulos', [0, 20.6, coreZ + 1.6],
+        [3.4, 0.55, 3.4], 'accent', 'nucleo');
+    } else if (nuc.variant === 'reator') {
+      add('class_reactor_ring', 'Anel do reator', 'modulos', [0, 19.4, coreZ],
+        [4.4, 4.4, 0.8], 'dark', 'nucleo');
+      add('class_reactor_core', 'Centro do reator', 'modulos', [0, 19.4, coreZ + 0.5],
+        [2.6, 2.6, 0.8], 'accent', 'nucleo');
+    } else if (nuc.variant === 'olho') {
+      add('class_eye_white', 'Olho abissal', 'modulos', [0, 19.6, coreZ],
+        [4.6, 2.6, 0.8], 'bone', 'nucleo');
+      add('class_eye_iris', 'Íris do olho abissal', 'modulos', [0, 19.6, coreZ + 0.5],
+        [1.8, 1.8, 0.7], 'accent', 'nucleo');
+    } else if (nuc.variant === 'coracao') {
+      add('class_heart', 'Coração pulsante', 'modulos', [0, 19.2, coreZ],
+        [3, 3.6, 1], 'accent', 'nucleo');
+      add('class_heart_top', 'Topo do coração', 'modulos', [0, 21.2, coreZ],
+        [2, 1.2, 0.9], 'accentLight', 'nucleo');
+    } else if (nuc.variant === 'runa') {
+      add('class_rune_v', 'Runa central (vertical)', 'modulos', [0, 19.4, coreZ],
+        [0.9, 4.6, 0.6], 'accent', 'nucleo');
+      add('class_rune_h', 'Runa central (horizontal)', 'modulos', [0, 20.4, coreZ],
+        [3.2, 0.9, 0.6], 'accent', 'nucleo');
+    } else { // cristal
+      add('class_crystal', 'Cristal arcano', 'modulos', [0, 19.6, coreZ],
+        [2.2, 4.4, 1.4], 'accent', 'nucleo');
+      add('class_crystal_tip', 'Ponta do cristal', 'modulos', [0, 22.2, coreZ],
+        [1.2, 1.4, 1], 'accentLight', 'nucleo');
+    }
+
+    // Acessório
+    const ace = P.acessorio;
+    if (ace.variant === 'cristalOmbro') {
+      add('class_shoulder_crystal', 'Cristal no ombro', 'acessorio', [7.6, 25.8, 0.6],
+        [1.6, 3.2, 1.6], 'accent', 'acessorio');
+    } else if (ace.variant === 'ombreiraUnica') {
+      add('class_single_pauldron', 'Ombreira única', 'acessorio', [-7.2, 24.2, 0],
+        [6.4, 2.6, 7], 'primary', 'acessorio');
+      add('class_single_pauldron_rim', 'Borda da ombreira única', 'acessorio', [-7.6, 22.6, 0],
+        [6, 1.4, 6.6], 'secondary', 'acessorio');
+    } else if (ace.variant === 'corrente') {
+      add('class_chain', 'Corrente', 'acessorio', [0, 22.8, 3.2 + t * 0.8],
+        [5.6, 0.7, 0.6], 'accent', 'acessorio');
+      add('class_pendant', 'Pingente', 'acessorio', [0, 21.2, 3.3 + t * 0.8],
+        [1.4, 1.8, 0.6], 'accentLight', 'acessorio');
+    } else if (ace.variant === 'frasco') {
+      add('class_flask', 'Frasco na cintura', 'acessorio', [5.2, 11.4, 2.2],
+        [1.7, 2.6, 1.7], 'accent', 'acessorio');
+      add('class_flask_neck', 'Gargalo do frasco', 'acessorio', [5.2, 13.2, 2.2],
+        [0.8, 1, 0.8], 'dark', 'acessorio');
+    } else if (ace.variant === 'sensor') {
+      add('class_sensor', 'Sensor lateral', 'acessorio', [-5.2 - t * 0.4, 28.8, 0],
+        [0.9, 3.4, 3.6], 'dark', 'acessorio');
+      add('class_sensor_eye', 'Olho do sensor', 'acessorio', [-5.8 - t * 0.4, 29.2, 1.2],
+        [0.6, 1.1, 1.1], 'accent', 'acessorio');
+    } else if (ace.variant === 'lanterna') {
+      add('class_lantern_frame', 'Lanterna de alma', 'acessorio', [7.4, 11.8, 1.8],
+        [2.4, 3.4, 2.4], 'dark', 'acessorio');
+      add('class_lantern_glow', 'Brilho da lanterna', 'acessorio', [7.4, 11.8, 1.8],
+        [1.5, 2.2, 1.5], 'accentLight', 'acessorio');
+    } else if (ace.variant === 'estandarte') {
+      add('class_banner_pole', 'Mastro do estandarte', 'acessorio', [0, 27, -5.2],
+        [0.6, 13, 0.6], 'dark', 'acessorio');
+      add('class_banner_cloth', 'Tecido do estandarte', 'acessorio', [2.4, 30.4, -5.2],
+        [4.4, 5.6, 0.5], 'secondary', 'acessorio');
+      add('class_banner_mark', 'Marca do estandarte', 'acessorio', [2.4, 30.4, -5.55],
+        [1.6, 1.6, 0.4], 'accent', 'acessorio');
+    }
+
+    // Capa (geometria própria; balanço no preview/exportação GeckoLib)
+    if (design.cape.enabled) {
+      cuboids.push(...buildCapeCuboids(design));
+      // Fechos da capa no peito.
+      for (const s of sides) {
+        add('class_cape_clasp_' + s.key, 'Fecho da capa', 'peitoral',
+          [s.sign * 3.4, 23.4, 2.9 + t * 0.8], [1.3, 1.3, 0.7], 'accent', 'capa');
+      }
+    }
+    return cuboids;
+  }
+
+  /*
+   * Capa como tiras verticais atrás das costas: comprimento, largura,
+   * rasgo (pontas irregulares embaixo) e ondulação (z varia por trecho).
+   * Ombros em y≈24,5; a capa nunca passa dos pés (y mínimo 1,5).
+   */
+  function buildCapeCuboids(design) {
+    const cape = design.cape;
+    const variant = design.parts.capa.variant;
+    let length = cape.length;
+    let width = cape.width;
+    let tear = cape.tear;
+    if (variant === 'capaCurta') length = Math.min(length, 12);
+    if (variant === 'capaEstreita') width = Math.min(width, 9);
+    if (variant === 'mantoRasgado') tear = Math.max(tear, 0.65);
+    const rng = C.rngFromSeed(design.parts.capa.seed + ':cape');
+    const columns = 5;
+    const colW = width / columns;
+    const cuboids = [];
+    const layers = variant === 'capaDupla' ? [0, -1.1] : [0];
+    layers.forEach((zOff, layerIndex) => {
+      for (let col = 0; col < columns; col++) {
+        const x = -width / 2 + colW * (col + 0.5);
+        const edge = Math.abs(col - (columns - 1) / 2) / ((columns - 1) / 2);
+        const colLength = Math.max(5, length * (1 - edge * 0.14) -
+          tear * rng() * 4.5 - layerIndex * 2.5);
+        const segments = 4;
+        const segH = colLength / segments;
+        for (let seg = 0; seg < segments; seg++) {
+          const frac = (seg + 0.5) / segments;
+          const waveZ = Math.sin(frac * Math.PI * 1.6 + col * 0.7) * cape.wave * 1.5;
+          const y = 24.5 - segH * (seg + 0.5);
+          cuboids.push({
+            id: 'cape_' + layerIndex + '_' + col + '_' + seg,
+            label: 'Capa (tira ' + (col + 1) + ', trecho ' + (seg + 1) + ')',
+            group: 'capa',
+            center: [x, Math.max(1.5 + segH / 2, y), -3.4 - frac * 2.2 + waveZ + zOff],
+            size: [colW - 0.12, segH + 0.15, 0.5],
+            role: layerIndex === 0 ? 'capeOuter' : 'capeInner',
+            module: null, part: 'capa',
+            color: C.shade(layerIndex === 0 ? cape.outer : cape.inner, 0.10),
+            uv: [0, 0]
+          });
+        }
+      }
+    });
+    if (cape.emblem !== 'nenhum') {
+      cuboids.push({
+        id: 'cape_emblem', label: 'Emblema da capa (vertical)', group: 'capa',
+        center: [0, 20.5, -5.1], size: [1.1, 3.6, 0.45],
+        role: 'accent', module: null, part: 'capa', color: null, uv: [0, 0]
+      }, {
+        id: 'cape_emblem_h', label: 'Emblema da capa (horizontal)', group: 'capa',
+        center: [0, 20.5, -5.1], size: [3.4, 1.1, 0.45],
+        role: 'accent', module: null, part: 'capa', color: null, uv: [0, 0]
+      });
+    }
+    return cuboids;
+  }
+
+  // ---- Capa desenhada nas costas (Vanilla) + detalhes por parte ----
+  function paintRect(data, boxName, faceName, x0, y0, w, h, hex) {
+    const face = C.facesFor(boxName).find(f => f.face === faceName);
+    if (!face) return;
+    const [r, g, b] = C.hexToRgb(hex);
+    for (let y = Math.max(0, y0); y < Math.min(face.h, y0 + h); y++) {
+      for (let x = Math.max(0, x0); x < Math.min(face.w, x0 + w); x++) {
+        const i = ((face.y + y) * C.WIDTH + face.x + x) * 4;
+        data[i] = r; data[i + 1] = g; data[i + 2] = b; data[i + 3] = 255;
+      }
+    }
+  }
+
+  const EMBLEM_MAPS = {
+    sinal: ['..A...A.', '.A.A.A..', '..A.A...', '...A....', '..A.A...', '.A.A.A..', '..A...A.', '........'],
+    runa: ['...A....', '..AA....', '.A.A....', '..AA....', '.A.A....', 'A..A....', '...A....', '........'],
+    lua: ['...AAA..', '..AA....', '.AA.....', '.AA.....', '.AA.....', '..AA....', '...AAA..', '........'],
+    olho: ['........', '..AAAA..', '.A....A.', 'A..AA..A', 'A..AA..A', '.A....A.', '..AAAA..', '........'],
+    engrenagem: ['.A.A.A..', '..AAA...', 'A.AAA.A.', '..AAA...', '.A.A.A..', '........', '........', '........'],
+    chama: ['...A....', '..AA....', '..AAA...', '.AAAA...', '.AAAAA..', '..AAA...', '...A....', '........'],
+    nenhum: []
+  };
+
+  function paintEmblem(data, boxName, faceName, ox, oy, emblem, hex) {
+    const rows = EMBLEM_MAPS[emblem] || [];
+    rows.forEach((row, ly) => {
+      [...row].forEach((ch, lx) => {
+        if (ch === 'A') paintRect(data, boxName, faceName, ox + lx, oy + ly, 1, 1, hex);
+      });
+    });
+  }
+
+  /*
+   * Aplica a classe nas layers clássicas: detalhes por parte e, no
+   * Vanilla, a capa desenhada nas costas (corpo + parte alta das pernas,
+   * com emblema e rasgo). Não altera a máscara UV nem o gabarito.
+   */
+  function paintClassLayers(result, design) {
+    const layer1 = result.layer1.slice();
+    const layer2 = result.layer2.slice();
+    const pal = C.paletteFor(design.colors.primary, design.colors.secondary, design.colors.accent);
+    const P = design.parts;
+    const cape = design.cape;
+
+    // Capacete
+    if (P.capacete.variant === 'capuz' || P.capacete.variant === 'capuzRasgado') {
+      paintRect(layer1, 'head', 'top', 0, 0, 8, 8, pal.secondary);
+      paintRect(layer1, 'head', 'right', 0, 0, 8, 8, pal.secondary);
+      paintRect(layer1, 'head', 'left', 0, 0, 8, 8, pal.secondary);
+      paintRect(layer1, 'head', 'back', 0, 0, 8, 8, pal.secondary);
+      paintRect(layer1, 'head', 'front', 0, 0, 8, 2, pal.secondary);
+      paintRect(layer1, 'head', 'front', 0, 2, 1, 6, pal.secondary);
+      paintRect(layer1, 'head', 'front', 7, 2, 1, 6, pal.secondary);
+    } else if (P.capacete.variant === 'mascara') {
+      paintRect(layer1, 'head', 'front', 0, 2, 8, 6, pal.dark);
+      paintRect(layer1, 'head', 'front', 1, 3, 2, 1, pal.accent);
+      paintRect(layer1, 'head', 'front', 5, 3, 2, 1, pal.accent);
+    } else if (P.capacete.variant === 'coroa' || P.capacete.variant === 'halo') {
+      paintRect(layer1, 'headOverlay', 'front', 0, 0, 8, 1, pal.accent);
+      paintRect(layer1, 'headOverlay', 'back', 0, 0, 8, 1, pal.accent);
+      paintRect(layer1, 'head', 'front', 1, 0, 1, 2, pal.accent);
+      paintRect(layer1, 'head', 'front', 6, 0, 1, 2, pal.accent);
+    } else if (P.capacete.variant === 'chifres') {
+      paintRect(layer1, 'headOverlay', 'right', 2, 0, 2, 3, '#d7ded2');
+      paintRect(layer1, 'headOverlay', 'left', 4, 0, 2, 3, '#d7ded2');
+    }
+
+    // Peitoral + núcleo
+    if (P.peitoral.variant === 'manto' || P.peitoral.variant === 'tunica') {
+      paintRect(layer1, 'body', 'front', 0, 0, 8, 3, pal.secondary);
+      paintRect(layer1, 'body', 'front', 3, 0, 2, 12, pal.accent);
+    }
+    const nuc = P.nucleo.variant;
+    if (nuc === 'olho') {
+      paintRect(layer1, 'body', 'front', 2, 4, 4, 3, '#d7ded2');
+      paintRect(layer1, 'body', 'front', 3, 5, 2, 1, pal.accent);
+    } else if (nuc === 'reator' || nuc === 'orbe') {
+      paintRect(layer1, 'body', 'front', 2, 3, 4, 4, pal.dark);
+      paintRect(layer1, 'body', 'front', 3, 4, 2, 2, pal.accentLight);
+    } else if (nuc === 'runa') {
+      paintRect(layer1, 'body', 'front', 3, 2, 2, 7, pal.accent);
+      paintRect(layer1, 'body', 'front', 2, 4, 4, 1, pal.accent);
+    } else {
+      paintRect(layer1, 'body', 'front', 3, 3, 2, 5, pal.accent);
+      paintRect(layer1, 'body', 'front', 3, 2, 2, 1, pal.accentLight);
+    }
+
+    // Braços
+    if (P.bracos.variant === 'mangas') {
+      paintRect(layer1, 'arm', 'front', 0, 0, 4, 9, pal.secondary);
+      paintRect(layer1, 'arm', 'back', 0, 0, 4, 9, pal.secondary);
+    } else if (P.bracos.variant === 'bracadeiras' || P.bracos.variant === 'bracoMecanico') {
+      paintRect(layer1, 'arm', 'front', 0, 7, 4, 2, pal.accent);
+    } else if (P.bracos.variant === 'garras') {
+      paintRect(layer1, 'arm', 'front', 0, 11, 4, 1, '#d7ded2');
+    }
+
+    // Calça / saia (layer 2) e botas (layer 1, parte baixa da perna)
+    if (P.calca.variant === 'saiaLonga' || P.calca.variant === 'saiaRasgada') {
+      paintRect(layer2, 'leg', 'front', 0, 0, 4, 7, pal.secondary);
+      paintRect(layer2, 'leg', 'back', 0, 0, 4, 7, pal.secondary);
+      paintRect(layer2, 'leg', 'right', 0, 0, 4, 7, pal.secondary);
+      paintRect(layer2, 'leg', 'left', 0, 0, 4, 7, pal.secondary);
+    } else if (P.calca.variant === 'faixas') {
+      paintRect(layer2, 'leg', 'front', 0, 2, 4, 1, pal.accent);
+      paintRect(layer2, 'leg', 'front', 0, 5, 4, 1, pal.secondary);
+    }
+    if (P.botas.variant === 'garras') {
+      paintRect(layer1, 'leg', 'front', 0, 11, 4, 1, '#d7ded2');
+    } else if (P.botas.variant === 'propulsores') {
+      paintRect(layer1, 'leg', 'back', 1, 10, 2, 2, pal.accent);
+    } else if (P.botas.variant === 'botasPesadas') {
+      paintRect(layer1, 'leg', 'front', 0, 9, 4, 3, pal.secondary);
+    }
+
+    // Acessório (marca simples e legível)
+    if (P.acessorio.variant === 'corrente') {
+      paintRect(layer1, 'body', 'front', 1, 1, 6, 1, pal.accent);
+      paintRect(layer1, 'body', 'front', 3, 2, 2, 2, pal.accentLight);
+    } else if (P.acessorio.variant === 'cristalOmbro' || P.acessorio.variant === 'sensor') {
+      paintRect(layer1, 'arm', 'front', 0, 0, 2, 2, pal.accent);
+    } else if (P.acessorio.variant === 'frasco' || P.acessorio.variant === 'lanterna') {
+      paintRect(layer2, 'body', 'front', 6, 9, 2, 3, pal.accent);
+    }
+
+    // Capa desenhada nas costas (simulação Vanilla honesta).
+    if (cape.enabled) {
+      const rng = C.rngFromSeed(P.capa.seed + ':cape-vanilla');
+      paintRect(layer1, 'body', 'back', 0, 0, 8, 12, cape.outer);
+      paintRect(layer1, 'body', 'back', 0, 0, 1, 12, cape.inner);
+      paintRect(layer1, 'body', 'back', 7, 0, 1, 12, cape.inner);
+      paintRect(layer1, 'body', 'back', 0, 0, 8, 1, cape.inner);
+      paintEmblem(layer1, 'body', 'back', 0, 2, cape.emblem, pal.accent);
+      const legRows = Math.max(0, Math.min(9, Math.round((cape.length - 12) * 0.9)));
+      if (legRows > 0) {
+        paintRect(layer2, 'leg', 'back', 0, 0, 4, legRows, cape.outer);
+        // Rasgo: devolve alguns pixels da calça na borda inferior da capa.
+        const face = C.facesFor('leg').find(f => f.face === 'back');
+        for (let x = 0; x < 4; x++) {
+          const cut = Math.floor(rng() * cape.tear * 4);
+          for (let y = 0; y < cut && legRows - 1 - y >= 0; y++) {
+            const i = ((face.y + legRows - 1 - y) * C.WIDTH + face.x + x) * 4;
+            const j = ((face.y + legRows - 1 - y) * C.WIDTH + face.x + x) * 4;
+            layer2[i] = result.layer2[j]; layer2[i + 1] = result.layer2[j + 1];
+            layer2[i + 2] = result.layer2[j + 2]; layer2[i + 3] = result.layer2[j + 3];
+          }
+        }
+      }
+      // Fechos no peito.
+      paintRect(layer1, 'body', 'front', 0, 0, 1, 1, pal.accent);
+      paintRect(layer1, 'body', 'front', 7, 0, 1, 1, pal.accent);
+    }
+
+    return {
+      width: C.WIDTH, height: C.HEIGHT, layer1, layer2,
+      icons: result.icons, palette: result.palette,
+      meta: Object.assign({}, result.meta, {
+        classe: design.classId, classeRotulo: design.classLabel,
+        capa: cape, variantesPorParte: Object.fromEntries(
+          Object.keys(PARTS).map(p => [p, P[p].variant]))
+      })
+    };
+  }
+
+  // ---- Textura de capa separada (PNG 64×32) + glowmask do emblema ----
+  function capeTexture(design) {
+    const cape = design.cape;
+    const width = 64, height = 32;
+    const data = new Uint8ClampedArray(width * height * 4);
+    const glow = new Uint8ClampedArray(width * height * 4);
+    if (!cape.enabled) return { width, height, data, glowMask: glow };
+    const rng = C.rngFromSeed(design.parts.capa.seed + ':cape-texture');
+    const panelW = Math.round(10 + cape.width * 1.1); // 18–26 px
+    const panelH = Math.round(12 + cape.length * 0.75); // 16–28 px
+    const ox = Math.floor((width - panelW) / 2);
+    const oy = 2;
+    const set = (target, x, y, hex) => {
+      if (x < 0 || y < 0 || x >= width || y >= height) return;
+      const [r, g, b] = C.hexToRgb(hex);
+      const i = (y * width + x) * 4;
+      target[i] = r; target[i + 1] = g; target[i + 2] = b; target[i + 3] = 255;
+    };
+    for (let x = 0; x < panelW; x++) {
+      const cut = Math.floor(rng() * cape.tear * 7);
+      const colH = panelH - cut;
+      for (let y = 0; y < colH; y++) {
+        const border = x < 2 || x >= panelW - 2 || y < 2;
+        const fold = Math.sin((x / panelW) * Math.PI * 4) * cape.wave;
+        let color = border ? cape.inner : cape.outer;
+        if (!border) color = C.shade(color, fold * 0.14 - (y / panelH) * 0.12);
+        set(data, ox + x, oy + y, color);
+      }
+    }
+    const rows = EMBLEM_MAPS[cape.emblem] || [];
+    rows.forEach((row, ly) => {
+      [...row].forEach((ch, lx) => {
+        if (ch !== 'A') return;
+        const x = ox + Math.floor(panelW / 2) - 4 + lx;
+        const y = oy + 5 + ly;
+        set(data, x, y, design.colors.accent);
+        set(glow, x, y, design.colors.accent);
+      });
+    });
+    return { width, height, data, glowMask: glow };
+  }
+
+  function capeGeometry(design) {
+    const cuboids = design.cape.enabled ? buildCapeCuboids(design) : [];
+    return {
+      format_version: '1.12.0',
+      'minecraft:geometry': [{
+        description: {
+          identifier: 'geometry.vexanium_cape',
+          texture_width: 64,
+          texture_height: 32,
+          visible_bounds_width: 4,
+          visible_bounds_height: 4,
+          visible_bounds_offset: [0, 1.5, 0]
+        },
+        bones: [{
+          name: 'capa',
+          pivot: [0, 24.5, -3.4],
+          cubes: cuboids.map(cuboid => ({
+            origin: [
+              cuboid.center[0] - cuboid.size[0] / 2,
+              cuboid.center[1] - cuboid.size[1] / 2,
+              cuboid.center[2] - cuboid.size[2] / 2
+            ],
+            size: cuboid.size,
+            uv: [4, 2]
+          }))
+        }]
+      }],
+      vexanium: {
+        capa: design.cape,
+        variante: design.parts.capa.variant,
+        nota: CAPE_NOTE
+      }
+    };
+  }
+
+  function capeAnimation(design, speed) {
+    const s = clampNum(speed, 0.1, 3, 1);
+    const sway = Math.round((6 + design.cape.wave * 10) * 10) / 10;
+    const len = Math.round((2.2 / s) * 1000) / 1000;
+    const walkLen = Math.round((0.8 / s) * 1000) / 1000;
+    const bone = (amp, length) => ({
+      rotation: {
+        '0.0': [0, 0, 0],
+        [String(Math.round(length * 500) / 1000)]: [amp, 0, Math.round(amp * 0.3 * 10) / 10],
+        [String(length)]: [0, 0, 0]
+      }
+    });
+    return {
+      format_version: '1.8.0',
+      animations: {
+        'animation.vexanium_cape.idle': {
+          loop: true, animation_length: len,
+          bones: design.cape.enabled ? { capa: bone(sway, len) } : {}
+        },
+        'animation.vexanium_cape.walk': {
+          loop: true, animation_length: walkLen,
+          bones: design.cape.enabled ? { capa: bone(sway * 1.8, walkLen) } : {}
+        }
+      },
+      vexanium: { capa: design.cape, nota: CAPE_NOTE }
+    };
+  }
+
+  const api = {
+    PARTS, PART_VARIANTS, EMBLEMS, CLASSES,
+    INSPIRATION_NOTE, CAPE_NOTE,
+    classDef, normalizeClassId, normalizeCape,
+    createDesignState, resolveDesign, variantFor,
+    rollPart, rollAll, undoRoll, setLock, setCape,
+    partFingerprint, recipe,
+    buildClassCuboids, buildCapeCuboids, paintClassLayers,
+    capeTexture, capeGeometry, capeAnimation
+  };
+  global.ArmorClasses = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -267,3 +267,19 @@ code { color: var(--ciano); }
 .cartao.destaque-modo > h3::after {
   content: " · modo atual"; color: var(--ciano); font-size: .82em; font-weight: 750;
 }
+
+.classe-tags { display: flex; flex-wrap: wrap; gap: .35rem; margin: .45rem 0; }
+.classe-tags span {
+  border: 1px solid var(--borda); border-radius: 999px; padding: .12rem .55rem;
+  font-size: .82rem; color: var(--ciano); font-weight: 650;
+}
+.partes-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: .55rem; }
+.parte-item {
+  border: 1px solid var(--borda); border-radius: .7rem; padding: .55rem .65rem;
+  display: grid; gap: .35rem; align-content: start;
+}
+.parte-item strong { font-size: .95rem; }
+.parte-item .variante { color: var(--ciano); font-weight: 650; font-size: .9rem; }
+.parte-item .semente-parte { color: var(--mutado); font-size: .78rem; overflow-wrap: anywhere; }
+.parte-item .acoes-parte { display: flex; gap: .45rem; align-items: center; flex-wrap: wrap; }
+.parte-item label { display: flex; gap: .35rem; align-items: center; margin: 0; font-weight: 550; }

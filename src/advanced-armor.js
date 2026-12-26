@@ -26,6 +26,9 @@
   const SC = typeof module !== 'undefined' && module.exports
     ? require('./minecraft-scale.js')
     : global.ArmorScale;
+  const CL = typeof module !== 'undefined' && module.exports
+    ? require('./classes-cape.js')
+    : global.ArmorClasses;
 
   const ATLAS_SIZE = 256;
 
@@ -466,6 +469,8 @@
       maw: '#010405',
       soul: pal.accent,
       soulLight: pal.accentLight,
+      capeOuter: pal.secondary,
+      capeInner: pal.primary,
       skin: '#c8a07a',
       body: '#334155'
     }[role] || pal.primary;
@@ -484,7 +489,7 @@
     const data = new Uint8ClampedArray(ATLAS_SIZE * ATLAS_SIZE * 4);
     const glowMask = new Uint8Array(ATLAS_SIZE * ATLAS_SIZE);
     cuboids.forEach((cuboid, cuboidIndex) => {
-      const base = roleColor(cuboid.role, pal);
+      const base = cuboid.color || roleColor(cuboid.role, pal);
       const rects = faceRects(cuboid);
       for (const [face, rect] of Object.entries(rects)) {
         for (let ly = 0; ly < rect.h; ly++) {
@@ -543,7 +548,7 @@
             // olhos/veias e luzes pontuais. Nada de listra aleatória brilhando.
             const glowRole = ['accent', 'accentLight', 'soul', 'soulLight'].includes(cuboid.role);
             if (glowRole) {
-              const strong = /core|eye|soul_core|visor_glass/.test(cuboid.id) || cuboid.role === 'soulLight';
+              const strong = /core|eye|soul_core|visor_glass|cape_emblem|class_orb|class_heart|class_crystal/.test(cuboid.id) || cuboid.role === 'soulLight';
               glowMask[(rect.y + ly) * ATLAS_SIZE + rect.x + lx] = strong ? 2 : 1;
             }
           }
@@ -599,6 +604,13 @@
     const accent = opts.accent || preset.accent;
     const style = C.STYLES[opts.style] ? opts.style : preset.style;
     const built = buildCuboids(Object.assign({}, opts, { preset: presetKey }));
+    // Classe/arquétipo + capa + variantes por parte (design original).
+    const classDesign = opts.classDesign ||
+      (opts.classState ? CL.resolveDesign(opts.classState,
+        { primary, secondary, accent }) : null);
+    if (classDesign) {
+      built.cuboids.push(...CL.buildClassCuboids(classDesign, built.thickness));
+    }
     const atlasInfo = packAtlas(built.cuboids);
     const pal = C.paletteFor(primary, secondary, accent);
     const effects = normalizeEffects(Object.assign({}, opts.effects, opts.visual), preset);
@@ -625,7 +637,18 @@
         ? 'Pulso/aura garantidos no preview e como base para mod/add-on/emissive; resource pack Java vanilla não garante animar a layer da armadura.'
         : undefined,
       bounds,
-      scale: SC.scaleReport(bounds, presetKey, recipeModulesCount(built), built.thickness),
+      classe: classDesign ? CL.recipe(
+        opts.classState || {
+          classId: classDesign.classId, baseSeed: classDesign.baseSeed,
+          parts: Object.fromEntries(Object.entries(classDesign.parts).map(
+            ([part, p]) => [part, { seed: p.seed, counter: p.counter, locked: p.locked }])),
+          cape: classDesign.cape
+        }, { primary, secondary, accent }) : undefined,
+      scale: SC.scaleReport(bounds, presetKey, recipeModulesCount(built), built.thickness,
+        classDesign ? {
+          size: classDesign.scaleLimit,
+          label: classDesign.scaleLimitLabel
+        } : null),
       note: 'Modelo customizado. Resource pack Java vanilla não cria esta geometria; use Blockbench, Bedrock geometry ou mod/GeckoLib.'
     };
     return {
@@ -643,6 +666,7 @@
       bounds,
       effects,
       visual,
+      classDesign,
       recipe
     };
   }
@@ -773,12 +797,23 @@
     };
 
     drawEffects(data, width, height, project, scale, opts.effects, 'aura');
+    const capePhase = opts.capePhase == null ? null : Number(opts.capePhase);
+    const capeAngle = capePhase == null ? 0 : Math.sin(capePhase * Math.PI * 2) * 0.14;
+    const capePivot = [0, 24.5, -3.4];
+    const swayVertex = (cuboid, vertex) => {
+      if (!capeAngle || cuboid.group !== 'capa') return vertex;
+      const dy = vertex[1] - capePivot[1];
+      const dz = vertex[2] - capePivot[2];
+      const cos = Math.cos(capeAngle), sin = Math.sin(capeAngle);
+      return [vertex[0], capePivot[1] + dy * cos - dz * sin,
+        capePivot[2] + dy * sin + dz * cos];
+    };
     for (const cuboid of design.cuboids) {
       const rects = faceRects(cuboid);
       for (const face of Object.keys(M.FACE_NORMALS)) {
         const normal = M.rotatePoint(M.FACE_NORMALS[face], yaw, pitch);
         if (normal[2] <= 0.001) continue;
-        const pts = faceVertices(cuboid, face).map(project);
+        const pts = faceVertices(cuboid, face).map(v => project(swayVertex(cuboid, v)));
         const st = [[0, 0], [1, 0], [1, 1], [0, 1]];
         const factor = shade ? M.FACE_SHADE[face] : 1;
         for (const tri of [[0, 1, 2], [0, 2, 3]]) {
@@ -867,11 +902,21 @@
       }
       return out;
     };
+    const simulado = {
+      layer1: simulate(classic.layer1, 1),
+      layer2: simulate(classic.layer2, 2),
+      icons: classic.icons,
+      palette: pal,
+      meta: classic.meta
+    };
+    const comClasse = design.classDesign
+      ? CL.paintClassLayers(simulado, design.classDesign)
+      : simulado;
     return {
       width: C.WIDTH,
       height: C.HEIGHT,
-      layer1: simulate(classic.layer1, 1),
-      layer2: simulate(classic.layer2, 2),
+      layer1: comClasse.layer1,
+      layer2: comClasse.layer2,
       icons: classic.icons,
       palette: pal,
       meta: Object.assign({}, classic.meta, {

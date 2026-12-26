@@ -35,6 +35,18 @@
       </div>
       <div class="grade-controles">
         <div class="cartao">
+          <h3>Classe / arquétipo</h3>
+          <label>Classe ao moldar
+            <select id="classe"></select>
+          </label>
+          <p id="classe-descricao" class="nota"></p>
+          <div id="classe-tags" class="classe-tags" aria-label="Características da classe"></div>
+          <p class="nota">Estilos inspirados em arquétipos de fantasia, com design
+          original gerado aqui. Nenhum modelo ou textura de outro mod é copiado,
+          e não há promessa de compatibilidade com esses mods. Dá para misturar:
+          troque cores, módulos e role cada parte na seção 3.</p>
+        </div>
+        <div class="cartao">
           <h3>Material e estilo</h3>
           <label>Material / preset
             <select id="preset"></select>
@@ -336,6 +348,52 @@
         </div>
       </div>
 
+      <div class="grade-controles">
+        <div class="cartao">
+          <h3>Capa do personagem</h3>
+          <label class="check"><input id="capa-ativada" type="checkbox" checked> Capa ativada</label>
+          <label>Comprimento da capa
+            <input id="capa-comprimento" type="range" min="6" max="22" step="1" value="17">
+            <output id="capa-comprimento-valor">17 px</output>
+          </label>
+          <label>Largura da capa
+            <input id="capa-largura" type="range" min="7" max="15" step="1" value="11">
+            <output id="capa-largura-valor">11 px</output>
+          </label>
+          <label>Rasgo da barra
+            <input id="capa-rasgo" type="range" min="0" max="100" step="5" value="20">
+            <output id="capa-rasgo-valor">20%</output>
+          </label>
+          <label>Ondulação / balanço
+            <input id="capa-ondulacao" type="range" min="0" max="100" step="5" value="60">
+            <output id="capa-ondulacao-valor">60%</output>
+          </label>
+          <div class="cores">
+            <label>Cor externa <input id="capa-cor-externa" type="color" value="#0f172a"></label>
+            <label>Cor interna <input id="capa-cor-interna" type="color" value="#1d4ed8"></label>
+            <label>Emblema
+              <select id="capa-emblema"></select>
+            </label>
+          </div>
+          <p class="nota">No GeckoLib a capa balança no preview e exporta geometria,
+          animação e glowmask. No Vanilla ela vai desenhada nas costas e como PNG
+          separado: capa vestível de verdade exige mod/add-on/attachable, ou
+          substituir a elytra/capa do perfil conforme a plataforma.</p>
+        </div>
+
+        <div class="cartao">
+          <h3>Rolar o design por parte</h3>
+          <p class="nota">Cada parte tem semente própria: rolar muda só aquela parte.
+          Trave o que gostou; “Rolar tudo” respeita as travas.</p>
+          <div id="partes-rolagem" class="partes-grade"></div>
+          <div class="acoes">
+            <button id="btn-rolar-tudo" class="primario" type="button">🎲 Rolar tudo (respeita travas)</button>
+            <button id="btn-desfazer-rolagem" type="button">↩ Desfazer última rolagem</button>
+          </div>
+          <p id="rolagem-status" class="status" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+
       <div class="avancado-modelos">
         <figure>
           <canvas id="avancado-classica" width="360" height="500" tabindex="0"
@@ -479,6 +537,19 @@
           </div>
         </div>
         <div class="cartao">
+          <h3>Capa do personagem</h3>
+          <p class="nota">PNG 64×32 da capa com emblema e rasgo, glowmask só do
+          emblema, geometria e animação de balanço para GeckoLib/Bedrock.
+          Capa vestível de verdade exige mod/add-on/attachable, ou substituir
+          a elytra/capa do perfil conforme a plataforma.</p>
+          <div class="exportacoes">
+            <button id="exp-capa-png" type="button">Capa PNG · 64×32</button>
+            <button id="exp-capa-glowmask" type="button">Capa glowmask PNG · só emblema</button>
+            <button id="exp-capa-geo" type="button">Capa geometria (.geo.json)</button>
+            <button id="exp-capa-animacao" type="button">Capa animação de balanço (.animation.json)</button>
+          </div>
+        </div>
+        <div class="cartao">
           <h3>Itens animados</h3>
           <p class="nota">PNG 32×32 limpo, emissivo só do foco e tira de frames.
           Textura de item animada depende do destino; efeito funcional completo
@@ -507,6 +578,7 @@
   <script src="src/reference-models.js"></script>
   <script src="src/model3d.js"></script>
   <script src="src/clean-effects.js"></script>
+  <script src="src/classes-cape.js"></script>
   <script src="src/advanced-armor.js"></script>
   <script src="src/symbiont-armor.js"></script>
   <script src="src/render-modes.js"></script>

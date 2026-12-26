@@ -8,6 +8,32 @@ O núcleo é nativo **64×32**: cada pixel da tela é um pixel Minecraft — sem
 
 ## O que a fábrica faz
 
+- **Classes / arquétipos ao moldar** — seletor na seção 1 com **Mago Arcano**
+  (manto/capuz, runas, cristal), **Chefe Abissal** (placas pesadas,
+  chifres/aletas contidos, núcleo grande), **Ninja**, **Morte / Ceifador**,
+  **Ciborgue**, **Paladino** e **Evangeline / ASJ NET**. Cada classe define
+  silhueta, paleta sugerida, materiais, acessórios, capa padrão, efeito
+  animado e limite de escala declarado, com tags de classificação
+  (tecido/metal/cristal, leve/pesado, efeito). Dá para misturar trocando
+  cores, módulos e rolando partes. **Regra de autoria:** os estilos são
+  inspirados em arquétipos de fantasia (o conceito, não a cópia) — nenhum
+  modelo, textura, pixel, nome de item ou asset de Iron's Spells,
+  Cataclysm ou qualquer outro mod é copiado, e não há promessa de
+  compatibilidade com esses mods.
+- **Capa do personagem** — ligar/desligar, comprimento, largura, rasgo da
+  barra, ondulação/balanço, cor externa/interna e emblema (sinal, runa,
+  lua, olho, engrenagem, chama). No **GeckoLib** a capa balança no preview
+  e exporta geometria, animação de balanço e glowmask do emblema. No
+  **Vanilla** ela vai desenhada nas costas da textura e como PNG de capa
+  64×32 separado. Limite honesto: capa vestível de verdade exige
+  mod/add-on/attachable, ou substituir a elytra/capa do perfil conforme a
+  plataforma.
+- **Rolar o design por parte** — capacete/capuz, peitoral, braços/ombreiras,
+  calça, botas, capa, núcleo/efeito e acessório, cada um com botão
+  **Rolar**, trava e semente própria. Rolar uma parte muda só ela;
+  **Rolar tudo** respeita as travas; dá para **desfazer** a última rolagem.
+  A receita exportada registra classe, tags, sementes por parte, travas,
+  variantes e a capa completa.
 - **Alternador Vanilla normal × GeckoLib animado** — botão segmentado no
   topo da seção 3 que troca o modo de renderização/exportação **sem mudar
   o design**: preset, cores, semente, módulos, espessura, contorno, limpeza
@@ -220,13 +246,15 @@ os módulos — o casco volta a ficar a poucos px da silhueta clássica.
 A página virou um fluxo único, com navegação fixa por âncoras no topo e o
 estado atual do modelo sempre visível:
 
-1. **Gerar armadura** — preset/material, cores, estilo, semente e ações
-   (referência externa/IA fica como opção recolhível aqui).
+1. **Gerar armadura** — classe/arquétipo com tags, preset/material, cores,
+   estilo, semente e ações (referência externa/IA fica como opção
+   recolhível aqui).
 2. **Modelo pronto e comparação** — modelo clássico 3D (gabarito), preview
    frente/costas, ícones e comparação com referência (upload layer 1/2 só
    para visualização, gerar novo a partir da base).
-3. **Design avançado** — volumétrico e Simbionte, espessura, módulos,
-   pulso/aura/almas e o medidor de escala.
+3. **Design avançado** — alternador Vanilla × GeckoLib, volumétrico e
+   Simbionte, espessura, módulos, capa do personagem, rolagem do design
+   por parte com travas, pulso/aura/almas e o medidor de escala.
 4. **Editor pixel a pixel** — layers, ferramentas e guias UV.
 5. **Exportar** — agrupado por destino: Java vanilla, textura do modelo
    avançado (atlas/emissivo/frames) e modelo customizado
@@ -248,6 +276,7 @@ canvases de modelo mantêm a mesma proporção.
 | `src/clean-effects.js` | Design limpo e efeito por tema: contorno/limpeza, emissivo/frames/partículas e itens animados 32×32 |
 | `src/advanced-armor.js` | Design volumétrico: cuboides, módulos, atlas, render, simulação vanilla e exportações de modelo |
 | `src/symbiont-armor.js` | Simbionte Parasita: layers 64×32 originais, pulso do núcleo/veias/olhos, emissivo, frames, flipbook e partículas/aura |
+| `src/classes-cape.js` | Classes/arquétipos originais, capa (geometria/textura/animação) e rolagem de design por parte com travas |
 | `src/render-modes.js` | Alternador Vanilla × GeckoLib: perfis de modo, preservação do design, animação `.animation.json` e receita com o modo |
 | `src/app.js` | Interface: editor, modelo 3D, preview, importação e exportação |
 | `tests/armor-core.test.js` | Testes automatizados da lógica pura |
@@ -255,6 +284,7 @@ canvases de modelo mantêm a mesma proporção.
 | `tests/reference-compare.test.js` | Testes de referência/comparação/derivação a partir da base |
 | `tests/advanced-armor.test.js` | Testes do design volumétrico, módulos, UV, render e exportações |
 | `tests/symbiont-armor.test.js` | Testes do simbionte: preset, pulso só no brilho, emissivo, frames e partículas |
+| `tests/classes-cape.test.js` | Testes de classes distintas/determinísticas, capa liga/desliga/exporta, rolagem isolada por parte, trava, desfazer e receita |
 | `tests/render-modes.test.js` | Testes do alternador: design preservado, perfis vanilla/GeckoLib, animação parseável e UI |
 | `tests/clean-effects.test.js` | Testes do design limpo: menos ruído, contorno só nas bordas, temas só nos focais, frames e itens |
 | `tests/scale-layout.test.js` | Testes de escala (clássico intacto, volumétrico dentro do limite, mesma câmera, exportações) e do layout 1–5 |

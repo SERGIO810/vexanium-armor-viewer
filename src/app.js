@@ -9,6 +9,7 @@
   const FX = window.ArmorCleanEffects;
   const SC = window.ArmorScale;
   const RM = window.ArmorRenderModes;
+  const CL = window.ArmorClasses;
   const $ = id => document.getElementById(id);
 
   const estado = {
@@ -32,7 +33,9 @@
       window.matchMedia('(prefers-reduced-motion: reduce)').matches,
     animacaoRaf: null,
     animacaoUltimo: 0,
-    cacheAnimacao: null
+    cacheAnimacao: null,
+    // Classe/arquétipo + capa + sementes/travas por parte.
+    classeState: CL.createDesignState('evangeline', 'vexanium-1')
   };
 
   const editor = $('editor');
@@ -53,6 +56,20 @@
       .map(([k, p]) => `<option value="${k}">${p.label}</option>`).join('');
     $('modulos-avancados').innerHTML = Object.entries(A.MODULES)
       .map(([k, label]) => `<label><input type="checkbox" data-modulo="${k}"> ${label}</label>`).join('');
+    $('classe').innerHTML = Object.entries(CL.CLASSES)
+      .map(([k, def]) => `<option value="${k}">${def.label}</option>`).join('');
+    $('capa-emblema').innerHTML = Object.entries(CL.EMBLEMS)
+      .map(([k, label]) => `<option value="${k}">${label}</option>`).join('');
+    $('partes-rolagem').innerHTML = Object.entries(CL.PARTS)
+      .map(([k, label]) => `<div class="parte-item" data-parte-item="${k}">
+        <strong>${label}</strong>
+        <span class="variante" data-variante="${k}"></span>
+        <span class="semente-parte" data-semente-parte="${k}"></span>
+        <span class="acoes-parte">
+          <button type="button" data-rolar="${k}">🎲 Rolar</button>
+          <label><input type="checkbox" data-trava="${k}"> Travar</label>
+        </span>
+      </div>`).join('');
     $('lista-faces').innerHTML = C.ALL_FACES
       .map(f => `<li>${f.label}: x ${f.x}–${f.x + f.w - 1}, y ${f.y}–${f.y + f.h - 1} (${f.w}×${f.h})</li>`)
       .join('');
@@ -91,10 +108,15 @@
           seed: $('semente').value,
           visual: visualAtual()
         });
-    estado.layer1 = resultado.layer1;
-    estado.layer2 = resultado.layer2;
-    estado.icons = resultado.icons;
+    sincronizarSementeBase();
+    const comClasse = $('preset').value === 'simbionte'
+      ? resultado
+      : CL.paintClassLayers(resultado, designClasseAtual());
+    estado.layer1 = comClasse.layer1;
+    estado.layer2 = comClasse.layer2;
+    estado.icons = comClasse.icons;
     atualizarAvancado();
+    atualizarPartesUI();
     desenharTudo();
     status(`Conjunto gerado: layer 1 e 2 em 64×32, ícones 16×16 (semente “${resultado.meta.seed}”).`);
   }
@@ -235,6 +257,108 @@
     return !!(estado.avancado && estado.avancado.preset === 'simbionteParasita');
   }
 
+  function designClasseAtual() {
+    return CL.resolveDesign(estado.classeState, {
+      primary: $('cor-primaria').value,
+      secondary: $('cor-secundaria').value,
+      accent: $('cor-acento').value
+    });
+  }
+  function sincronizarSementeBase() {
+    const base = $('semente').value || 'vexanium-1';
+    if (estado.classeState.baseSeed === base) return;
+    const anterior = estado.classeState;
+    const novo = CL.createDesignState(anterior.classId, base, anterior.cape);
+    for (const parte of Object.keys(CL.PARTS)) {
+      novo.parts[parte].locked = anterior.parts[parte].locked;
+      novo.parts[parte].counter = anterior.parts[parte].counter;
+      novo.parts[parte].seed = base + ':' + parte + ':' + novo.parts[parte].counter;
+    }
+    estado.classeState = novo;
+  }
+  function sincronizarCapaUI() {
+    const capa = estado.classeState.cape;
+    $('capa-ativada').checked = capa.enabled;
+    $('capa-comprimento').value = capa.length;
+    $('capa-largura').value = capa.width;
+    $('capa-rasgo').value = Math.round(capa.tear * 100);
+    $('capa-ondulacao').value = Math.round(capa.wave * 100);
+    $('capa-cor-externa').value = capa.outer;
+    $('capa-cor-interna').value = capa.inner;
+    $('capa-emblema').value = capa.emblem;
+    atualizarOutputsCapa();
+  }
+  function atualizarOutputsCapa() {
+    $('capa-comprimento-valor').textContent = $('capa-comprimento').value + ' px';
+    $('capa-largura-valor').textContent = $('capa-largura').value + ' px';
+    $('capa-rasgo-valor').textContent = $('capa-rasgo').value + '%';
+    $('capa-ondulacao-valor').textContent = $('capa-ondulacao').value + '%';
+  }
+  function lerCapaUI() {
+    estado.classeState = CL.setCape(estado.classeState, {
+      enabled: $('capa-ativada').checked,
+      length: Number($('capa-comprimento').value),
+      width: Number($('capa-largura').value),
+      tear: Number($('capa-rasgo').value) / 100,
+      wave: Number($('capa-ondulacao').value) / 100,
+      outer: $('capa-cor-externa').value,
+      inner: $('capa-cor-interna').value,
+      emblem: $('capa-emblema').value
+    });
+    atualizarOutputsCapa();
+  }
+  function atualizarClasseUI() {
+    const design = designClasseAtual();
+    $('classe-descricao').textContent = design.descricao +
+      ' Materiais: ' + design.materiais + '. Peso: ' + design.peso + '.';
+    $('classe-tags').innerHTML = design.tags.map(tag => `<span>${tag}</span>`).join('');
+  }
+  function atualizarPartesUI() {
+    const design = designClasseAtual();
+    for (const parte of Object.keys(CL.PARTS)) {
+      const variante = document.querySelector(`[data-variante="${parte}"]`);
+      const semente = document.querySelector(`[data-semente-parte="${parte}"]`);
+      const trava = document.querySelector(`[data-trava="${parte}"]`);
+      const botao = document.querySelector(`[data-rolar="${parte}"]`);
+      if (variante) variante.textContent = design.parts[parte].label;
+      if (semente) semente.textContent = 'semente: ' + design.parts[parte].seed;
+      if (trava) trava.checked = design.parts[parte].locked;
+      if (botao) botao.disabled = design.parts[parte].locked;
+    }
+    atualizarClasseUI();
+  }
+  function aplicarClasse(classId) {
+    const def = CL.classDef(classId);
+    estado.classeState = CL.createDesignState(classId, $('semente').value || 'vexanium-1');
+    $('classe').value = estado.classeState.classId;
+    $('cor-primaria').value = def.primary;
+    $('cor-secundaria').value = def.secondary;
+    $('cor-acento').value = def.accent;
+    $('cor-pincel').value = def.accent;
+    $('estilo').value = def.style;
+    $('tema-efeito').value = def.theme;
+    $('espessura').value = def.thickness;
+    document.querySelectorAll('[data-modulo]').forEach(input => {
+      input.checked = def.modules.includes(input.dataset.modulo);
+    });
+    sincronizarCapaUI();
+    atualizarPartesUI();
+  }
+  function rolarParteUI(parte) {
+    const antes = designClasseAtual().parts[parte].label;
+    const resultado = CL.rollPart(estado.classeState, parte);
+    if (!resultado.rolled) {
+      $('rolagem-status').textContent =
+        CL.PARTS[parte] + ' está travada: destrave para rolar.';
+      return;
+    }
+    estado.classeState = resultado.state;
+    gerar();
+    $('rolagem-status').textContent =
+      CL.PARTS[parte] + ': “' + antes + '” → “' +
+      designClasseAtual().parts[parte].label + '”. As outras partes não mudaram.';
+  }
+
   function atualizarAvancado() {
     atualizarOutputsEfeitos();
     estado.avancado = A.generateAdvancedArmor({
@@ -248,7 +372,8 @@
       seed: $('semente').value,
       name: $('nome-conjunto').value,
       effects: efeitosAtuais(),
-      visual: visualAtual()
+      visual: visualAtual(),
+      classState: estado.classeState
     });
     const d = estado.avancado;
     $('espessura-valor').textContent =
@@ -257,12 +382,16 @@
       `${d.presetLabel}: ${d.cuboids.length} cuboides, atlas 256×256, ` +
       `medindo ${SC.formatSize(d.bounds.size)} ` +
       `(armadura clássica/gabarito: ${SC.formatSize(SC.VANILLA_ARMOR.size)}). ` +
-      `Módulos ativos: ${d.recipe.modules.length}. Design ${d.visual.cleanliness}% limpo, contorno ${d.visual.outline}%, efeito ${FX.THEMES[d.visual.theme].label}. Semente “${d.seed}”.`;
+      `Módulos ativos: ${d.recipe.modules.length}. Design ${d.visual.cleanliness}% limpo, contorno ${d.visual.outline}%, efeito ${FX.THEMES[d.visual.theme].label}. Semente “${d.seed}”.` +
+      (d.classDesign
+        ? ` Classe ${d.classDesign.classLabel} (${d.classDesign.tags.join(', ')}); ` +
+          `capa ${d.classDesign.cape.enabled ? 'ativada (' + d.classDesign.parts.capa.label + ')' : 'desativada'}.`
+        : '');
     atualizarLeituraEscala(d);
     const presetClassico = C.PRESETS[$('preset').value];
     $('estado-modelo').textContent =
       `Modelo atual: clássico “${presetClassico ? presetClassico.label : $('preset').value}” · ` +
-      `volumétrico “${d.presetLabel}” (${SC.formatSize(d.bounds.size)}) · semente “${d.seed}” · modo ${RM.modeProfile(estado.modoRender).label}.`;
+      `volumétrico “${d.presetLabel}” (${SC.formatSize(d.bounds.size)}) · classe ${d.classDesign ? d.classDesign.classLabel : '—'} · semente “${d.seed}” · modo ${RM.modeProfile(estado.modoRender).label}.`;
     return d;
   }
 
@@ -383,6 +512,7 @@
       yaw: estado.vista.yaw, pitch: estado.vista.pitch, zoom: estado.vista.zoom,
       background: [10, 19, 34, 255],
       atlas: atlasFase,
+      capePhase: 0.18,
       effects: estado.animacaoPausada
         ? Object.assign({}, efeitos, { time: 1.35 }) : null
     });
@@ -525,8 +655,25 @@
     } else {
       ctxClassica.putImageData(estado.cacheAnimacao.classica, 0, 0);
     }
-    // Volumétrico: máscara exata dos pontos focais.
+    // Volumétrico: máscara exata dos pontos focais. Com capa ativada,
+    // re-renderiza o modelo para a capa balançar de verdade no preview.
     const canvas = $('avancado-modelo');
+    if (estado.avancado.classDesign && estado.avancado.classDesign.cape.enabled) {
+      const renderCapa = A.renderAdvanced(estado.avancado, {
+        width: canvas.width, height: canvas.height,
+        yaw: estado.vista.yaw, pitch: estado.vista.pitch, zoom: estado.vista.zoom,
+        background: [10, 19, 34, 255],
+        atlas: FX.applyEffectToAtlas(estado.avancado, fase, visual),
+        capePhase: fase
+      });
+      const ctxCapa = canvas.getContext('2d');
+      ctxCapa.putImageData(new ImageData(renderCapa.data, renderCapa.width, renderCapa.height), 0, 0);
+      if (visual.theme !== 'nenhum') {
+        desenharParticulas(ctxCapa, canvas.width, canvas.height, tempo, efeitos, 1);
+      }
+      desenharItens(fase, tempo);
+      return;
+    }
     const img = new ImageData(new Uint8ClampedArray(estado.cacheAnimacao.modelo.data),
       estado.cacheAnimacao.modelo.width, estado.cacheAnimacao.modelo.height);
     const mascara = estado.cacheAnimacao.mascara;
@@ -938,7 +1085,10 @@
       modules: modulosSelecionados(),
       visual: visualAtual(),
       effects: efeitosAtuais(),
-      name: $('nome-conjunto').value
+      name: $('nome-conjunto').value,
+      classe: estado.classeState.classId,
+      capa: estado.classeState.cape,
+      partes: estado.classeState.parts
     };
   }
   function aplicarModoRenderUI() {
@@ -980,6 +1130,49 @@
   }
   $('modo-vanilla').addEventListener('click', () => definirModoRender('vanilla'));
   $('modo-geckolib').addEventListener('click', () => definirModoRender('geckolib'));
+  $('classe').addEventListener('change', () => {
+    aplicarClasse($('classe').value);
+    gerar();
+    avancadoStatus('Classe aplicada: ' + designClasseAtual().classLabel +
+      ' (' + designClasseAtual().tags.join(', ') + '). ' +
+      'Design original inspirado em arquétipo, sem copiar assets de outro mod.');
+  });
+  for (const id of ['capa-ativada', 'capa-comprimento', 'capa-largura', 'capa-rasgo',
+                    'capa-ondulacao', 'capa-cor-externa', 'capa-cor-interna', 'capa-emblema']) {
+    $(id).addEventListener('input', () => { lerCapaUI(); atualizarAvancado(); desenharAvancado(); });
+    $(id).addEventListener('change', () => { lerCapaUI(); gerar(); });
+  }
+  document.querySelectorAll('[data-rolar]').forEach(botao => {
+    botao.addEventListener('click', () => rolarParteUI(botao.dataset.rolar));
+  });
+  document.querySelectorAll('[data-trava]').forEach(caixa => {
+    caixa.addEventListener('change', () => {
+      estado.classeState = CL.setLock(estado.classeState, caixa.dataset.trava, caixa.checked);
+      atualizarPartesUI();
+      $('rolagem-status').textContent = CL.PARTS[caixa.dataset.trava] +
+        (caixa.checked ? ' travada: “Rolar tudo” não mexe nela.' : ' destravada.');
+    });
+  });
+  $('btn-rolar-tudo').addEventListener('click', () => {
+    const resultado = CL.rollAll(estado.classeState);
+    estado.classeState = resultado.state;
+    gerar();
+    $('rolagem-status').textContent = resultado.rolled.length
+      ? 'Roladas: ' + resultado.rolled.map(p => CL.PARTS[p]).join(', ') +
+        '. Partes travadas foram preservadas.'
+      : 'Nada rolado: todas as partes estão travadas.';
+  });
+  $('btn-desfazer-rolagem').addEventListener('click', () => {
+    const resultado = CL.undoRoll(estado.classeState);
+    if (!resultado.undone) {
+      $('rolagem-status').textContent = 'Nenhuma rolagem para desfazer.';
+      return;
+    }
+    estado.classeState = resultado.state;
+    sincronizarCapaUI();
+    gerar();
+    $('rolagem-status').textContent = 'Última rolagem desfeita: sementes e capa voltaram.';
+  });
   $('btn-simbionte').addEventListener('click', () => {
     $('preset-avancado').value = 'simbionteParasita';
     aplicarPresetAvancado();
@@ -1153,6 +1346,28 @@
     JSON.stringify(FX.particleConfig(visualAtual(), 'armor'), null, 2),
     nomeAvancado('particulas_efeito.json')));
 
+  $('exp-capa-png').addEventListener('click', () => {
+    const textura = CL.capeTexture(designClasseAtual());
+    baixarPng(textura.data, textura.width, textura.height, plano().slug + '_capa_64x32.png');
+    avancadoStatus('Capa PNG 64×32 exportada. ' + CL.CAPE_NOTE);
+  });
+  $('exp-capa-glowmask').addEventListener('click', () => {
+    const textura = CL.capeTexture(designClasseAtual());
+    baixarPng(textura.glowMask, textura.width, textura.height, plano().slug + '_capa_glowmask.png');
+    avancadoStatus('Glowmask da capa exportado: só o emblema brilha.');
+  });
+  $('exp-capa-geo').addEventListener('click', () => {
+    baixarTexto(JSON.stringify(CL.capeGeometry(designClasseAtual()), null, 2),
+      plano().slug + '_capa.geo.json');
+    avancadoStatus('Geometria da capa exportada (bone “capa”). ' + CL.CAPE_NOTE);
+  });
+  $('exp-capa-animacao').addEventListener('click', () => {
+    baixarTexto(JSON.stringify(
+      CL.capeAnimation(designClasseAtual(), efeitosAtuais().pulseSpeed), null, 2),
+      plano().slug + '_capa.animation.json');
+    avancadoStatus('Animação de balanço da capa exportada (idle/walk, bone “capa”).');
+  });
+
   function itemAtual(kind) {
     return FX.generateItem(kind, { seed: $('semente').value, visual: visualAtual() });
   }
@@ -1284,6 +1499,7 @@
   $('preset-avancado').value = 'evangelineMeka';
   aplicarPreset();
   aplicarPresetAvancado();
+  aplicarClasse('evangeline');
   atualizarBotaoPausa();
   document.documentElement.style.setProperty('--zoom', $('zoom').value + 'px');
   selecionarReferencia();
