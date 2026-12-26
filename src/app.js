@@ -10,6 +10,8 @@
   const SC = window.ArmorScale;
   const RM = window.ArmorRenderModes;
   const CL = window.ArmorClasses;
+  const ST = window.ArmorStudio;
+  const FH = window.ArmorFreehand;
   const $ = id => document.getElementById(id);
 
   const estado = {
@@ -35,17 +37,28 @@
     animacaoUltimo: 0,
     cacheAnimacao: null,
     // Classe/arquétipo + capa + sementes/travas por parte.
-    classeState: CL.createDesignState('evangeline', 'vexanium-1')
+    classeState: CL.createDesignState('evangeline', 'vexanium-1', null,
+      ST.taxonomyForLine('evangeline')),
+    menu: ST.createMenuState('guiado'),
+    capaLayer: C.blankLayer(),
+    espelhar: false,
+    formaInicio: null,
+    baseManual: null,
+    vistaModelo: 'ladoALado',
+    selecao: null,
+    selecaoInicio: null,
+    selecaoArrastando: null,
+    clipboardSelecao: null,
+    editorView: { zoom: 14, panX: 64, panY: 32 },
+    panInicio: null
   };
 
   const editor = $('editor');
-  const guias = $('guias');
   const ectx = editor.getContext('2d');
-  const gctx = guias.getContext('2d');
   ectx.imageSmoothingEnabled = false;
 
   function status(msg) { $('status').textContent = msg; }
-  function dadosLayer(n) { return n === 1 ? estado.layer1 : estado.layer2; }
+  function dadosLayer(n) { return n === 1 ? estado.layer1 : n === 2 ? estado.layer2 : estado.capaLayer; }
 
   function preencherSelects() {
     $('preset').innerHTML = Object.entries(C.PRESETS)
@@ -60,11 +73,27 @@
       .map(([k, def]) => `<option value="${k}">${def.label}</option>`).join('');
     $('capa-emblema').innerHTML = Object.entries(CL.EMBLEMS)
       .map(([k, label]) => `<option value="${k}">${label}</option>`).join('');
+    $('linha-principal').innerHTML = Object.entries(ST.LINES)
+      .map(([k, def]) => `<button type="button" data-line="${k}" aria-pressed="false">${def.label}</button>`).join('');
+    $('efeito-taxonomia').innerHTML = Object.entries(ST.EFFECTS)
+      .map(([k, def]) => `<button type="button" data-effect-tax="${k}" aria-pressed="false">${def.label}</button>`).join('');
+    $('linha-secundaria').innerHTML = '<option value="">Nenhum</option>' +
+      Object.entries(ST.LINES).map(([k, def]) =>
+        `<option value="${k}">${def.label}</option>`).join('');
+    $('parte-guiada').innerHTML = Object.entries(CL.PARTS)
+      .map(([k, label]) => `<option value="${k}">${label}</option>`).join('');
+    $('parte-guiada').value = 'visor';
+    const temasParte = '<option value="geral">Tema geral</option>' +
+      Object.entries(ST.LINES).map(([k, def]) =>
+        `<option value="${k}">${def.label}</option>`).join('');
     $('partes-rolagem').innerHTML = Object.entries(CL.PARTS)
       .map(([k, label]) => `<div class="parte-item" data-parte-item="${k}">
         <strong>${label}</strong>
         <span class="variante" data-variante="${k}"></span>
         <span class="semente-parte" data-semente-parte="${k}"></span>
+        <label>Tema desta parte
+          <select data-tema-parte="${k}">${temasParte}</select>
+        </label>
         <span class="acoes-parte">
           <button type="button" data-rolar="${k}">🎲 Rolar</button>
           <label><input type="checkbox" data-trava="${k}"> Travar</label>
@@ -86,13 +115,13 @@
   }
 
   function snapshotHistorico() {
-    estado.undo.push({ layer1: estado.layer1.slice(), layer2: estado.layer2.slice() });
+    estado.undo.push({ layer1: estado.layer1.slice(), layer2: estado.layer2.slice(), capa: estado.capaLayer.slice() });
     if (estado.undo.length > 60) estado.undo.shift();
     estado.redo = [];
   }
 
-  function gerar() {
-    snapshotHistorico();
+  function gerar(opcoes) {
+    if (!opcoes || opcoes.historico !== false) snapshotHistorico();
     const resultado = $('preset').value === 'simbionte'
       ? S.generateSymbiontLayers({
           seed: $('semente').value, phase: 0.12,
@@ -112,9 +141,14 @@
     const comClasse = $('preset').value === 'simbionte'
       ? resultado
       : CL.paintClassLayers(resultado, designClasseAtual());
-    estado.layer1 = comClasse.layer1;
-    estado.layer2 = comClasse.layer2;
+    // Efeito visível no clássico: pontos focais na cor de acento assumem
+    // a cor do tema (antes trocar o efeito não mudava nenhum pixel).
+    const efeitoL1 = FX.applyEffectToLayer(comClasse.layer1, $('cor-acento').value, visualAtual());
+    const efeitoL2 = FX.applyEffectToLayer(comClasse.layer2, $('cor-acento').value, visualAtual());
+    estado.layer1 = efeitoL1.data;
+    estado.layer2 = efeitoL2.data;
     estado.icons = comClasse.icons;
+    estado.capaLayer = CL.capeTexture(designClasseAtual()).data.slice();
     atualizarAvancado();
     atualizarPartesUI();
     desenharTudo();
@@ -122,31 +156,73 @@
   }
 
   function desenharEditor() {
-    const img = new ImageData(new Uint8ClampedArray(dadosLayer(estado.layer)), C.WIDTH, C.HEIGHT);
-    ectx.putImageData(img, 0, 0);
-    desenharGuias();
-    posicionarGuias();
-  }
-
-  function desenharGuias() {
-    gctx.clearRect(0, 0, C.WIDTH, C.HEIGHT);
-    if (!$('mostrar-guias').checked) return;
-    const cores = { head: '#22d3ee', headOverlay: '#67e8f9', body: '#facc15', arm: '#4ade80', leg: '#fb923c' };
-    for (const f of C.ALL_FACES) {
-      gctx.strokeStyle = cores[f.box];
-      gctx.lineWidth = 0.12;
-      gctx.strokeRect(f.x + 0.06, f.y + 0.06, f.w - 0.12, f.h - 0.12);
+    const view = estado.editorView;
+    const w = editor.width, h = editor.height;
+    ectx.clearRect(0, 0, w, h);
+    const desenharLayer = (dados, alpha) => {
+      ectx.globalAlpha = alpha;
+      for (let y = 0; y < C.HEIGHT; y++) for (let x = 0; x < C.WIDTH; x++) {
+        const [r, g, b, a] = C.getPixel(dados, x, y);
+        if (a === 0) continue;
+        const pos = FH.pixelToScreen(view, x, y);
+        ectx.fillStyle = `rgba(${r},${g},${b},${a / 255})`;
+        ectx.fillRect(pos.x, pos.y, pos.size, pos.size);
+      }
+      ectx.globalAlpha = 1;
+    };
+    // Ghost da outra layer por baixo, layer atual por cima.
+    const ghostAlpha = Number($('ghost-opacidade').value) / 100;
+    if (ghostAlpha > 0 && estado.layer !== 'capa') {
+      desenharLayer(dadosLayer(estado.layer === 1 ? 2 : 1), ghostAlpha);
+    }
+    desenharLayer(dadosLayer(estado.layer),
+      Number($('layer-opacidade').value) / 100);
+    // Grade de 1 pixel.
+    if ($('mostrar-grade').checked && view.zoom >= 6) {
+      ectx.strokeStyle = 'rgba(148,197,255,.22)';
+      ectx.lineWidth = 1;
+      ectx.beginPath();
+      for (let x = 0; x <= C.WIDTH; x++) {
+        const px = view.panX + x * view.zoom;
+        ectx.moveTo(px + .5, view.panY); ectx.lineTo(px + .5, view.panY + C.HEIGHT * view.zoom);
+      }
+      for (let y = 0; y <= C.HEIGHT; y++) {
+        const py = view.panY + y * view.zoom;
+        ectx.moveTo(view.panX, py + .5); ectx.lineTo(view.panX + C.WIDTH * view.zoom, py + .5);
+      }
+      ectx.stroke();
+    }
+    // Guias UV nomeadas por peça/face.
+    if ($('mostrar-guias').checked && estado.layer !== 'capa') {
+      const cores = { head: '#22d3ee', headOverlay: '#67e8f9', body: '#facc15', arm: '#4ade80', leg: '#fb923c' };
+      ectx.font = '600 11px system-ui, sans-serif';
+      for (const f of C.ALL_FACES) {
+        const x = view.panX + f.x * view.zoom, y = view.panY + f.y * view.zoom;
+        ectx.strokeStyle = cores[f.box];
+        ectx.lineWidth = 1.5;
+        ectx.strokeRect(x + .75, y + .75, f.w * view.zoom - 1.5, f.h * view.zoom - 1.5);
+        if (view.zoom >= 9 && f.w * view.zoom >= 44) {
+          const rotulo = f.label;
+          const tw = ectx.measureText(rotulo).width + 6;
+          ectx.fillStyle = 'rgba(2,8,20,.82)';
+          ectx.fillRect(x + 2, y + 2, Math.min(tw, f.w * view.zoom - 4), 15);
+          ectx.fillStyle = cores[f.box];
+          ectx.fillText(rotulo, x + 5, y + 13, f.w * view.zoom - 8);
+        }
+      }
+    }
+    // Seleção retangular.
+    if (estado.selecao) {
+      const r = estado.selecao;
+      ectx.strokeStyle = '#f472b6';
+      ectx.lineWidth = 2;
+      ectx.setLineDash([6, 4]);
+      ectx.strokeRect(view.panX + r.x * view.zoom, view.panY + r.y * view.zoom,
+        r.w * view.zoom, r.h * view.zoom);
+      ectx.setLineDash([]);
     }
   }
-
-  function posicionarGuias() {
-    const palco = editor.parentElement.getBoundingClientRect();
-    const rect = editor.getBoundingClientRect();
-    guias.style.left = (rect.left - palco.left + editor.parentElement.scrollLeft) + 'px';
-    guias.style.top = (rect.top - palco.top + editor.parentElement.scrollTop) + 'px';
-    guias.style.width = rect.width + 'px';
-    guias.style.height = rect.height + 'px';
-  }
+  function posicionarGuias() { desenharEditor(); }
 
   // Copia uma face UV para o preview, com espelhamento opcional (lado esquerdo).
   function copiarFace(destino, dados, box, faceNome, dx, dy, espelhar) {
@@ -209,8 +285,38 @@
     return render;
   }
 
+  function renderVolumetricoCentro(fase) {
+    const canvas = $('modelo-volumetrico');
+    if (!canvas || !estado.avancado) return;
+    const atlasFase = FX.applyEffectToAtlas(
+      estado.avancado, fase == null ? 0.12 : fase, visualAtual());
+    const render = A.renderAdvanced(estado.avancado, {
+      width: canvas.width, height: canvas.height,
+      yaw: estado.vista.yaw, pitch: estado.vista.pitch, zoom: estado.vista.zoom,
+      background: [10, 19, 34, 255], atlas: atlasFase, capePhase: 0.18,
+      effects: estado.animacaoPausada || estado.modoRender === 'vanilla'
+        ? Object.assign({}, efeitosAtuais(), { time: 1.35 }) : null
+    });
+    canvas.getContext('2d').putImageData(
+      new ImageData(render.data, render.width, render.height), 0, 0);
+    $('legenda-volumetrico-centro').textContent =
+      'Volumétrico / Robótico (Meka) · ' + SC.formatSize(estado.avancado.bounds.size) +
+      ' · ' + estado.avancado.recipe.modules.length + ' módulos · mesma escala do clássico';
+  }
+  function definirVistaModelo(modo) {
+    estado.vistaModelo = ST.normalizeViewMode(modo);
+    const perfil = ST.VIEW_MODES[estado.vistaModelo];
+    $('modelos-centro').dataset.vistaModeloAtual = estado.vistaModelo;
+    $('figura-classico').hidden = !perfil.showsClassic;
+    $('figura-volumetrico').hidden = !perfil.showsVolumetric;
+    document.querySelectorAll('[data-vista-modelo]').forEach(botao =>
+      botao.setAttribute('aria-pressed',
+        String(botao.dataset.vistaModelo === estado.vistaModelo)));
+    desenharModelo();
+  }
   function desenharModelo() {
     renderizarEm($('modelo-3d'), estado.layer1, estado.layer2);
+    renderVolumetricoCentro();
     desenharComparacao();
     desenharAvancado();
   }
@@ -307,11 +413,36 @@
     });
     atualizarOutputsCapa();
   }
+  function atualizarTaxonomiaUI() {
+    const taxonomy = estado.classeState.taxonomy;
+    document.querySelectorAll('[data-line]').forEach(botao =>
+      botao.setAttribute('aria-pressed', String(botao.dataset.line === taxonomy.line)));
+    $('subestilo').innerHTML = ST.compatibleSubstyles(taxonomy.line)
+      .map(k => `<button type="button" data-substyle="${k}" aria-pressed="${k === taxonomy.substyle}">${ST.SUBSTYLES[k].label}</button>`).join('');
+    $('subestilo-descricao').textContent = ST.SUBSTYLES[taxonomy.substyle].descricao;
+    document.querySelectorAll('[data-effect-tax]').forEach(botao =>
+      botao.setAttribute('aria-pressed', String(botao.dataset.effectTax === taxonomy.effect)));
+    $('efeito-descricao').textContent = ST.EFFECTS[taxonomy.effect].descricao;
+    $('criatividade').value = taxonomy.creativity;
+    $('criatividade-valor').textContent = taxonomy.creativity + '%';
+    $('linha-secundaria').value = taxonomy.secondaryLine || '';
+    $('peso-secundario').value = taxonomy.secondaryWeight;
+    $('peso-secundario-valor').textContent = taxonomy.secondaryWeight + '%';
+    const parte = $('parte-guiada').value || 'visor';
+    $('parte-guiada-atual').textContent = CL.PARTS[parte] + ' atual: “' +
+      designClasseAtual().parts[parte].label + '”. Rolar troca para outra silhueta do tema.';
+  }
   function atualizarClasseUI() {
     const design = designClasseAtual();
-    $('classe-descricao').textContent = design.descricao +
+    $('classe-descricao').textContent = design.lineLabel + ' → ' + design.substyleLabel +
+      ' → ' + ST.EFFECTS[design.effect].label + '. ' + design.descricao +
       ' Materiais: ' + design.materiais + '. Peso: ' + design.peso + '.';
     $('classe-tags').innerHTML = design.tags.map(tag => `<span>${tag}</span>`).join('');
+    const paleta = [design.colors.primary, design.colors.secondary, design.colors.accent,
+      $('capa-cor-externa').value, $('capa-cor-interna').value, '#f8fafc', '#020617'];
+    $('paleta-tema').innerHTML = [...new Set(paleta)].map(cor =>
+      `<button type="button" data-cor-tema="${cor}" style="background:${cor}" aria-label="Usar cor ${cor}"></button>`).join('');
+    atualizarTaxonomiaUI();
   }
   function atualizarPartesUI() {
     const design = designClasseAtual();
@@ -324,20 +455,26 @@
       if (semente) semente.textContent = 'semente: ' + design.parts[parte].seed;
       if (trava) trava.checked = design.parts[parte].locked;
       if (botao) botao.disabled = design.parts[parte].locked;
+      const tema = document.querySelector(`[data-tema-parte="${parte}"]`);
+      if (tema) tema.value = design.parts[parte].theme || 'geral';
     }
     atualizarClasseUI();
   }
-  function aplicarClasse(classId) {
-    const def = CL.classDef(classId);
-    estado.classeState = CL.createDesignState(classId, $('semente').value || 'vexanium-1');
+  function aplicarClasse(classId, taxonomyPatch) {
+    const taxonomy = taxonomyPatch
+      ? ST.normalizeTaxonomy(taxonomyPatch)
+      : ST.taxonomyForLine(Object.keys(ST.LINES).find(k => ST.LINES[k].classId === classId) || 'evangeline');
+    const def = CL.classDef(taxonomy.classId);
+    estado.classeState = CL.createDesignState(taxonomy.classId,
+      $('semente').value || 'vexanium-1', null, taxonomy);
     $('classe').value = estado.classeState.classId;
     $('cor-primaria').value = def.primary;
     $('cor-secundaria').value = def.secondary;
     $('cor-acento').value = def.accent;
     $('cor-pincel').value = def.accent;
     $('estilo').value = def.style;
-    $('tema-efeito').value = def.theme;
-    $('espessura').value = def.thickness;
+    $('tema-efeito').value = ST.EFFECTS[taxonomy.effect].theme;
+    $('espessura').value = designClasseAtual().thickness;
     document.querySelectorAll('[data-modulo]').forEach(input => {
       input.checked = def.modules.includes(input.dataset.modulo);
     });
@@ -354,9 +491,12 @@
     }
     estado.classeState = resultado.state;
     gerar();
-    $('rolagem-status').textContent =
-      CL.PARTS[parte] + ': “' + antes + '” → “' +
-      designClasseAtual().parts[parte].label + '”. As outras partes não mudaram.';
+    const depois = designClasseAtual().parts[parte].label;
+    const mensagem = CL.PARTS[parte] + ': “' + antes + '” → “' + depois +
+      '”. As outras partes não mudaram.';
+    $('rolagem-status').textContent = mensagem;
+    $('parte-guiada-atual').textContent = mensagem;
+    status(mensagem);
   }
 
   function atualizarAvancado() {
@@ -391,7 +531,7 @@
     const presetClassico = C.PRESETS[$('preset').value];
     $('estado-modelo').textContent =
       `Modelo atual: clássico “${presetClassico ? presetClassico.label : $('preset').value}” · ` +
-      `volumétrico “${d.presetLabel}” (${SC.formatSize(d.bounds.size)}) · classe ${d.classDesign ? d.classDesign.classLabel : '—'} · semente “${d.seed}” · modo ${RM.modeProfile(estado.modoRender).label}.`;
+      `volumétrico “${d.presetLabel}” (${SC.formatSize(d.bounds.size)}) · ${d.classDesign ? d.classDesign.lineLabel + ' → ' + d.classDesign.substyleLabel + ' → ' + ST.EFFECTS[d.classDesign.effect].label : 'sem taxonomia'} · semente “${d.seed}” · modo ${RM.modeProfile(estado.modoRender).label}.`;
     return d;
   }
 
@@ -495,6 +635,7 @@
       // gabarito — sem geometria extra, sem partículas, sem pulso.
       // O design (preset/cores/semente/módulos/tema) não é regenerado.
       pararAnimacaoSimbionte();
+      renderVolumetricoCentro();
       renderizarEm($('avancado-modelo'), estado.layer1, estado.layer2);
       desenharMedidorEscala();
       const atlasVanilla = $('avancado-atlas');
@@ -518,6 +659,7 @@
     });
     canvas.getContext('2d').putImageData(
       new ImageData(render.data, render.width, render.height), 0, 0);
+    renderVolumetricoCentro();
     desenharMedidorEscala();
     const atlas = $('avancado-atlas');
     atlas.getContext('2d').putImageData(new ImageData(
@@ -671,6 +813,7 @@
       if (visual.theme !== 'nenhum') {
         desenharParticulas(ctxCapa, canvas.width, canvas.height, tempo, efeitos, 1);
       }
+      renderVolumetricoCentro(fase);
       desenharItens(fase, tempo);
       return;
     }
@@ -691,6 +834,7 @@
     if (visual.theme !== 'nenhum') {
       desenharParticulas(ctx, canvas.width, canvas.height, tempo, efeitos, 1);
     }
+    renderVolumetricoCentro(fase);
     desenharItens(fase, tempo);
   }
   function pararAnimacaoSimbionte() {
@@ -794,14 +938,21 @@
     estado.layer = n;
     $('layer-1').setAttribute('aria-pressed', String(n === 1));
     $('layer-2').setAttribute('aria-pressed', String(n === 2));
+    $('layer-capa').setAttribute('aria-pressed', String(n === 'capa'));
     desenharEditor();
   }
 
   function posicaoPixel(evento) {
     const rect = editor.getBoundingClientRect();
-    const x = Math.floor((evento.clientX - rect.left) / rect.width * C.WIDTH);
-    const y = Math.floor((evento.clientY - rect.top) / rect.height * C.HEIGHT);
-    return { x, y, dentro: x >= 0 && y >= 0 && x < C.WIDTH && y < C.HEIGHT };
+    const sx = (evento.clientX - rect.left) / rect.width * editor.width;
+    const sy = (evento.clientY - rect.top) / rect.height * editor.height;
+    return Object.assign(FH.screenToPixel(estado.editorView, sx, sy), { sx, sy });
+  }
+  function atualizarSelecaoStatus() {
+    $('selecao-status').textContent = estado.selecao
+      ? `Seleção ${estado.selecao.w}×${estado.selecao.h} em (${estado.selecao.x}, ${estado.selecao.y}). ` +
+        'Arraste dentro dela para mover, ou use Copiar/Apagar.'
+      : 'Use “Selecionar área” e arraste no canvas central.';
   }
 
   function preencher(dados, x, y, corHex) {
@@ -822,31 +973,130 @@
   }
 
   let pintando = false;
+  let ultimoPixel = null;
   function aplicarFerramenta(evento, inicio) {
     const { x, y, dentro } = posicaoPixel(evento);
     if (!dentro) return;
-    const face = C.faceAt(x, y);
-    $('posicao').textContent = `Pixel (${x}, ${y}) · ${face ? face.label : 'fora das faces UV'}`;
+    const face = estado.layer === 'capa' ? null : C.faceAt(x, y);
+    $('posicao').textContent = estado.layer === 'capa'
+      ? `Pixel (${x}, ${y}) · textura da capa 64×32`
+      : `Pixel (${x}, ${y}) · ${face ? face.label : 'fora das faces UV'}`;
     if (!pintando && !inicio) return;
+    if (estado.tool === 'pan') {
+      if (inicio) estado.panInicio = { sx: posicaoPixel(evento).sx, sy: posicaoPixel(evento).sy,
+        panX: estado.editorView.panX, panY: estado.editorView.panY };
+      else if (estado.panInicio) {
+        const atual = posicaoPixel(evento);
+        estado.editorView.panX = Math.round(estado.panInicio.panX + atual.sx - estado.panInicio.sx);
+        estado.editorView.panY = Math.round(estado.panInicio.panY + atual.sy - estado.panInicio.sy);
+        desenharEditor();
+      }
+      return;
+    }
+    if (estado.tool === 'select') {
+      if (inicio) {
+        const dentroSelecao = estado.selecao &&
+          x >= estado.selecao.x && x < estado.selecao.x + estado.selecao.w &&
+          y >= estado.selecao.y && y < estado.selecao.y + estado.selecao.h;
+        if (dentroSelecao) {
+          estado.selecaoArrastando = { dx: x - estado.selecao.x, dy: y - estado.selecao.y,
+            origem: Object.assign({}, estado.selecao), snapshotFeito: false };
+        } else {
+          estado.selecaoInicio = { x, y };
+          estado.selecao = { x, y, w: 1, h: 1 };
+        }
+      } else if (estado.selecaoArrastando) {
+        const arrasto = estado.selecaoArrastando;
+        if (!arrasto.snapshotFeito) { snapshotHistorico(); arrasto.snapshotFeito = true; }
+        // Move a partir da origem guardada: desfaz o passo anterior
+        // restaurando do histórico seria caro; em vez disso move por delta.
+        const destinoX = x - arrasto.dx, destinoY = y - arrasto.dy;
+        if (destinoX !== estado.selecao.x || destinoY !== estado.selecao.y) {
+          const resultado = FH.moveSelection(dadosLayer(estado.layer),
+            estado.selecao, destinoX, destinoY, false);
+          estado.selecao = resultado.rect;
+          desenharTudo();
+        }
+      } else if (estado.selecaoInicio) {
+        estado.selecao = FH.normalizeRect(estado.selecaoInicio, { x, y });
+        desenharEditor();
+      }
+      atualizarSelecaoStatus();
+      return;
+    }
     const dados = dadosLayer(estado.layer);
+    const cor = $('cor-pincel').value;
     if (estado.tool === 'picker') {
-      const [r, g, b, a] = C.getPixel(dados, x, y);
-      if (a > 0) { $('cor-pincel').value = C.rgbToHex(r, g, b); status('Cor capturada: ' + C.rgbToHex(r, g, b)); }
+      const r = FH.applyTool(dados, 'picker', x, y, cor, estado.espelhar);
+      if (r.picked) {
+        $('cor-pincel').value = r.picked;
+        $('mao-livre-status').textContent = 'Cor capturada: ' + r.picked;
+      }
+      return;
+    }
+    if (estado.tool === 'line' || estado.tool === 'rect') {
+      if (inicio) estado.formaInicio = { x, y };
       return;
     }
     if (inicio) snapshotHistorico();
-    if (estado.tool === 'pencil') C.setPixel(dados, x, y, $('cor-pincel').value);
-    else if (estado.tool === 'eraser') {
-      const i = (y * C.WIDTH + x) * 4;
-      dados[i + 3] = 0;
-    } else if (estado.tool === 'fill' && inicio) preencher(dados, x, y, $('cor-pincel').value);
+    // Arrasto rápido interpola os pontos: nenhum buraco na linha pintada.
+    const pontos = (!inicio && ultimoPixel)
+      ? FH.pointsBetween(ultimoPixel, { x, y }) : [{ x, y }];
+    let mudados = 0;
+    for (const ponto of pontos) {
+      mudados += FH.applyTool(dados, estado.tool, ponto.x, ponto.y, cor, estado.espelhar).changed;
+    }
+    ultimoPixel = { x, y };
+    if (mudados > 0) {
+      $('mao-livre-status').textContent =
+        'Pintado em (' + x + ', ' + y + ') na ' +
+        (estado.layer === 'capa' ? 'capa' : 'layer ' + estado.layer) +
+        '. O modelo no centro já atualizou.';
+    }
     desenharTudo();
   }
-
-  editor.addEventListener('pointerdown', e => { pintando = true; editor.setPointerCapture(e.pointerId); aplicarFerramenta(e, true); });
+  function comecarPintura(e) {
+    e.preventDefault();
+    pintando = true;
+    ultimoPixel = null;
+    // setPointerCapture pode lançar em alguns webviews; isso nunca pode
+    // impedir a pintura (era um caminho de falha silenciosa do clique).
+    try { editor.setPointerCapture(e.pointerId); } catch (_) { /* segue sem captura */ }
+    aplicarFerramenta(e, true);
+  }
+  function terminarPintura(e) {
+    if (estado.tool === 'select') {
+      estado.selecaoInicio = null;
+      estado.selecaoArrastando = null;
+      atualizarSelecaoStatus();
+      desenharEditor();
+    }
+    estado.panInicio = null;
+    if ((estado.tool === 'line' || estado.tool === 'rect') && estado.formaInicio) {
+      const fim = posicaoPixel(e);
+      if (fim.dentro) {
+        snapshotHistorico();
+        const dados = dadosLayer(estado.layer);
+        const mudados = FH.drawShape(dados, estado.tool, estado.formaInicio, fim,
+          $('cor-pincel').value, estado.espelhar);
+        $('mao-livre-status').textContent =
+          (estado.tool === 'line' ? 'Linha' : 'Retângulo') + ' desenhado: ' +
+          mudados + ' pixels. O modelo no centro já atualizou.';
+        desenharTudo();
+      }
+      estado.formaInicio = null;
+    }
+    pintando = false;
+    ultimoPixel = null;
+  }
+  editor.addEventListener('pointerdown', comecarPintura);
   editor.addEventListener('pointermove', e => aplicarFerramenta(e, false));
-  editor.addEventListener('pointerup', () => { pintando = false; });
-  editor.addEventListener('pointerleave', () => { pintando = false; });
+  editor.addEventListener('pointerup', terminarPintura);
+  editor.addEventListener('pointercancel', () => { pintando = false; ultimoPixel = null; });
+  // Fallback de mouse para ambientes sem Pointer Events completos.
+  editor.addEventListener('mousedown', e => { if (!window.PointerEvent) comecarPintura(e); });
+  editor.addEventListener('mousemove', e => { if (!window.PointerEvent) aplicarFerramenta(e, false); });
+  editor.addEventListener('mouseup', e => { if (!window.PointerEvent) terminarPintura(e); });
 
   document.querySelectorAll('[data-tool]').forEach(botao => {
     botao.addEventListener('click', () => {
@@ -859,15 +1109,15 @@
   $('btn-desfazer').addEventListener('click', () => {
     const anterior = estado.undo.pop();
     if (!anterior) return;
-    estado.redo.push({ layer1: estado.layer1.slice(), layer2: estado.layer2.slice() });
-    estado.layer1 = anterior.layer1; estado.layer2 = anterior.layer2;
+    estado.redo.push({ layer1: estado.layer1.slice(), layer2: estado.layer2.slice(), capa: estado.capaLayer.slice() });
+    estado.layer1 = anterior.layer1; estado.layer2 = anterior.layer2; estado.capaLayer = anterior.capa || estado.capaLayer;
     desenharTudo();
   });
   $('btn-refazer').addEventListener('click', () => {
     const proximo = estado.redo.pop();
     if (!proximo) return;
-    estado.undo.push({ layer1: estado.layer1.slice(), layer2: estado.layer2.slice() });
-    estado.layer1 = proximo.layer1; estado.layer2 = proximo.layer2;
+    estado.undo.push({ layer1: estado.layer1.slice(), layer2: estado.layer2.slice(), capa: estado.capaLayer.slice() });
+    estado.layer1 = proximo.layer1; estado.layer2 = proximo.layer2; estado.capaLayer = proximo.capa || estado.capaLayer;
     desenharTudo();
   });
   document.addEventListener('keydown', e => {
@@ -877,32 +1127,169 @@
     }
   });
 
-  $('zoom').addEventListener('input', e => {
-    document.documentElement.style.setProperty('--zoom', e.target.value + 'px');
-    requestAnimationFrame(posicionarGuias);
+  function aplicarZoomEditor(novoZoom) {
+    estado.editorView.zoom = Math.max(4, Math.min(32, Math.round(novoZoom)));
+    estado.editorView.panX = Math.round((editor.width - C.WIDTH * estado.editorView.zoom) / 2);
+    estado.editorView.panY = Math.round((editor.height - C.HEIGHT * estado.editorView.zoom) / 2);
+    $('zoom').value = estado.editorView.zoom;
+    desenharEditor();
+  }
+  $('zoom').addEventListener('input', e => aplicarZoomEditor(Number(e.target.value)));
+  $('zoom-mais').addEventListener('click', () => aplicarZoomEditor(estado.editorView.zoom + 2));
+  $('zoom-menos').addEventListener('click', () => aplicarZoomEditor(estado.editorView.zoom - 2));
+  $('zoom-ajustar').addEventListener('click', () => aplicarZoomEditor(16));
+  editor.addEventListener('wheel', e => {
+    e.preventDefault();
+    const pos = posicaoPixel(e);
+    estado.editorView = FH.zoomAt(estado.editorView, pos.sx, pos.sy, e.deltaY < 0 ? 1.15 : 0.87);
+    $('zoom').value = Math.min(32, estado.editorView.zoom);
+    desenharEditor();
+  }, { passive: false });
+  $('mostrar-guias').addEventListener('change', desenharEditor);
+  $('mostrar-grade').addEventListener('change', desenharEditor);
+  $('ghost-opacidade').addEventListener('input', e => {
+    $('ghost-valor').textContent = e.target.value + '%';
+    desenharEditor();
   });
-  $('mostrar-guias').addEventListener('change', desenharGuias);
-  window.addEventListener('resize', posicionarGuias);
-  editor.parentElement.addEventListener('scroll', posicionarGuias);
+  $('layer-opacidade').addEventListener('input', e => {
+    $('layer-opacidade-valor').textContent = e.target.value + '%';
+    desenharEditor();
+  });
+  // Seleção: copiar / apagar / limpar / mover pelo botão.
+  $('btn-selecao-copiar').addEventListener('click', () => {
+    if (!estado.selecao) { $('selecao-status').textContent = 'Selecione uma área primeiro.'; return; }
+    estado.clipboardSelecao = FH.extractSelection(dadosLayer(estado.layer), estado.selecao);
+    snapshotHistorico();
+    const destino = { x: Math.min(C.WIDTH - estado.selecao.w, estado.selecao.x + 4),
+                      y: Math.min(C.HEIGHT - estado.selecao.h, estado.selecao.y + 2) };
+    FH.pasteSelection(dadosLayer(estado.layer), estado.clipboardSelecao, destino.x, destino.y);
+    estado.selecao = { x: destino.x, y: destino.y, w: estado.selecao.w, h: estado.selecao.h };
+    atualizarSelecaoStatus();
+    $('mao-livre-status').textContent = 'Seleção copiada para (' + destino.x + ', ' + destino.y + '). Original preservado.';
+    desenharTudo();
+  });
+  $('btn-selecao-apagar').addEventListener('click', () => {
+    if (!estado.selecao) { $('selecao-status').textContent = 'Selecione uma área primeiro.'; return; }
+    snapshotHistorico();
+    const apagados = FH.deleteSelection(dadosLayer(estado.layer), estado.selecao);
+    $('mao-livre-status').textContent = 'Seleção apagada: ' + apagados + ' pixels. Desfazer restaura.';
+    desenharTudo();
+  });
+  $('btn-selecao-limpar').addEventListener('click', () => {
+    estado.selecao = null;
+    atualizarSelecaoStatus();
+    desenharEditor();
+  });
+  $('btn-selecao-mover').addEventListener('click', () => {
+    estado.tool = 'select';
+    document.querySelectorAll('[data-tool]').forEach(b =>
+      b.setAttribute('aria-pressed', String(b.dataset.tool === 'select')));
+    $('selecao-status').textContent = estado.selecao
+      ? 'Arraste dentro da seleção no canvas para mover.'
+      : 'Selecione uma área e depois arraste dentro dela para mover.';
+  });
+  // Limpeza de sujeira visual.
+  $('limpeza-limiar').addEventListener('input', e => {
+    $('limpeza-limiar-valor').textContent = 'ilhas até ' + e.target.value + ' px';
+  });
+  $('limpeza-cores').addEventListener('input', e => {
+    $('limpeza-cores-valor').textContent = e.target.value + ' cores';
+  });
+  function limparSujeira(rotulo, executar) {
+    snapshotHistorico();
+    const antes = FH.countColors(dadosLayer(estado.layer));
+    const resultado = executar(dadosLayer(estado.layer));
+    const mudados = typeof resultado === 'number' ? resultado : resultado.changed;
+    const depois = FH.countColors(dadosLayer(estado.layer));
+    $('limpeza-status').textContent = rotulo + ': ' + mudados +
+      ' pixels alterados · cores ' + antes + ' → ' + depois +
+      ' na ' + (estado.layer === 'capa' ? 'capa' : 'layer ' + estado.layer) +
+      '. Desfazer restaura.';
+    desenharTudo();
+  }
+  $('btn-limpar-cor').addEventListener('click', () =>
+    limparSujeira('Apagar cor do pincel', dados => FH.eraseColor(dados, $('cor-pincel').value, 12)));
+  $('btn-limpar-ilhas').addEventListener('click', () =>
+    limparSujeira('Ilhas isoladas apagadas', dados =>
+      FH.eraseIslands(dados, Number($('limpeza-limiar').value))));
+  $('btn-limpar-ruido').addEventListener('click', () =>
+    limparSujeira('Ruído removido', dados =>
+      FH.removeNoise(dados, 180 + Number($('limpeza-limiar').value) * 30)));
+  $('btn-limpar-contorno').addEventListener('click', () =>
+    limparSujeira('Contorno suavizado', dados => FH.smoothOutline(dados)));
+  $('btn-limpar-paleta').addEventListener('click', () =>
+    limparSujeira('Paleta reduzida', dados =>
+      FH.reduceColors(dados, Number($('limpeza-cores').value))));
+  $('btn-limpar-mascara').addEventListener('click', () =>
+    limparSujeira('Fora da máscara UV apagado', dados => estado.layer === 'capa'
+      ? 0 : FH.clearOutsideMask(dados, C.usedMask(estado.layer))));
 
+  // Todo controle guiado precisa mudar algo visível no centro na hora:
+  // regenera clássico + volumétrico (sem poluir o histórico a cada passo).
+  let timerGuiado = null;
+  function regenerarGuiado(motivo) {
+    clearTimeout(timerGuiado);
+    timerGuiado = setTimeout(() => {
+      gerar({ historico: false });
+      status('Atualizado: ' + motivo + ' — clássico e volumétrico no centro já mostram.');
+    }, 160);
+  }
   $('preset').addEventListener('change', () => {
     aplicarPreset();
     if ($('preset').value === 'simbionte') {
       $('preset-avancado').value = 'simbionteParasita';
       aplicarPresetAvancado();
-      desenharAvancado();
     }
+    gerar({ historico: false });
+    status('Material/preset aplicado e regenerado no centro.');
   });
+  $('estilo').addEventListener('change', () => regenerarGuiado('estilo/padrão'));
+  for (const id of ['cor-primaria', 'cor-secundaria', 'cor-acento']) {
+    $(id).addEventListener('input', () => regenerarGuiado('cores'));
+  }
+  $('semente').addEventListener('input', () => regenerarGuiado('semente'));
   $('btn-gerar').addEventListener('click', gerar);
   $('btn-semente').addEventListener('click', () => {
     $('semente').value = 'vexanium-' + Math.floor(Math.random() * 100000);
+    gerar({ historico: false });
+    status('Nova semente sorteada e conjunto regenerado no centro.');
   });
-  $('btn-variacao').addEventListener('click', () => {
-    $('btn-semente').click();
-    gerar();
-  });
+  $('btn-variacao').addEventListener('click', () => $('btn-semente').click());
   $('layer-1').addEventListener('click', () => trocarLayer(1));
   $('layer-2').addEventListener('click', () => trocarLayer(2));
+  $('layer-capa').addEventListener('click', () => trocarLayer('capa'));
+  $('btn-espelhar').addEventListener('click', () => {
+    estado.espelhar = !estado.espelhar;
+    $('btn-espelhar').setAttribute('aria-pressed', String(estado.espelhar));
+    $('mao-livre-status').textContent = estado.espelhar
+      ? 'Espelhar ligado: pintar de um lado repete do outro.'
+      : 'Espelhar desligado.';
+  });
+  $('paleta-tema').addEventListener('click', e => {
+    const botao = e.target.closest('[data-cor-tema]');
+    if (!botao) return;
+    $('cor-pincel').value = botao.dataset.corTema;
+    estado.tool = 'pencil';
+    document.querySelectorAll('[data-tool]').forEach(b =>
+      b.setAttribute('aria-pressed', String(b.dataset.tool === 'pencil')));
+  });
+  $('btn-aplicar-base').addEventListener('click', () => {
+    estado.baseManual = {
+      id: 'manual', label: 'Desenho manual (mão livre)',
+      layer1: estado.layer1.slice(), layer2: estado.layer2.slice()
+    };
+    estado.customRef = {
+      layer1: estado.baseManual.layer1.slice(),
+      layer2: estado.baseManual.layer2.slice(), tem1: true, tem2: true
+    };
+    estado.modeloRef = estado.baseManual;
+    $('modelo-referencia').value = 'customizado';
+    desenharComparacao();
+    $('mao-livre-status').textContent =
+      'Desenho manual guardado como base do guiado. O original continua intacto; ' +
+      'no menu Comparar, “Gerar novo a partir deste modelo” cria variações a partir dele.';
+    status('Base manual aplicada sem apagar o desenho original.');
+  });
 
   $('max-cores').addEventListener('input', e => {
     $('max-cores-valor').textContent = e.target.value + ' cores';
@@ -934,11 +1321,15 @@
   $('btn-referencia').addEventListener('click', () => {
     if (!estado.reference) return;
     snapshotHistorico();
-    const { data, palette } = C.quantizeReference(
-      estado.reference, estado.layer, Number($('max-cores').value));
-    if (estado.layer === 1) estado.layer1 = data; else estado.layer2 = data;
+    const quantizada = estado.layer === 'capa'
+      ? { data: estado.reference.slice(), palette: [] }
+      : C.quantizeReference(estado.reference, estado.layer, Number($('max-cores').value));
+    const { data, palette } = quantizada;
+    if (estado.layer === 1) estado.layer1 = data;
+    else if (estado.layer === 2) estado.layer2 = data;
+    else estado.capaLayer = data;
     desenharTudo();
-    status(`Referência quantizada na layer ${estado.layer}: ${palette.length} cores, máscara UV aplicada.`);
+    status(estado.layer === 'capa' ? 'Referência aplicada na capa 64×32.' : `Referência quantizada na layer ${estado.layer}: ${palette.length} cores, máscara UV aplicada.`);
   });
 
   function canvasDe(dados, w, h) {
@@ -1007,7 +1398,7 @@
   $('exp-pack').addEventListener('click', baixarPack);
 
   // Modelo pronto 3D: arrastar gira, roda dá zoom, botões fixam a vista.
-  const canvasesModelo = [$('modelo-3d'), $('comparacao-atual'), $('comparacao-referencia'), $('avancado-classica'), $('avancado-modelo')];
+  const canvasesModelo = [$('modelo-3d'), $('modelo-volumetrico'), $('comparacao-atual'), $('comparacao-referencia'), $('avancado-classica'), $('avancado-modelo')];
   let arrastandoModelo = null;
   for (const canvasModelo of canvasesModelo) {
   canvasModelo.addEventListener('pointerdown', e => {
@@ -1042,6 +1433,9 @@
     desenharModelo();
   });
   }
+  document.querySelectorAll('[data-vista-modelo]').forEach(botao => {
+    botao.addEventListener('click', () => definirVistaModelo(botao.dataset.vistaModelo));
+  });
   document.querySelectorAll('[data-vista]').forEach(botao => {
     botao.addEventListener('click', () => {
       const vista = M.VIEWS[botao.dataset.vista];
@@ -1087,6 +1481,7 @@
       effects: efeitosAtuais(),
       name: $('nome-conjunto').value,
       classe: estado.classeState.classId,
+      taxonomia: estado.classeState.taxonomy,
       capa: estado.classeState.cape,
       partes: estado.classeState.parts
     };
@@ -1095,6 +1490,8 @@
     const perfil = RM.modeProfile(estado.modoRender);
     $('modo-vanilla').setAttribute('aria-pressed', String(estado.modoRender === 'vanilla'));
     $('modo-geckolib').setAttribute('aria-pressed', String(estado.modoRender === 'geckolib'));
+    $('modo-vanilla-rapido').setAttribute('aria-pressed', String(estado.modoRender === 'vanilla'));
+    $('modo-geckolib-rapido').setAttribute('aria-pressed', String(estado.modoRender === 'geckolib'));
     $('modo-nota').textContent = perfil.note + ' ' + perfil.gameNote;
     $('legenda-modo-atual').textContent = estado.modoRender === 'vanilla'
       ? 'Vanilla normal · mesmo design em 64×32, sem partículas nem pulso'
@@ -1130,6 +1527,12 @@
   }
   $('modo-vanilla').addEventListener('click', () => definirModoRender('vanilla'));
   $('modo-geckolib').addEventListener('click', () => definirModoRender('geckolib'));
+  $('modo-vanilla-rapido').addEventListener('click', () => definirModoRender('vanilla'));
+  $('modo-geckolib-rapido').addEventListener('click', () => definirModoRender('geckolib'));
+  // Barra de ações encostada no preview central: gerar/rolar/desfazer sem procurar menu.
+  $('btn-gerar-rapido').addEventListener('click', gerar);
+  $('btn-rolar-tudo-rapido').addEventListener('click', () => $('btn-rolar-tudo').click());
+  $('btn-desfazer-rapido').addEventListener('click', () => $('btn-desfazer').click());
   $('classe').addEventListener('change', () => {
     aplicarClasse($('classe').value);
     gerar();
@@ -1139,8 +1542,8 @@
   });
   for (const id of ['capa-ativada', 'capa-comprimento', 'capa-largura', 'capa-rasgo',
                     'capa-ondulacao', 'capa-cor-externa', 'capa-cor-interna', 'capa-emblema']) {
-    $(id).addEventListener('input', () => { lerCapaUI(); atualizarAvancado(); desenharAvancado(); });
-    $(id).addEventListener('change', () => { lerCapaUI(); gerar(); });
+    $(id).addEventListener('input', () => { lerCapaUI(); regenerarGuiado('capa'); });
+    $(id).addEventListener('change', () => { lerCapaUI(); gerar({ historico: false }); });
   }
   document.querySelectorAll('[data-rolar]').forEach(botao => {
     botao.addEventListener('click', () => rolarParteUI(botao.dataset.rolar));
@@ -1181,12 +1584,25 @@
     avancadoStatus('Simbionte Parasita aplicado: maw, costelas, tentáculos, núcleo pulsante, almas e aura negra no preview.');
   });
   for (const id of ['pulso-velocidade', 'pulso-intensidade', 'aura-intensidade', 'almas-intensidade']) {
-    $(id).addEventListener('input', () => { atualizarAvancado(); desenharAvancado(); });
+    $(id).addEventListener('input', () => {
+      atualizarAvancado(); desenharAvancado(); renderVolumetricoCentro();
+    });
   }
-  $('tema-efeito').addEventListener('change', () => { atualizarAvancado(); desenharAvancado(); });
+  $('tema-efeito').addEventListener('change', () => {
+    const efeito = Object.keys(ST.EFFECTS).find(k =>
+      ST.EFFECTS[k].theme === $('tema-efeito').value);
+    if (efeito) {
+      estado.classeState = CL.setTaxonomy(estado.classeState, { effect: efeito });
+      atualizarTaxonomiaUI();
+    }
+    gerar({ historico: false });
+    status('Efeito aplicado nos pontos focais do clássico e do volumétrico.');
+  });
   for (const id of ['contorno', 'limpeza-visual']) {
-    $(id).addEventListener('input', () => { atualizarAvancado(); desenharAvancado(); });
-    $(id).addEventListener('change', () => gerar());
+    $(id).addEventListener('input', () => {
+      atualizarOutputsEfeitos();
+      regenerarGuiado(id === 'contorno' ? 'contorno' : 'limpeza visual');
+    });
   }
   $('btn-pausar-animacao').addEventListener('click', () => {
     estado.animacaoPausada = !estado.animacaoPausada;
@@ -1206,16 +1622,21 @@
     gerar();
     avancadoStatus('Preset volumétrico aplicado: ' + estado.avancado.presetLabel + '.');
   });
-  $('espessura').addEventListener('input', () => { atualizarAvancado(); desenharAvancado(); });
+  $('espessura').addEventListener('input', () => {
+    atualizarAvancado(); desenharModelo();
+    avancadoStatus('Espessura ' + $('espessura-valor').textContent +
+      ' — veja o volumétrico no centro, ao lado do clássico.');
+  });
   $('mostrar-gabarito').addEventListener('change', desenharMedidorEscala);
-  $('modulos-avancados').addEventListener('change', () => { atualizarAvancado(); desenharAvancado(); });
-  for (const id of ['cor-primaria', 'cor-secundaria', 'cor-acento', 'estilo', 'semente']) {
-    $(id).addEventListener('input', () => { atualizarAvancado(); desenharAvancado(); });
-    $(id).addEventListener('change', () => { atualizarAvancado(); desenharAvancado(); });
-  }
+  $('modulos-avancados').addEventListener('change', e => {
+    atualizarAvancado(); desenharModelo();
+    avancadoStatus('Módulo ' + (A.MODULES[e.target.dataset.modulo] || '') +
+      (e.target.checked ? ' ligado' : ' desligado') +
+      ' — volumétrico no centro: ' + estado.avancado.cuboids.length + ' cuboides, ' +
+      SC.formatSize(estado.avancado.bounds.size) + '.');
+  });
   $('btn-variacao-avancada').addEventListener('click', () => {
     $('btn-semente').click();
-    gerar();
     avancadoStatus('Nova variação volumétrica gerada com a semente “' + estado.avancado.seed + '”.');
   });
   $('btn-aplicar-vanilla').addEventListener('click', () => {
@@ -1347,8 +1768,7 @@
     nomeAvancado('particulas_efeito.json')));
 
   $('exp-capa-png').addEventListener('click', () => {
-    const textura = CL.capeTexture(designClasseAtual());
-    baixarPng(textura.data, textura.width, textura.height, plano().slug + '_capa_64x32.png');
+    baixarPng(estado.capaLayer, 64, 32, plano().slug + '_capa_64x32.png');
     avancadoStatus('Capa PNG 64×32 exportada. ' + CL.CAPE_NOTE);
   });
   $('exp-capa-glowmask').addEventListener('click', () => {
@@ -1494,14 +1914,128 @@
   });
 
 
+  // ---- Estúdio com menus: uma área por vez, estado preservado ----
+  function ativarArea(areaId, focar) {
+    estado.menu = ST.activateArea(estado.menu, areaId);
+    document.querySelectorAll('[data-area]').forEach(secao => {
+      const ativa = secao.dataset.area === estado.menu.activeArea;
+      secao.hidden = !ativa;
+      secao.classList.toggle('ativa', ativa);
+    });
+    document.querySelectorAll('[data-area-btn]').forEach(botao => {
+      const ativa = botao.dataset.areaBtn === estado.menu.activeArea;
+      botao.setAttribute('aria-selected', String(ativa));
+      botao.tabIndex = ativa ? 0 : -1;
+      if (ativa && focar) botao.focus();
+    });
+    document.body.dataset.area = estado.menu.activeArea;
+    $('menu-areas').classList.remove('aberto');
+    $('centro-mao-livre').hidden = estado.menu.activeArea !== 'mao-livre';
+    requestAnimationFrame(() => { desenharEditor(); desenharModelo(); });
+  }
+  document.querySelectorAll('[data-area-btn]').forEach(botao => {
+    botao.addEventListener('click', () => ativarArea(botao.dataset.areaBtn, false));
+    botao.addEventListener('keydown', e => {
+      const botoes = [...document.querySelectorAll('[data-area-btn]')];
+      const indice = botoes.indexOf(botao);
+      let proximo = null;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') proximo = botoes[(indice + 1) % botoes.length];
+      if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') proximo = botoes[(indice - 1 + botoes.length) % botoes.length];
+      if (e.key === 'Home') proximo = botoes[0];
+      if (e.key === 'End') proximo = botoes[botoes.length - 1];
+      if (proximo) {
+        e.preventDefault();
+        ativarArea(proximo.dataset.areaBtn, true);
+      }
+    });
+  });
+
+  // ---- Taxonomia: linha → subestilo → efeito → parte ----
+  function aplicarTaxonomia(patch, sincronizarClasse) {
+    const taxonomy = ST.normalizeTaxonomy(Object.assign({}, estado.classeState.taxonomy, patch));
+    if (sincronizarClasse) {
+      aplicarClasse(taxonomy.classId, taxonomy);
+    } else {
+      estado.classeState = CL.setTaxonomy(estado.classeState, taxonomy);
+      $('classe').value = estado.classeState.classId;
+      $('tema-efeito').value = ST.EFFECTS[taxonomy.effect].theme;
+      $('espessura').value = designClasseAtual().thickness;
+      atualizarPartesUI();
+    }
+    gerar();
+  }
+  document.addEventListener('click', e => {
+    const linha = e.target.closest('[data-line]');
+    if (linha) {
+      aplicarTaxonomia(ST.taxonomyForLine(linha.dataset.line, {
+        creativity: estado.classeState.taxonomy.creativity,
+        secondaryLine: estado.classeState.taxonomy.secondaryLine,
+        secondaryWeight: estado.classeState.taxonomy.secondaryWeight
+      }), true);
+      status('Linha principal: ' + ST.LINES[linha.dataset.line].label +
+        '. Agora escolha o subestilo e o efeito.');
+      return;
+    }
+    const subestilo = e.target.closest('[data-substyle]');
+    if (subestilo) {
+      aplicarTaxonomia({ substyle: subestilo.dataset.substyle }, false);
+      status('Subestilo: ' + ST.SUBSTYLES[subestilo.dataset.substyle].label + '.');
+      return;
+    }
+    const efeito = e.target.closest('[data-effect-tax]');
+    if (efeito) {
+      aplicarTaxonomia({ effect: efeito.dataset.effectTax }, false);
+      status('Efeito: ' + ST.EFFECTS[efeito.dataset.effectTax].label + '.');
+    }
+  });
+  $('parte-guiada').addEventListener('change', atualizarTaxonomiaUI);
+  $('btn-rolar-parte-guiada').addEventListener('click', () =>
+    rolarParteUI($('parte-guiada').value));
+  $('btn-surpreenda').addEventListener('click', () => {
+    const taxonomy = ST.surpriseTaxonomy('surpresa-' + Date.now() + '-' + Math.random());
+    aplicarTaxonomia(taxonomy, true);
+    status('Surpreenda-me: ' + taxonomy.lineLabel + ' → ' + taxonomy.substyleLabel +
+      ' → ' + ST.EFFECTS[taxonomy.effect].label + ', criatividade ' + taxonomy.creativity + '%.');
+  });
+  for (const id of ['criatividade', 'peso-secundario']) {
+    $(id).addEventListener('input', () => {
+      estado.classeState = CL.setTaxonomy(estado.classeState, {
+        creativity: Number($('criatividade').value),
+        secondaryWeight: Number($('peso-secundario').value),
+        secondaryLine: $('linha-secundaria').value || null
+      });
+      atualizarTaxonomiaUI();
+      regenerarGuiado(id === 'criatividade' ? 'criatividade' : 'peso do tema secundário');
+    });
+  }
+  $('linha-secundaria').addEventListener('change', () => {
+    aplicarTaxonomia({
+      secondaryLine: $('linha-secundaria').value || null,
+      secondaryWeight: $('linha-secundaria').value
+        ? Math.max(25, Number($('peso-secundario').value)) : 0
+    }, false);
+  });
+  document.addEventListener('change', e => {
+    const select = e.target.closest('[data-tema-parte]');
+    if (!select) return;
+    estado.classeState = CL.setPartTheme(
+      estado.classeState, select.dataset.temaParte, select.value);
+    atualizarPartesUI();
+    $('rolagem-status').textContent = CL.PARTS[select.dataset.temaParte] +
+      ' agora rola no tema ' +
+      (select.value === 'geral' ? 'geral' : ST.LINES[select.value].label) + '.';
+  });
+
+
   preencherSelects();
   $('preset').value = 'asj';
   $('preset-avancado').value = 'evangelineMeka';
   aplicarPreset();
   aplicarPresetAvancado();
-  aplicarClasse('evangeline');
+  aplicarClasse('evangeline', ST.taxonomyForLine('evangeline'));
+  ativarArea('guiado', false);
   atualizarBotaoPausa();
-  document.documentElement.style.setProperty('--zoom', $('zoom').value + 'px');
+  aplicarZoomEditor(Number($('zoom').value));
   selecionarReferencia();
   aplicarModoRenderUI();
   gerar();

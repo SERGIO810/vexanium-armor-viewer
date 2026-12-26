@@ -98,38 +98,37 @@ test('exportações usam as mesmas dimensões calibradas do design', () => {
   assert.ok(design.recipe.scale.note.includes('clássico preservado'));
 });
 
-test('layout em fluxo único 1–5, sem ids duplicados nem botão repetido', () => {
+test('estúdio com menus laterais: esquerda principais, centro preview, direita secundários, sem ids duplicados', () => {
   const html = ler('index.html');
-  const ordem = ['secao-gerar', 'secao-modelo', 'secao-avancado', 'secao-editor', 'secao-exportar']
-    .map(id => html.indexOf('id="' + id + '"'));
-  assert.ok(ordem.every(i => i >= 0), 'todas as seções existem');
-  assert.deepEqual(ordem, [...ordem].sort((a, b) => a - b), 'seções na ordem 1–5');
-  for (const ancora of ['#secao-gerar', '#secao-modelo', '#secao-avancado', '#secao-editor', '#secao-exportar']) {
-    assert.ok(html.includes('href="' + ancora + '"'), 'nav com ' + ancora);
+  const areas = ['guiado', 'mao-livre', 'partes', 'efeitos', 'comparar', 'itens', 'exportar'];
+  for (const area of areas) {
+    assert.ok(html.includes('data-area="' + area + '"'), 'área ' + area);
+    assert.ok(html.includes('data-area-btn="' + area + '"'), 'botão de menu ' + area);
   }
+  assert.equal((html.match(/data-area="/g) || []).length, 7, 'sete áreas, sem página empilhada');
+  assert.equal((html.match(/class="painel area ativa"/g) || []).length, 1,
+    'só uma área ativa no carregamento');
+  assert.ok(html.includes('class="preview-centro"'), 'preview sempre no centro');
+  assert.ok(html.indexOf('id="modelo-3d"') > html.indexOf('class="preview-centro"'),
+    'modelo pronto fica no centro');
+  assert.ok(!html.includes('id="menu-recolher"'), 'menus principais sempre visíveis');
   const ids = [...html.matchAll(/ id="([^"]+)"/g)].map(m => m[1]);
   assert.equal(new Set(ids).size, ids.length, 'ids duplicados: ' +
     ids.filter((id, i) => ids.indexOf(id) !== i));
   assert.ok(!html.includes('id="btn-pack"'), 'botão de pacote duplicado no topo foi removido');
-  // Exportações agrupadas na seção 5, depois do editor.
   const secaoExportar = html.indexOf('id="secao-exportar"');
   for (const id of ['exp-layer1', 'exp-pack', 'exp-atlas', 'exp-blockbench', 'exp-bedrock', 'exp-geckolib']) {
-    assert.ok(html.indexOf('id="' + id + '"') > secaoExportar, id + ' na seção Exportar');
+    assert.ok(html.indexOf('id="' + id + '"') > secaoExportar, id + ' no menu Exportar');
   }
-  // Medidor de escala dentro do design avançado.
-  const avancado = html.indexOf('id="secao-avancado"');
-  const editor = html.indexOf('id="secao-editor"');
   for (const id of ['medidor-escala', 'escala-leitura', 'escala-aviso', 'mostrar-gabarito']) {
-    const pos = html.indexOf('id="' + id + '"');
-    assert.ok(pos > avancado && pos < editor, id + ' na seção 3');
+    assert.ok(html.includes('id="' + id + '"'), id + ' no menu Comparar');
   }
-  // Canvases de modelo com a mesma proporção (sem distorcer o corpo).
   const canvases = [...html.matchAll(/<canvas id="(modelo-3d|comparacao-atual|comparacao-referencia|avancado-classica|avancado-modelo|medidor-escala)" width="(\d+)" height="(\d+)"/g)];
   assert.equal(canvases.length, 6);
   for (const [, id, w, h] of canvases) assert.equal(w + 'x' + h, '360x500', id);
-  // Scripts na ordem de dependência, incluindo a escala antes dos modelos.
   assert.ok(html.indexOf('src/minecraft-scale.js') < html.indexOf('src/model3d.js'));
-  assert.ok(html.indexOf('src/minecraft-scale.js') < html.indexOf('src/advanced-armor.js'));
+  assert.ok(html.indexOf('src/studio.js') < html.indexOf('src/classes-cape.js'));
+  assert.ok(html.indexOf('src/studio.js') < html.indexOf('src/app.js'));
 });
 
 test('CSS responsivo: uma coluna no celular e sem rolagem horizontal da página', () => {

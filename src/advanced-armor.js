@@ -640,8 +640,12 @@
       classe: classDesign ? CL.recipe(
         opts.classState || {
           classId: classDesign.classId, baseSeed: classDesign.baseSeed,
+          taxonomy: classDesign.taxonomy,
           parts: Object.fromEntries(Object.entries(classDesign.parts).map(
-            ([part, p]) => [part, { seed: p.seed, counter: p.counter, locked: p.locked }])),
+            ([part, p]) => [part, {
+              seed: p.seed, counter: p.counter, locked: p.locked,
+              variant: p.variant, theme: p.theme
+            }])),
           cape: classDesign.cape
         }, { primary, secondary, accent }) : undefined,
       scale: SC.scaleReport(bounds, presetKey, recipeModulesCount(built), built.thickness,

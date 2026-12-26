@@ -1,14 +1,57 @@
-# ⟁ Vexanium — Fábrica de Armaduras Automática
+# ⟁ Vexanium — Estúdio de Armaduras
 
-Gerador e editor de armaduras Minecraft **em escala real**, direto no navegador.
+Estúdio de design de armaduras Minecraft **em escala real**, direto no navegador,
+organizado em **menus por função** — nada de página infinita empilhada.
 O núcleo é nativo **64×32**: cada pixel da tela é um pixel Minecraft — sem canvas
 1024×512 como fonte da verdade, sem imagem de IA esticada virando textura.
 
 **Acesse:** https://sergio810.github.io/vexanium-armor-viewer/
 
-## O que a fábrica faz
+## O que o estúdio faz
 
-- **Classes / arquétipos ao moldar** — seletor na seção 1 com **Mago Arcano**
+- **Menus laterais em tela única, sem scroll da página** — **esquerda**:
+  funções principais sempre visíveis (**Criar**, **Mão livre**, **Partes**,
+  **Efeitos**, **Comparar**, **Itens**, **Exportar**); **centro**: preview do
+  modelo sempre visível, com Gerar, Rolar tudo, Desfazer e Vanilla × GeckoLib
+  encostados nele; **direita**: opções secundárias só da função selecionada
+  (único painel que rola internamente). Gerar não exige procurar menu longe.
+  No celular, principais em barra fixa, preview fixo no topo e secundários
+  abaixo. Trocar de função **não perde** desenho nem ajustes.
+- **Criar guiado na ordem linha → subestilo → efeito → parte** — linha principal
+  (**MEKA**, Dark Medieval, Sagrado, Arcano/Almas, Ninja, Ciborgue, Morte,
+  Evangeline/ASJ), subestilo compatível (**Recon**, Titã, Obsidian, Eclipse,
+  Soul/Almas, Paladino, Ceifador, Livre/Misturar), efeito (tecnológico,
+  flamejante, alma, sagrado, eclipse, nenhum) e a parte para rolar, em botões
+  grandes passo a passo. Controles de **Criatividade 0–100%**, **tema secundário
+  com peso** e **Surpreenda-me**. Criatividade baixa fica fiel ao tema; alta abre
+  o repertório inteiro e mistura silhuetas.
+- **Rolagem de verdade** — cada parte principal (capacete, **visor/olhos**,
+  peitoral, braços, calça, botas, capa, núcleo, acessório) tem **pelo menos 6
+  silhuetas nomeadas**. O visor sozinho tem faixa única, olhos separados, T,
+  cruz, capuz, halo, máscara e viseira angular. Rolar **nunca repete** a
+  variante atual, mostra o nome antes/depois, muda só aquela parte e segue o
+  tema escolhido — com opção de **tema próprio por parte**.
+- **Dois modelos sempre no centro** — alternância **Clássico 64×32 ×
+  Volumétrico/Robótico (Meka) × Lado a lado**, sincronizados na mesma
+  câmera e escala do Steve. Vanilla × GeckoLib é só a saída/exportação e
+  **não esconde o volumétrico**. Todo controle guiado (linha, subestilo,
+  efeito, criatividade, tema secundário, cores, estilo, semente, capa,
+  contorno, limpeza, espessura, módulos) muda algo visível no centro na
+  hora — sem precisar caçar o efeito em outro menu.
+- **Designer de mão livre como canvas de estúdio** — ao selecionar Mão
+  livre, o canvas ocupa a **área central** (não um canvas pequeno no
+  painel): zoom grande com **grade de 1 pixel**, **pan** (mover vista),
+  pincel 1px, borracha, conta-gotas, preencher, linha, retângulo,
+  **seleção retangular com mover/copiar/apagar**, espelhar,
+  desfazer/refazer, layer 1/2/capa com **opacidade e ghost da outra
+  layer**, paleta do tema + cor livre e **guias UV nomeadas por
+  peça/face**. Ferramentas de **limpar sujeira visual**: apagar cor,
+  ilhas isoladas no vazio, remover ruído de cor rara com limiar,
+  suavizar contorno, reduzir cores/paleta e limpar fora da máscara UV —
+  com contagem de pixels alterados e desfazer. Preview 3D/2D atualiza ao
+  editar e **Aplicar como base** preserva o original.
+
+- **Classes / arquétipos ao moldar** — classe base no Criar guiado com **Mago Arcano**
   (manto/capuz, runas, cristal), **Chefe Abissal** (placas pesadas,
   chifres/aletas contidos, núcleo grande), **Ninja**, **Morte / Ceifador**,
   **Ciborgue**, **Paladino** e **Evangeline / ASJ NET**. Cada classe define
@@ -35,15 +78,15 @@ O núcleo é nativo **64×32**: cada pixel da tela é um pixel Minecraft — sem
   A receita exportada registra classe, tags, sementes por parte, travas,
   variantes e a capa completa.
 - **Alternador Vanilla normal × GeckoLib animado** — botão segmentado no
-  topo da seção 3 que troca o modo de renderização/exportação **sem mudar
+  menu Efeitos que troca o modo de renderização/exportação **sem mudar
   o design**: preset, cores, semente, módulos, espessura, contorno, limpeza
   e tema continuam exatamente os mesmos, sem regenerar nada. Em **Vanilla
   normal**, o preview é a armadura clássica 64×32 no gabarito, sem geometria
   fora da silhueta, sem partículas e sem pulso (espessura só simulada na
-  textura), e a seção 5 destaca layers 64×32, ícones 16×16 e o pacote Java —
+  textura), e o menu Exportar destaca layers 64×32, ícones 16×16 e o pacote Java —
   funciona como resource pack, sem mod. Em **GeckoLib animado**, o mesmo
   design vira o modelo volumétrico limpo com tema animado nos pontos focais,
-  glowmask/emissivo e partículas no preview, e a seção 5 destaca
+  glowmask/emissivo e partículas no preview, e o menu Exportar destaca
   `.geo.json`, `.animation.json` (idle/pulso/walk + partículas do tema),
   atlas, emissivo, partículas JSON, receita (com o modo registrado) e
   `.bbmodel` — precisa de mod com GeckoLib/MCreator; a fábrica gera os
@@ -53,16 +96,16 @@ O núcleo é nativo **64×32**: cada pixel da tela é um pixel Minecraft — sem
   curta e superfícies lisas com poucos degraus de sombra. Nada de circuitos,
   xadrez, listras finas e rebites em toda placa. O detalhe fica nos pontos
   focais: viseira/olhos, núcleo do peito, uma linha de energia por membro e
-  bordas de ombreira/bota. Controles na seção 1: **Contorno** 0–100%
+  bordas de ombreira/bota. Controles no menu Efeitos: **Contorno** 0–100%
   (padrão 18%, borda fina com cor derivada da peça, não preto puro em toda
   face) e **Limpeza visual** 0–100% (padrão 85% limpo).
 - **Efeito animado por tema** — **Tecnológico** (energia ciano fluindo nas
   linhas focais, núcleo e viseira), **Flamejante** (brasas subindo e núcleo
   quente), **Mágico/Alma** (runas simples, wisps e aura suave) ou **Nenhum**.
-  Intensidade e velocidade ficam na seção 3, com pausa e respeito a
+  Intensidade e velocidade ficam no menu Efeitos, com pausa e respeito a
   `prefers-reduced-motion`. A animação mexe só nos pontos focais e nas
   partículas ao redor; não pisca a textura inteira.
-- **Itens animados limpos** — vitrine na seção 3 com **espada flamejante**
+- **Itens animados limpos** — vitrine no menu Itens com **espada flamejante**
   (fogo concentrado na canaleta, na gema e nas brasas) e **cajado mágico**
   (magia concentrada no orbe e em duas runas), gerados em pixel art 32×32
   com o mesmo sistema de temas. É a prova da linguagem: forma limpa
@@ -118,7 +161,7 @@ O núcleo é nativo **64×32**: cada pixel da tela é um pixel Minecraft — sem
   da **aura negra** e das **almas** ciano subindo no preview animado
   (`requestAnimationFrame`, com botão de pausar e respeito a
   `prefers-reduced-motion`).
-- **Design avançado — armadura volumétrica** — na seção 3 do fluxo, vestindo
+- **Design avançado — armadura volumétrica** — na menu Partes e capa do fluxo, vestindo
   o mesmo Steve do modelo clássico (ver “Escala” abaixo), sem tirar a
   fábrica clássica do centro. Presets próprios **Simbionte Parasita**,
   **Evangeline Meka** (preto/azul/ciano ASJ NET), **Titã**, **Recon** e
@@ -141,7 +184,7 @@ O núcleo é nativo **64×32**: cada pixel da tela é um pixel Minecraft — sem
   efeito** do atlas e das layers 64×32 (8 fases), animação **`.mcmeta`** +
   **flipbook JSON**, **configuração de partículas JSON** do tema e receita com
   tema, intensidade, velocidade, contorno e limpeza. Os itens exportam PNG
-  32×32, frames e emissivo na seção 5.
+  32×32, frames e emissivo na menu Exportar.
 - **Exportação** — PNG layer 1 e layer 2 exatamente 64×32, PNGs dos ícones
   16×16 e **pacote de recursos Java (.zip)** gerado no navegador, sem
   dependência externa (ZIP “store” implementado no próprio código).
@@ -213,7 +256,7 @@ Correção, só no volumétrico:
   ≈ 1,8 bloco de altura).
 - **Espessura proporcional**: padrão 1,25 px (clássico = 1 px), teto de
   2,5 px. Módulos contidos e desligáveis, com limite declarado por preset.
-- **Medidor de escala** na seção 3: gabarito do Steve, grade de 1 bloco,
+- **Medidor de escala** na menu Partes e capa: gabarito do Steve, grade de 1 bloco,
   régua em px, leitura largura×altura×profundidade em px/blocos e aviso de
   quanto os módulos passam da silhueta vanilla.
 

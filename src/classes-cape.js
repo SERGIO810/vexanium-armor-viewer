@@ -17,6 +17,9 @@
   const C = typeof module !== 'undefined' && module.exports
     ? require('./armor-core.js')
     : global.ArmorCore;
+  const STUDIO = typeof module !== 'undefined' && module.exports
+    ? require('./studio.js')
+    : global.ArmorStudio;
 
   const INSPIRATION_NOTE =
     'Estilos inspirados em arquétipos de fantasia (mago arcano, chefe ' +
@@ -32,6 +35,7 @@
 
   const PARTS = Object.freeze({
     capacete: 'Capacete / capuz',
+    visor: 'Visor / olhos',
     peitoral: 'Peitoral',
     bracos: 'Braços / ombreiras',
     calca: 'Calça',
@@ -47,42 +51,60 @@
     capacete: Object.freeze({
       capuz: 'Capuz de tecido', elmo: 'Elmo fechado', viseira: 'Viseira tecnológica',
       mascara: 'Máscara', coroa: 'Coroa de pontas', chifres: 'Chifres curvos',
-      antena: 'Antena sensor', halo: 'Halo luminoso', capuzRasgado: 'Capuz rasgado'
+      antena: 'Antena sensor', halo: 'Halo luminoso', capuzRasgado: 'Capuz rasgado',
+      crista: 'Crista central', capuzPontudo: 'Capuz pontudo', elmoAlado: 'Elmo com aletas'
+    }),
+    visor: Object.freeze({
+      faixaUnica: 'Faixa única luminosa',
+      olhosSeparados: 'Olhos separados',
+      visorT: 'Visor em T',
+      visorCruz: 'Visor em cruz',
+      capuzSombra: 'Olhos sob a sombra do capuz',
+      haloOlhos: 'Halo com olhos de luz',
+      mascaraFenda: 'Máscara com fenda diagonal',
+      viseiraAngular: 'Viseira angular'
     }),
     peitoral: Object.freeze({
       manto: 'Manto sobre o peito', placas: 'Placas em degraus',
       couraca: 'Couraça lisa', tunica: 'Túnica com faixa',
-      exoesqueleto: 'Exoesqueleto segmentado', peitoralPesado: 'Peitoral pesado de chefe'
+      exoesqueleto: 'Exoesqueleto segmentado', peitoralPesado: 'Peitoral pesado de chefe',
+      peitoralAssimetrico: 'Peitoral assimétrico', mantoCruzado: 'Manto cruzado'
     }),
     bracos: Object.freeze({
       ombreiras: 'Ombreiras em camadas', mangas: 'Mangas largas',
       manoplas: 'Manoplas grandes', bracadeiras: 'Braçadeiras leves',
-      garras: 'Garras', bracoMecanico: 'Braço mecânico'
+      garras: 'Garras', bracoMecanico: 'Braço mecânico',
+      ombreirasPontudas: 'Ombreiras pontudas', mangasRasgadas: 'Mangas rasgadas'
     }),
     calca: Object.freeze({
       calca: 'Calça reforçada', saiaLonga: 'Saia longa de manto',
       faixas: 'Faixas enroladas', perneiras: 'Perneiras de placa',
-      saiaRasgada: 'Saia rasgada'
+      saiaRasgada: 'Saia rasgada', calcaAssimetrica: 'Calça assimétrica',
+      joelheiras: 'Joelheiras grandes'
     }),
     botas: Object.freeze({
       botas: 'Botas reforçadas', botasLeves: 'Botas leves',
       botasPesadas: 'Botas pesadas', garras: 'Botas com garras',
-      propulsores: 'Botas com propulsores'
+      propulsores: 'Botas com propulsores', botasPontudas: 'Botas pontudas',
+      botasAltas: 'Botas altas'
     }),
     capa: Object.freeze({
       capaLonga: 'Capa longa', capaCurta: 'Capa curta',
       mantoRasgado: 'Manto rasgado', capaDupla: 'Capa dupla em camadas',
-      capaEstreita: 'Capa estreita'
+      capaEstreita: 'Capa estreita', capaAssimetrica: 'Capa assimétrica',
+      capaEstandarte: 'Capa estandarte'
     }),
     nucleo: Object.freeze({
       cristal: 'Cristal arcano', orbe: 'Orbe flutuante', reator: 'Reator circular',
-      runa: 'Runa central', olho: 'Olho abissal', coracao: 'Coração pulsante'
+      runa: 'Runa central', olho: 'Olho abissal', coracao: 'Coração pulsante',
+      eclipse: 'Eclipse em anel', chama: 'Chama contida'
     }),
     acessorio: Object.freeze({
       cristalOmbro: 'Cristal no ombro', ombreiraUnica: 'Ombreira única',
       corrente: 'Corrente com pingente', frasco: 'Frasco na cintura',
       sensor: 'Sensor lateral', lanterna: 'Lanterna de alma',
-      estandarte: 'Mini estandarte nas costas'
+      estandarte: 'Mini estandarte nas costas', asasCurtas: 'Aletas curtas nas costas',
+      livroCintura: 'Livro preso na cintura'
     })
   });
 
@@ -110,6 +132,7 @@
       scaleLimit: [22, 36, 17],
       pool: {
         capacete: ['capuz', 'capuz', 'coroa', 'halo'],
+        visor: ['capuzSombra', 'haloOlhos', 'olhosSeparados', 'visorCruz'],
         peitoral: ['manto', 'tunica', 'manto'],
         bracos: ['mangas', 'bracadeiras', 'mangas'],
         calca: ['saiaLonga', 'calca', 'saiaLonga'],
@@ -134,6 +157,7 @@
       scaleLimit: [25, 37, 18],
       pool: {
         capacete: ['chifres', 'elmo', 'coroa', 'chifres'],
+        visor: ['mascaraFenda', 'faixaUnica', 'olhosSeparados', 'visorT'],
         peitoral: ['peitoralPesado', 'placas', 'peitoralPesado'],
         bracos: ['ombreiras', 'manoplas', 'garras'],
         calca: ['perneiras', 'saiaRasgada', 'perneiras'],
@@ -157,6 +181,7 @@
       scaleLimit: [20, 35, 16],
       pool: {
         capacete: ['mascara', 'capuz', 'mascara'],
+        visor: ['mascaraFenda', 'olhosSeparados', 'faixaUnica'],
         peitoral: ['tunica', 'couraca', 'tunica'],
         bracos: ['bracadeiras', 'mangas', 'garras'],
         calca: ['faixas', 'calca', 'faixas'],
@@ -180,6 +205,7 @@
       scaleLimit: [22, 36.5, 17],
       pool: {
         capacete: ['capuzRasgado', 'mascara', 'capuzRasgado'],
+        visor: ['capuzSombra', 'olhosSeparados', 'mascaraFenda'],
         peitoral: ['manto', 'tunica', 'manto'],
         bracos: ['mangas', 'garras', 'bracadeiras'],
         calca: ['saiaRasgada', 'saiaLonga', 'saiaRasgada'],
@@ -203,6 +229,7 @@
       scaleLimit: [23, 37.5, 17],
       pool: {
         capacete: ['viseira', 'antena', 'elmo', 'viseira'],
+        visor: ['viseiraAngular', 'faixaUnica', 'visorT', 'olhosSeparados'],
         peitoral: ['exoesqueleto', 'placas', 'exoesqueleto'],
         bracos: ['bracoMecanico', 'manoplas', 'ombreiras'],
         calca: ['perneiras', 'calca', 'perneiras'],
@@ -226,6 +253,7 @@
       scaleLimit: [24, 36.5, 17],
       pool: {
         capacete: ['coroa', 'halo', 'elmo', 'coroa'],
+        visor: ['visorCruz', 'faixaUnica', 'haloOlhos', 'visorT'],
         peitoral: ['placas', 'couraca', 'placas'],
         bracos: ['ombreiras', 'manoplas', 'ombreiras'],
         calca: ['perneiras', 'calca', 'saiaLonga'],
@@ -249,6 +277,7 @@
       scaleLimit: [23, 36.5, 17],
       pool: {
         capacete: ['viseira', 'antena', 'elmo', 'viseira'],
+        visor: ['faixaUnica', 'viseiraAngular', 'visorT', 'olhosSeparados'],
         peitoral: ['placas', 'exoesqueleto', 'placas'],
         bracos: ['ombreiras', 'manoplas', 'bracoMecanico'],
         calca: ['perneiras', 'calca', 'perneiras'],
@@ -294,16 +323,30 @@
     return String(baseSeed || 'vexanium-1') + ':' + part + ':' + counter;
   }
 
-  function createDesignState(classId, baseSeed, capeOverrides) {
-    const id = normalizeClassId(classId);
+  function taxonomyOf(state) {
+    if (state && state.taxonomy) return STUDIO.normalizeTaxonomy(state.taxonomy);
+    const line = Object.keys(STUDIO.LINES).find(key =>
+      STUDIO.LINES[key].classId === normalizeClassId(state && state.classId)) || 'evangeline';
+    return STUDIO.taxonomyForLine(line);
+  }
+
+  function createDesignState(classId, baseSeed, capeOverrides, taxonomyOverrides) {
+    const taxonomy = taxonomyOverrides
+      ? STUDIO.normalizeTaxonomy(taxonomyOverrides)
+      : null;
+    const id = normalizeClassId(taxonomy ? taxonomy.classId : classId);
     const base = baseSeed == null || baseSeed === '' ? 'vexanium-1' : String(baseSeed);
     const parts = {};
     for (const part of Object.keys(PARTS)) {
-      parts[part] = { seed: partSeed(base, part, 0), counter: 0, locked: false };
+      parts[part] = {
+        seed: partSeed(base, part, 0), counter: 0, locked: false,
+        variant: null, theme: 'geral'
+      };
     }
     return {
       classId: id,
       baseSeed: base,
+      taxonomy: taxonomy || taxonomyOf({ classId: id }),
       parts,
       cape: normalizeCape(capeOverrides, id),
       history: []
@@ -311,53 +354,132 @@
   }
 
   function cloneState(state) {
-    return JSON.parse(JSON.stringify(state));
+    const next = JSON.parse(JSON.stringify(state || {}));
+    next.classId = normalizeClassId(next.classId);
+    next.baseSeed = next.baseSeed || 'vexanium-1';
+    next.taxonomy = taxonomyOf(next);
+    next.parts = next.parts || {};
+    for (const part of Object.keys(PARTS)) {
+      const entry = next.parts[part] || {};
+      next.parts[part] = {
+        seed: entry.seed || partSeed(next.baseSeed, part, entry.counter || 0),
+        counter: entry.counter || 0,
+        locked: !!entry.locked,
+        variant: PART_VARIANTS[part][entry.variant] ? entry.variant : null,
+        theme: entry.theme === 'geral' || STUDIO.LINES[entry.theme]
+          ? entry.theme : 'geral'
+      };
+    }
+    next.cape = normalizeCape(next.cape, next.classId);
+    next.history = Array.isArray(next.history) ? next.history : [];
+    return next;
   }
 
-  function variantFor(classId, part, seed) {
-    const pool = classDef(classId).pool[part] || Object.keys(PART_VARIANTS[part]);
+  function unique(list) {
+    return [...new Set((list || []).filter(Boolean))];
+  }
+
+  /*
+   * Repertório elegível de uma parte. Criatividade baixa fica perto da
+   * classe; criatividade alta abre o catálogo inteiro. Subestilo entra
+   * com peso maior e a linha secundária mistura repertório sem apagar
+   * a identidade principal.
+   */
+  function eligibleVariants(state, part) {
+    const normalized = cloneState(state);
+    const taxonomy = normalized.taxonomy;
+    const entry = normalized.parts[part] || { theme: 'geral', seed: partSeed(normalized.baseSeed, part, 0) };
+    const ownLine = entry.theme && entry.theme !== 'geral' ? entry.theme : null;
+    const mainClass = ownLine ? STUDIO.LINES[ownLine].classId : normalized.classId;
+    const classPool = unique(classDef(mainClass).pool[part] || []);
+    const substyle = STUDIO.SUBSTYLES[taxonomy.substyle];
+    const favored = unique(substyle && substyle.favored ? substyle.favored[part] : []);
+    const all = Object.keys(PART_VARIANTS[part]);
+    const creativity = taxonomy.creativity + (substyle ? substyle.creativityBonus : 0);
+    let pool;
+    if (taxonomy.substyle === 'livre' || creativity >= 82) {
+      pool = unique([...favored, ...favored, ...classPool, ...all]);
+    } else if (creativity >= 48) {
+      pool = unique([...favored, ...favored, ...classPool,
+        ...all.filter((_, index) => index % 2 === 0)]);
+    } else if (creativity >= 24) {
+      pool = unique([...favored, ...classPool]);
+    } else {
+      pool = unique(classPool.length ? classPool : favored);
+    }
+    if (!ownLine && taxonomy.secondaryLine && taxonomy.secondaryWeight > 0) {
+      const secondaryClass = STUDIO.LINES[taxonomy.secondaryLine].classId;
+      const secondaryPool = unique(classDef(secondaryClass).pool[part] || []);
+      const repeats = Math.max(1, Math.round(taxonomy.secondaryWeight / 18));
+      for (let i = 0; i < repeats; i++) pool.push(...secondaryPool);
+    }
+    return pool.filter(variant => PART_VARIANTS[part][variant]);
+  }
+
+  function variantFor(classId, part, seed, state) {
+    const pool = state
+      ? eligibleVariants(state, part)
+      : unique(classDef(classId).pool[part] || Object.keys(PART_VARIANTS[part]));
     const rng = C.rngFromSeed(seed);
     const variant = pool[Math.floor(rng() * pool.length) % pool.length];
+    const creativity = state ? taxonomyOf(state).creativity : 50;
+    const amplitude = 0.35 + creativity / 100 * 0.65;
     return {
       variant,
       label: PART_VARIANTS[part][variant],
-      // Parâmetros determinísticos da variante (tamanho/assimetria leves).
-      param: Math.round(rng() * 100) / 100,
-      param2: Math.round(rng() * 100) / 100
+      // Parâmetros determinísticos; criatividade alta aumenta assimetria.
+      param: Math.round((0.5 + (rng() - 0.5) * amplitude) * 100) / 100,
+      param2: Math.round((0.5 + (rng() - 0.5) * amplitude) * 100) / 100
     };
   }
 
   // Resolve o estado em design concreto: variante + parâmetros por parte.
   function resolveDesign(state, colors) {
-    const id = normalizeClassId(state && state.classId);
+    const normalized = cloneState(state || {});
+    const taxonomy = normalized.taxonomy;
+    const id = normalized.classId;
     const def = classDef(id);
     const parts = {};
     for (const part of Object.keys(PARTS)) {
-      const entry = (state.parts && state.parts[part]) ||
-        { seed: partSeed(state.baseSeed, part, 0), counter: 0, locked: false };
-      const resolved = variantFor(id, part, entry.seed);
+      const entry = normalized.parts[part];
+      const resolved = entry.variant
+        ? Object.assign(variantFor(id, part, entry.seed, normalized), {
+            variant: entry.variant,
+            label: PART_VARIANTS[part][entry.variant]
+          })
+        : variantFor(id, part, entry.seed, normalized);
       parts[part] = Object.assign({}, resolved, {
-        seed: entry.seed, counter: entry.counter || 0, locked: !!entry.locked
+        seed: entry.seed, counter: entry.counter || 0,
+        locked: !!entry.locked, theme: entry.theme || 'geral'
       });
     }
+    const substyle = STUDIO.SUBSTYLES[taxonomy.substyle];
     return {
       classId: id,
       classLabel: def.label,
+      taxonomy,
+      line: taxonomy.line,
+      lineLabel: taxonomy.lineLabel,
+      substyle: taxonomy.substyle,
+      substyleLabel: taxonomy.substyleLabel,
+      effect: taxonomy.effect,
+      creativity: taxonomy.creativity,
       descricao: def.descricao,
-      tags: def.tags.slice(),
+      tags: unique([...(STUDIO.LINES[taxonomy.line].tags || []), ...def.tags]),
       materiais: def.materiais,
       peso: def.peso,
-      baseSeed: state.baseSeed,
+      baseSeed: normalized.baseSeed,
       parts,
-      cape: normalizeCape(state.cape, id),
+      cape: normalized.cape,
       colors: {
         primary: validHex(colors && colors.primary, def.primary),
         secondary: validHex(colors && colors.secondary, def.secondary),
         accent: validHex(colors && colors.accent, def.accent)
       },
       style: def.style,
-      theme: def.theme,
-      thickness: def.thickness,
+      theme: STUDIO.EFFECTS[taxonomy.effect].theme,
+      thickness: Math.max(0.5, Math.min(2.5,
+        def.thickness + (substyle ? substyle.thicknessDelta : 0))),
       modules: def.modules.slice(),
       scaleLimit: def.scaleLimit.slice(),
       scaleLimitLabel: def.label + ': até ' + def.scaleLimit.join('×') +
@@ -368,30 +490,48 @@
   }
 
   function snapshotOf(state) {
-    return JSON.parse(JSON.stringify({ parts: state.parts, cape: state.cape }));
+    const normalized = cloneState(state);
+    return JSON.parse(JSON.stringify({
+      classId: normalized.classId,
+      taxonomy: normalized.taxonomy,
+      parts: normalized.parts,
+      cape: normalized.cape
+    }));
   }
 
   /*
-   * Rola uma parte: nova semente determinística e, quando o repertório
-   * permite, variante diferente da atual. As outras partes não são
-   * tocadas. Parte travada não rola.
+   * Rola uma parte de verdade: escolhe explicitamente outra silhueta
+   * nomeada do repertório temático e grava a variante no estado.
+   * Nunca repete a atual; as outras partes não são tocadas.
    */
   function rollPart(state, part) {
     if (!PARTS[part]) throw new Error('Parte desconhecida: ' + part);
     const next = cloneState(state);
     if (next.parts[part].locked) return { state: next, rolled: false, part };
     next.history = (next.history || []).concat([snapshotOf(state)]).slice(-30);
-    const atual = variantFor(next.classId, part, next.parts[part].seed).variant;
-    let counter = (next.parts[part].counter || 0) + 1;
-    let seed = partSeed(next.baseSeed, part, counter);
-    const pool = classDef(next.classId).pool[part] || [];
-    let guard = 0;
-    while (new Set(pool).size > 1 &&
-           variantFor(next.classId, part, seed).variant === atual && guard < 24) {
-      counter++; seed = partSeed(next.baseSeed, part, counter); guard++;
-    }
-    next.parts[part] = { seed, counter, locked: false };
-    return { state: next, rolled: true, part };
+    const atual = resolveDesign(next).parts[part].variant;
+    const pool = unique(eligibleVariants(next, part)).filter(variant => variant !== atual);
+    const candidates = pool.length ? pool :
+      Object.keys(PART_VARIANTS[part]).filter(variant => variant !== atual);
+    const counter = (next.parts[part].counter || 0) + 1;
+    const seed = partSeed(next.baseSeed, part, counter);
+    const rng = C.rngFromSeed(seed + ':' + next.taxonomy.line + ':' +
+      next.taxonomy.substyle + ':' + next.taxonomy.creativity);
+    // Peso do repertório: variantes favorecidas aparecem mais na lista
+    // elegível, mas a escolha final nunca pode ser a silhueta atual.
+    const weighted = eligibleVariants(next, part).filter(variant => variant !== atual);
+    const variant = weighted.length
+      ? weighted[Math.floor(rng() * weighted.length) % weighted.length]
+      : candidates[Math.floor(rng() * candidates.length) % candidates.length];
+    next.parts[part] = Object.assign({}, next.parts[part], {
+      seed, counter, locked: false, variant
+    });
+    return {
+      state: next, rolled: true, part,
+      from: atual, to: variant,
+      fromLabel: PART_VARIANTS[part][atual],
+      toLabel: PART_VARIANTS[part][variant]
+    };
   }
 
   function rollAll(state) {
@@ -404,7 +544,6 @@
       next = resultado.state;
       if (resultado.rolled) roladas.push(part);
     }
-    // Uma entrada de histórico só para o "rolar tudo" inteiro.
     next.history = (state.history || []).concat([snapshot]).slice(-30);
     return { state: next, rolled: roladas };
   }
@@ -413,15 +552,33 @@
     const next = cloneState(state);
     const anterior = (next.history || []).pop();
     if (!anterior) return { state: next, undone: false };
+    next.classId = anterior.classId || next.classId;
+    next.taxonomy = anterior.taxonomy || next.taxonomy;
     next.parts = anterior.parts;
     next.cape = anterior.cape;
-    return { state: next, undone: true };
+    return { state: cloneState(next), undone: true };
   }
 
   function setLock(state, part, locked) {
     if (!PARTS[part]) throw new Error('Parte desconhecida: ' + part);
     const next = cloneState(state);
     next.parts[part].locked = !!locked;
+    return next;
+  }
+
+  function setPartTheme(state, part, theme) {
+    if (!PARTS[part]) throw new Error('Parte desconhecida: ' + part);
+    const next = cloneState(state);
+    next.parts[part].theme = theme === 'geral' || STUDIO.LINES[theme] ? theme : 'geral';
+    return next;
+  }
+
+  function setTaxonomy(state, patch) {
+    const next = cloneState(state);
+    const taxonomy = STUDIO.normalizeTaxonomy(Object.assign({}, next.taxonomy, patch || {}));
+    next.taxonomy = taxonomy;
+    next.classId = taxonomy.classId;
+    next.cape = normalizeCape(next.cape, next.classId);
     return next;
   }
 
@@ -434,21 +591,28 @@
   // Impressão digital de uma parte resolvida (para provar isolamento).
   function partFingerprint(design, part) {
     const p = design.parts[part];
-    return [design.classId, part, p.variant, p.seed, p.param, p.param2].join('|');
+    return [design.classId, design.line, design.substyle, part,
+      p.variant, p.seed, p.param, p.param2, p.theme].join('|');
   }
 
   function recipe(state, colors) {
     const design = resolveDesign(state, colors);
-    const sementes = {}, travas = {}, variantes = {};
+    const sementes = {}, travas = {}, variantes = {}, temasPorParte = {};
     for (const part of Object.keys(PARTS)) {
       sementes[part] = design.parts[part].seed;
       travas[part] = design.parts[part].locked;
+      temasPorParte[part] = design.parts[part].theme;
       variantes[part] = {
         variante: design.parts[part].variant,
         rotulo: design.parts[part].label
       };
     }
     return {
+      taxonomia: STUDIO.recipeTaxonomy(design.taxonomy),
+      linhaPrincipal: design.line,
+      subestilo: design.substyle,
+      efeito: design.effect,
+      criatividade: design.creativity,
       classe: design.classId,
       classeRotulo: design.classLabel,
       tags: design.tags,
@@ -457,6 +621,7 @@
       sementeBase: design.baseSeed,
       sementesPorParte: sementes,
       travas,
+      temasPorParte,
       variantesPorParte: variantes,
       capa: design.cape,
       capaNota: CAPE_NOTE,
@@ -538,9 +703,77 @@
     } else if (cap.variant === 'viseira') {
       add('class_visor', 'Viseira da classe', 'capacete', [0, 28.4, 4.25 + t],
         [7.6, 1.5, 0.7], 'accent', 'capacete');
+    } else if (cap.variant === 'crista') {
+      add('class_helm_crest', 'Crista central alta', 'capacete', [0, 33.2 + t * 0.4, 0],
+        [1.2, 2.6, 8.8], 'accent', 'capacete');
+    } else if (cap.variant === 'capuzPontudo') {
+      add('class_pointed_hood', 'Capuz pontudo', 'capacete', [0, 33.4 + t * 0.3, -1.2],
+        [7.6, 2.8, 7.6], 'secondary', 'capacete');
+      add('class_pointed_hood_tip', 'Ponta do capuz', 'capacete', [0, 35, -2.6],
+        [2.2, 1.8, 3.4], 'secondary', 'capacete');
+    } else if (cap.variant === 'elmoAlado') {
+      for (const side of sides) {
+        add('class_helm_fin_' + side.key, 'Aleta do elmo', 'capacete',
+          [side.sign * (5 + t * 0.3), 31.4, -0.8], [0.8, 3.4, 5.8],
+          'accent', 'capacete');
+      }
     } else { // elmo
       add('class_helm_ridge', 'Crista do elmo', 'capacete', [0, 32.7 + t * 0.5, 0],
         [1.1, 1.7, 8.6], 'secondary', 'capacete');
+    }
+
+    // Visor / olhos: parte própria, sempre com silhueta legível.
+    const vis = P.visor;
+    const visorZ = 4.35 + t;
+    if (vis.variant === 'faixaUnica') {
+      add('visor_faixa', 'Visor faixa única', 'capacete', [0, 28.5, visorZ],
+        [7.8, 1.35, 0.65], 'accent', 'visor');
+    } else if (vis.variant === 'olhosSeparados') {
+      for (const side of sides) {
+        add('visor_olho_' + side.key, 'Olho separado', 'capacete',
+          [side.sign * 2, 28.5, visorZ], [2.1, 1.15, 0.65], 'accentLight', 'visor');
+      }
+    } else if (vis.variant === 'visorT') {
+      add('visor_t_horizontal', 'Visor em T (horizontal)', 'capacete', [0, 28.8, visorZ],
+        [7.8, 1.25, 0.65], 'accent', 'visor');
+      add('visor_t_vertical', 'Visor em T (vertical)', 'capacete', [0, 26.8, visorZ],
+        [1.35, 3.6, 0.65], 'accent', 'visor');
+    } else if (vis.variant === 'visorCruz') {
+      add('visor_cruz_horizontal', 'Visor em cruz (horizontal)', 'capacete', [0, 28.5, visorZ],
+        [7.2, 1.1, 0.65], 'accentLight', 'visor');
+      add('visor_cruz_vertical', 'Visor em cruz (vertical)', 'capacete', [0, 28.5, visorZ],
+        [1.25, 5.2, 0.65], 'accentLight', 'visor');
+    } else if (vis.variant === 'capuzSombra') {
+      add('visor_sombra', 'Sombra do capuz sobre os olhos', 'capacete', [0, 28.4, visorZ - 0.15],
+        [7.4, 2.8, 0.55], 'dark', 'visor');
+      for (const side of sides) {
+        add('visor_sombra_olho_' + side.key, 'Olho sob a sombra', 'capacete',
+          [side.sign * 1.8, 28.3, visorZ + 0.25], [1.25, 0.75, 0.45],
+          'accentLight', 'visor');
+      }
+    } else if (vis.variant === 'haloOlhos') {
+      add('visor_halo', 'Halo do visor', 'capacete', [0, 31.3, visorZ - 0.4],
+        [6.8, 0.65, 0.65], 'accentLight', 'visor');
+      for (const side of sides) {
+        add('visor_halo_olho_' + side.key, 'Olho de luz do halo', 'capacete',
+          [side.sign * 2, 28.4, visorZ], [1.7, 1.5, 0.65], 'accentLight', 'visor');
+      }
+      add('visor_halo_gema', 'Gema central do halo', 'capacete', [0, 29.8, visorZ],
+        [1.3, 1.3, 0.65], 'accent', 'visor');
+    } else if (vis.variant === 'mascaraFenda') {
+      add('visor_mascara', 'Máscara do visor', 'capacete', [0, 27.8, visorZ - 0.1],
+        [7.6, 4.8, 0.6], 'dark', 'visor');
+      add('visor_fenda_1', 'Fenda diagonal (alta)', 'capacete', [-1.7, 29, visorZ + 0.3],
+        [3.2, 0.8, 0.45], 'accent', 'visor');
+      add('visor_fenda_2', 'Fenda diagonal (baixa)', 'capacete', [1.7, 27.9, visorZ + 0.3],
+        [3.2, 0.8, 0.45], 'accent', 'visor');
+    } else { // viseiraAngular
+      add('visor_angular_centro', 'Viseira angular (centro)', 'capacete', [0, 28.9, visorZ],
+        [3.4, 1.5, 0.65], 'accent', 'visor');
+      for (const side of sides) {
+        add('visor_angular_' + side.key, 'Viseira angular (lateral)', 'capacete',
+          [side.sign * 3, 28.15, visorZ], [2.5, 1.15, 0.65], 'accent', 'visor');
+      }
     }
 
     // Peitoral
@@ -564,6 +797,22 @@
     } else if (pei.variant === 'couraca') {
       add('class_cuirass', 'Couraça lisa', 'peitoral', [0, 19.4, 2.5 + t * 0.8],
         [8.4, 9.6, 0.9], 'light', 'peitoral');
+    } else if (pei.variant === 'peitoralAssimetrico') {
+      add('class_asym_chest_left', 'Peitoral assimétrico (placa maior)', 'peitoral',
+        [-2.2, 19.4, 2.6 + t], [5.2, 10, 1.3], 'primary', 'peitoral');
+      add('class_asym_chest_right', 'Peitoral assimétrico (placa menor)', 'peitoral',
+        [3, 20.4, 2.5 + t * 0.8], [3.2, 7.6, 0.9], 'secondary', 'peitoral');
+    } else if (pei.variant === 'mantoCruzado') {
+      add('class_crossed_robe_a', 'Manto cruzado (faixa A)', 'peitoral',
+        [-1.6, 19.6, 2.8 + t * 0.8], [4.8, 9.4, 0.75], 'secondary', 'peitoral');
+      add('class_crossed_robe_b', 'Manto cruzado (faixa B)', 'peitoral',
+        [1.8, 19.2, 3 + t * 0.8], [4.2, 8.6, 0.75], 'primary', 'peitoral');
+    } else if (pei.variant === 'placas') {
+      for (let i = 0; i < 3; i++) {
+        add('class_chest_plate_' + i, 'Placa do peitoral', 'peitoral',
+          [0, 22.2 - i * 3.1, 2.6 + t * (0.8 + i * 0.12)],
+          [8.8 - i * 0.5, 2.2, 0.9], i === 1 ? 'secondary' : 'primary', 'peitoral');
+      }
     }
 
     // Braços / ombreiras
@@ -585,6 +834,24 @@
       } else if (bra.variant === 'bracadeiras') {
         add('class_bracer_' + s.key, 'Braçadeira leve', 'bracos',
           [s.sign * 6, 13.4, 0], [4.9, 4.2, 4.9], 'secondary', 'bracos');
+      } else if (bra.variant === 'ombreiras') {
+        add('class_pauldron_' + s.key, 'Ombreira em camadas', 'bracos',
+          [s.sign * 6.3, 23.2, 0], [6.2, 2.4, 6.6], 'primary', 'bracos');
+        add('class_pauldron_rim_' + s.key, 'Borda da ombreira', 'bracos',
+          [s.sign * 6.5, 21.7, 0], [5.8, 1.3, 6.2], 'accent', 'bracos');
+      } else if (bra.variant === 'manoplas') {
+        add('class_gauntlet_' + s.key, 'Manopla grande', 'bracos',
+          [s.sign * 6, 11.4, 0.4], [5.5, 4.8, 5.5], 'secondary', 'bracos');
+      } else if (bra.variant === 'ombreirasPontudas') {
+        add('class_spiked_pauldron_' + s.key, 'Ombreira pontuda', 'bracos',
+          [s.sign * 6.4, 23.4, 0], [6, 2.2, 6.4], 'dark', 'bracos');
+        add('class_pauldron_spike_' + s.key, 'Espinho da ombreira', 'bracos',
+          [s.sign * 8.2, 25.2, 0], [1.1, 2.8, 1.1], 'accent', 'bracos');
+      } else if (bra.variant === 'mangasRasgadas') {
+        add('class_torn_sleeve_' + s.key, 'Manga rasgada', 'bracos',
+          [s.sign * 6.1, 17.8, 0], [5.4, 7.2, 5.4], 'secondary', 'bracos');
+        add('class_torn_sleeve_tip_' + s.key, 'Ponta da manga rasgada', 'bracos',
+          [s.sign * 6.8, 13.2, 1.6], [1.4, 2.6, 1], 'secondary', 'bracos');
       }
     }
 
@@ -614,6 +881,26 @@
             i === 1 ? 'accent' : 'secondary', 'calca');
         }
       }
+    } else if (cal.variant === 'perneiras') {
+      for (const s of sides) {
+        add('class_greave_' + s.key, 'Perneira de placa', 'pernas',
+          [s.sign * 2, 6.4, 2.15 + t * 0.5], [4.5, 10.6, 0.9], 'primary', 'calca');
+      }
+    } else if (cal.variant === 'joelheiras') {
+      for (const s of sides) {
+        add('class_knee_' + s.key, 'Joelheira grande', 'pernas',
+          [s.sign * 2, 6.6, 2.45 + t * 0.5], [4.8, 3.4, 1.1], 'accent', 'calca');
+      }
+    } else if (cal.variant === 'calcaAssimetrica') {
+      add('class_asym_leg_left', 'Calça assimétrica (perna coberta)', 'pernas',
+        [-2, 6.2, 0], [5, 11.6, 5], 'secondary', 'calca');
+      add('class_asym_leg_band', 'Calça assimétrica (faixa)', 'pernas',
+        [2, 9.2, 0], [4.8, 1.7, 4.8], 'accent', 'calca');
+    } else if (cal.variant === 'calca') {
+      for (const s of sides) {
+        add('class_trouser_cuff_' + s.key, 'Barra da calça reforçada', 'pernas',
+          [s.sign * 2, 2.2, 0], [4.8, 1.8, 4.8], 'secondary', 'calca');
+      }
     }
 
     // Botas
@@ -632,6 +919,18 @@
       } else if (bot.variant === 'botasPesadas') {
         add('class_heavy_boot_' + s.key, 'Bota pesada', 'botas',
           [s.sign * 2, 1.5, 0.9], [5.6, 3, 6.8], 'secondary', 'botas');
+      } else if (bot.variant === 'botasPontudas') {
+        add('class_pointed_boot_' + s.key, 'Bota pontuda', 'botas',
+          [s.sign * 2, 0.9, 3.8], [3.6, 1.7, 4.6], 'dark', 'botas');
+      } else if (bot.variant === 'botasAltas') {
+        add('class_tall_boot_' + s.key, 'Bota alta', 'botas',
+          [s.sign * 2, 3.2, 0.4], [5, 6.4, 5.4], 'secondary', 'botas');
+      } else if (bot.variant === 'botasLeves') {
+        add('class_light_boot_strap_' + s.key, 'Tira da bota leve', 'botas',
+          [s.sign * 2, 1.5, 2.4], [4.7, 1, 0.8], 'accent', 'botas');
+      } else if (bot.variant === 'botas') {
+        add('class_boot_cuff_' + s.key, 'Cano da bota reforçada', 'botas',
+          [s.sign * 2, 2.8, 0.3], [5.2, 2.6, 5.6], 'primary', 'botas');
       }
     }
 
@@ -663,6 +962,16 @@
         [0.9, 4.6, 0.6], 'accent', 'nucleo');
       add('class_rune_h', 'Runa central (horizontal)', 'modulos', [0, 20.4, coreZ],
         [3.2, 0.9, 0.6], 'accent', 'nucleo');
+    } else if (nuc.variant === 'eclipse') {
+      add('class_eclipse_dark', 'Disco escuro do eclipse', 'modulos', [0, 19.6, coreZ],
+        [3.8, 3.8, 0.8], 'dark', 'nucleo');
+      add('class_eclipse_corona', 'Coroa de luz do eclipse', 'modulos', [0, 21.8, coreZ + 0.2],
+        [4.8, 0.8, 0.7], 'accentLight', 'nucleo');
+    } else if (nuc.variant === 'chama') {
+      add('class_flame_core', 'Chama contida', 'modulos', [0, 19.2, coreZ],
+        [2.6, 4.2, 1], 'accent', 'nucleo');
+      add('class_flame_tip', 'Ponta da chama', 'modulos', [0.7, 22, coreZ],
+        [1.2, 1.8, 0.8], 'accentLight', 'nucleo');
     } else { // cristal
       add('class_crystal', 'Cristal arcano', 'modulos', [0, 19.6, coreZ],
         [2.2, 4.4, 1.4], 'accent', 'nucleo');
@@ -707,6 +1016,16 @@
         [4.4, 5.6, 0.5], 'secondary', 'acessorio');
       add('class_banner_mark', 'Marca do estandarte', 'acessorio', [2.4, 30.4, -5.55],
         [1.6, 1.6, 0.4], 'accent', 'acessorio');
+    } else if (ace.variant === 'asasCurtas') {
+      for (const side of sides) {
+        add('class_back_fin_' + side.key, 'Aleta curta nas costas', 'acessorio',
+          [side.sign * 5.8, 21.5, -4.2], [4.8, 1.1, 2.8], 'secondary', 'acessorio');
+      }
+    } else if (ace.variant === 'livroCintura') {
+      add('class_belt_book', 'Livro preso na cintura', 'acessorio', [-5.4, 11.6, 1.8],
+        [2.2, 3.4, 1.2], 'secondary', 'acessorio');
+      add('class_belt_book_mark', 'Marca do livro', 'acessorio', [-5.4, 11.8, 2.55],
+        [1.1, 1.5, 0.4], 'accent', 'acessorio');
     }
 
     // Capa (geometria própria; balanço no preview/exportação GeckoLib)
@@ -734,6 +1053,7 @@
     let tear = cape.tear;
     if (variant === 'capaCurta') length = Math.min(length, 12);
     if (variant === 'capaEstreita') width = Math.min(width, 9);
+    if (variant === 'capaEstandarte') width = Math.max(width, 14);
     if (variant === 'mantoRasgado') tear = Math.max(tear, 0.65);
     const rng = C.rngFromSeed(design.parts.capa.seed + ':cape');
     const columns = 5;
@@ -744,7 +1064,8 @@
       for (let col = 0; col < columns; col++) {
         const x = -width / 2 + colW * (col + 0.5);
         const edge = Math.abs(col - (columns - 1) / 2) / ((columns - 1) / 2);
-        const colLength = Math.max(5, length * (1 - edge * 0.14) -
+        const asym = variant === 'capaAssimetrica' ? (col - 2) * 1.35 : 0;
+        const colLength = Math.max(5, length * (1 - edge * 0.14) + asym -
           tear * rng() * 4.5 - layerIndex * 2.5);
         const segments = 4;
         const segH = colLength / segments;
@@ -845,12 +1166,91 @@
     } else if (P.capacete.variant === 'chifres') {
       paintRect(layer1, 'headOverlay', 'right', 2, 0, 2, 3, '#d7ded2');
       paintRect(layer1, 'headOverlay', 'left', 4, 0, 2, 3, '#d7ded2');
+    } else if (P.capacete.variant === 'viseira' || P.capacete.variant === 'antena') {
+      paintRect(layer1, 'head', 'top', 0, 0, 8, 8, pal.secondary);
+      paintRect(layer1, 'head', 'front', 0, 0, 8, 2, pal.secondary);
+      if (P.capacete.variant === 'antena') {
+        paintRect(layer1, 'headOverlay', 'top', 6, 1, 1, 3, pal.accent);
+      }
+    } else if (P.capacete.variant === 'crista') {
+      paintRect(layer1, 'headOverlay', 'top', 3, 0, 2, 8, pal.accent);
+      paintRect(layer1, 'head', 'front', 3, 0, 2, 2, pal.accent);
+    } else if (P.capacete.variant === 'capuzPontudo') {
+      paintRect(layer1, 'head', 'top', 1, 1, 6, 6, pal.secondary);
+      paintRect(layer1, 'head', 'front', 0, 0, 8, 2, pal.secondary);
+      paintRect(layer1, 'headOverlay', 'back', 3, 0, 2, 4, pal.secondary);
+    } else if (P.capacete.variant === 'elmoAlado') {
+      paintRect(layer1, 'headOverlay', 'right', 0, 0, 8, 2, pal.accent);
+      paintRect(layer1, 'headOverlay', 'left', 0, 0, 8, 2, pal.accent);
+    } else { // elmo
+      paintRect(layer1, 'head', 'top', 0, 0, 8, 8, pal.primary);
+      paintRect(layer1, 'head', 'front', 3, 0, 2, 2, pal.secondary);
+    }
+
+    // Visor / olhos: limpa a faixa dos olhos e desenha a silhueta escolhida.
+    // É esta pintura que garante mudança óbvia ao rolar só o visor.
+    paintRect(layer1, 'head', 'front', 0, 2, 8, 4, pal.dark);
+    const visor = P.visor.variant;
+    if (visor === 'faixaUnica') {
+      paintRect(layer1, 'head', 'front', 0, 3, 8, 1, pal.accent);
+      paintRect(layer1, 'head', 'front', 0, 4, 8, 1, pal.accentLight);
+    } else if (visor === 'olhosSeparados') {
+      paintRect(layer1, 'head', 'front', 1, 3, 2, 2, pal.accentLight);
+      paintRect(layer1, 'head', 'front', 5, 3, 2, 2, pal.accentLight);
+    } else if (visor === 'visorT') {
+      paintRect(layer1, 'head', 'front', 0, 3, 8, 1, pal.accent);
+      paintRect(layer1, 'head', 'front', 3, 3, 2, 4, pal.accent);
+    } else if (visor === 'visorCruz') {
+      paintRect(layer1, 'head', 'front', 0, 3, 8, 1, pal.accentLight);
+      paintRect(layer1, 'head', 'front', 3, 1, 2, 6, pal.accentLight);
+    } else if (visor === 'capuzSombra') {
+      paintRect(layer1, 'head', 'front', 0, 2, 8, 4, '#020617');
+      paintRect(layer1, 'head', 'front', 1, 4, 2, 1, pal.accentLight);
+      paintRect(layer1, 'head', 'front', 5, 4, 2, 1, pal.accentLight);
+    } else if (visor === 'haloOlhos') {
+      paintRect(layer1, 'headOverlay', 'front', 0, 0, 8, 1, pal.accentLight);
+      paintRect(layer1, 'head', 'front', 1, 3, 2, 2, pal.accentLight);
+      paintRect(layer1, 'head', 'front', 5, 3, 2, 2, pal.accentLight);
+      paintRect(layer1, 'head', 'front', 3, 2, 2, 1, pal.accent);
+    } else if (visor === 'mascaraFenda') {
+      paintRect(layer1, 'head', 'front', 0, 2, 8, 5, '#09090b');
+      paintRect(layer1, 'head', 'front', 0, 3, 3, 1, pal.accent);
+      paintRect(layer1, 'head', 'front', 3, 4, 2, 1, pal.accent);
+      paintRect(layer1, 'head', 'front', 5, 5, 3, 1, pal.accent);
+    } else { // viseiraAngular
+      paintRect(layer1, 'head', 'front', 2, 2, 4, 2, pal.accent);
+      paintRect(layer1, 'head', 'front', 0, 3, 2, 2, pal.accent);
+      paintRect(layer1, 'head', 'front', 6, 3, 2, 2, pal.accent);
+      paintRect(layer1, 'head', 'front', 3, 4, 2, 1, pal.accentLight);
     }
 
     // Peitoral + núcleo
     if (P.peitoral.variant === 'manto' || P.peitoral.variant === 'tunica') {
       paintRect(layer1, 'body', 'front', 0, 0, 8, 3, pal.secondary);
       paintRect(layer1, 'body', 'front', 3, 0, 2, 12, pal.accent);
+    } else if (P.peitoral.variant === 'peitoralPesado') {
+      paintRect(layer1, 'body', 'front', 0, 0, 8, 10, pal.primary);
+      paintRect(layer1, 'body', 'front', 0, 0, 8, 2, pal.secondary);
+      paintRect(layer1, 'body', 'front', 0, 9, 8, 1, pal.accent);
+    } else if (P.peitoral.variant === 'exoesqueleto') {
+      for (const y of [1, 4, 7, 10]) {
+        paintRect(layer1, 'body', 'front', 0, y, 8, 1, y === 4 ? pal.accent : pal.secondary);
+      }
+    } else if (P.peitoral.variant === 'couraca') {
+      paintRect(layer1, 'body', 'front', 1, 0, 6, 11, pal.light);
+      paintRect(layer1, 'body', 'front', 3, 0, 2, 11, pal.primary);
+    } else if (P.peitoral.variant === 'peitoralAssimetrico') {
+      paintRect(layer1, 'body', 'front', 0, 0, 5, 12, pal.primary);
+      paintRect(layer1, 'body', 'front', 5, 0, 3, 8, pal.secondary);
+      paintRect(layer1, 'body', 'front', 5, 8, 3, 1, pal.accent);
+    } else if (P.peitoral.variant === 'mantoCruzado') {
+      paintRect(layer1, 'body', 'front', 0, 0, 5, 12, pal.secondary);
+      paintRect(layer1, 'body', 'front', 3, 0, 5, 12, pal.primary);
+      paintRect(layer1, 'body', 'front', 3, 5, 2, 2, pal.accent);
+    } else if (P.peitoral.variant === 'placas') {
+      for (const y of [0, 3, 6, 9]) {
+        paintRect(layer1, 'body', 'front', 0, y, 8, 2, y === 3 ? pal.secondary : pal.primary);
+      }
     }
     const nuc = P.nucleo.variant;
     if (nuc === 'olho') {
@@ -862,6 +1262,18 @@
     } else if (nuc === 'runa') {
       paintRect(layer1, 'body', 'front', 3, 2, 2, 7, pal.accent);
       paintRect(layer1, 'body', 'front', 2, 4, 4, 1, pal.accent);
+    } else if (nuc === 'eclipse') {
+      paintRect(layer1, 'body', 'front', 2, 3, 4, 4, pal.dark);
+      paintRect(layer1, 'body', 'front', 1, 2, 6, 1, pal.accentLight);
+      paintRect(layer1, 'body', 'front', 1, 7, 6, 1, pal.accent);
+    } else if (nuc === 'chama') {
+      paintRect(layer1, 'body', 'front', 3, 4, 2, 5, pal.accent);
+      paintRect(layer1, 'body', 'front', 4, 2, 1, 3, pal.accentLight);
+      paintRect(layer1, 'body', 'front', 2, 7, 4, 2, pal.accent);
+    } else if (nuc === 'coracao') {
+      paintRect(layer1, 'body', 'front', 2, 3, 4, 4, pal.accent);
+      paintRect(layer1, 'body', 'front', 3, 7, 2, 2, pal.accent);
+      paintRect(layer1, 'body', 'front', 3, 4, 1, 1, pal.accentLight);
     } else {
       paintRect(layer1, 'body', 'front', 3, 3, 2, 5, pal.accent);
       paintRect(layer1, 'body', 'front', 3, 2, 2, 1, pal.accentLight);
@@ -875,6 +1287,20 @@
       paintRect(layer1, 'arm', 'front', 0, 7, 4, 2, pal.accent);
     } else if (P.bracos.variant === 'garras') {
       paintRect(layer1, 'arm', 'front', 0, 11, 4, 1, '#d7ded2');
+    } else if (P.bracos.variant === 'ombreiras') {
+      paintRect(layer1, 'arm', 'front', 0, 0, 4, 3, pal.primary);
+      paintRect(layer1, 'arm', 'front', 0, 3, 4, 1, pal.accent);
+    } else if (P.bracos.variant === 'manoplas') {
+      paintRect(layer1, 'arm', 'front', 0, 8, 4, 4, pal.secondary);
+      paintRect(layer1, 'arm', 'front', 0, 8, 4, 1, pal.accent);
+    } else if (P.bracos.variant === 'ombreirasPontudas') {
+      paintRect(layer1, 'arm', 'front', 0, 0, 4, 2, pal.dark);
+      paintRect(layer1, 'arm', 'front', 0, 0, 1, 4, pal.accent);
+      paintRect(layer1, 'arm', 'front', 3, 0, 1, 4, pal.accent);
+    } else if (P.bracos.variant === 'mangasRasgadas') {
+      paintRect(layer1, 'arm', 'front', 0, 0, 4, 7, pal.secondary);
+      paintRect(layer1, 'arm', 'front', 0, 7, 1, 3, pal.secondary);
+      paintRect(layer1, 'arm', 'front', 3, 7, 1, 2, pal.secondary);
     }
 
     // Calça / saia (layer 2) e botas (layer 1, parte baixa da perna)
@@ -886,6 +1312,17 @@
     } else if (P.calca.variant === 'faixas') {
       paintRect(layer2, 'leg', 'front', 0, 2, 4, 1, pal.accent);
       paintRect(layer2, 'leg', 'front', 0, 5, 4, 1, pal.secondary);
+    } else if (P.calca.variant === 'perneiras') {
+      paintRect(layer2, 'leg', 'front', 0, 0, 4, 10, pal.primary);
+      paintRect(layer2, 'leg', 'front', 1, 0, 2, 10, pal.secondary);
+    } else if (P.calca.variant === 'joelheiras') {
+      paintRect(layer2, 'leg', 'front', 0, 4, 4, 3, pal.accent);
+      paintRect(layer2, 'leg', 'front', 1, 5, 2, 1, pal.dark);
+    } else if (P.calca.variant === 'calcaAssimetrica') {
+      paintRect(layer2, 'leg', 'front', 0, 0, 2, 12, pal.secondary);
+      paintRect(layer2, 'leg', 'front', 2, 3, 2, 1, pal.accent);
+    } else if (P.calca.variant === 'calca') {
+      paintRect(layer2, 'leg', 'front', 0, 9, 4, 2, pal.secondary);
     }
     if (P.botas.variant === 'garras') {
       paintRect(layer1, 'leg', 'front', 0, 11, 4, 1, '#d7ded2');
@@ -893,24 +1330,70 @@
       paintRect(layer1, 'leg', 'back', 1, 10, 2, 2, pal.accent);
     } else if (P.botas.variant === 'botasPesadas') {
       paintRect(layer1, 'leg', 'front', 0, 9, 4, 3, pal.secondary);
+    } else if (P.botas.variant === 'botasPontudas') {
+      paintRect(layer1, 'leg', 'front', 1, 10, 2, 2, pal.dark);
+      paintRect(layer1, 'leg', 'front', 0, 11, 4, 1, pal.accent);
+    } else if (P.botas.variant === 'botasAltas') {
+      paintRect(layer1, 'leg', 'front', 0, 6, 4, 6, pal.secondary);
+      paintRect(layer1, 'leg', 'front', 0, 6, 4, 1, pal.accent);
+    } else if (P.botas.variant === 'botasLeves') {
+      paintRect(layer1, 'leg', 'front', 0, 10, 4, 1, pal.accent);
+    } else if (P.botas.variant === 'botas') {
+      paintRect(layer1, 'leg', 'front', 0, 8, 4, 4, pal.primary);
     }
 
     // Acessório (marca simples e legível)
     if (P.acessorio.variant === 'corrente') {
       paintRect(layer1, 'body', 'front', 1, 1, 6, 1, pal.accent);
       paintRect(layer1, 'body', 'front', 3, 2, 2, 2, pal.accentLight);
-    } else if (P.acessorio.variant === 'cristalOmbro' || P.acessorio.variant === 'sensor') {
-      paintRect(layer1, 'arm', 'front', 0, 0, 2, 2, pal.accent);
+    } else if (P.acessorio.variant === 'cristalOmbro') {
+      // Cristal em losango no ombro (distinto do sensor).
+      paintRect(layer1, 'arm', 'front', 1, 0, 2, 1, pal.accentLight);
+      paintRect(layer1, 'arm', 'front', 0, 1, 4, 2, pal.accent);
+      paintRect(layer1, 'arm', 'front', 1, 3, 2, 1, pal.accentLight);
+    } else if (P.acessorio.variant === 'sensor') {
+      // Sensor: antena fina + olho único (distinto do cristal).
+      paintRect(layer1, 'arm', 'front', 3, 0, 1, 4, pal.secondary);
+      paintRect(layer1, 'arm', 'front', 3, 0, 1, 1, pal.accentLight);
+      paintRect(layer1, 'arm', 'front', 0, 1, 2, 1, pal.accent);
     } else if (P.acessorio.variant === 'frasco' || P.acessorio.variant === 'lanterna') {
       paintRect(layer2, 'body', 'front', 6, 9, 2, 3, pal.accent);
+    } else if (P.acessorio.variant === 'ombreiraUnica') {
+      paintRect(layer1, 'arm', 'front', 0, 0, 4, 4, pal.primary);
+      paintRect(layer1, 'arm', 'front', 0, 4, 4, 1, pal.accent);
+    } else if (P.acessorio.variant === 'estandarte') {
+      paintRect(layer1, 'body', 'back', 3, 0, 2, 8, pal.accent);
+    } else if (P.acessorio.variant === 'asasCurtas') {
+      paintRect(layer1, 'body', 'back', 0, 2, 2, 5, pal.secondary);
+      paintRect(layer1, 'body', 'back', 6, 2, 2, 5, pal.secondary);
+    } else if (P.acessorio.variant === 'livroCintura') {
+      paintRect(layer2, 'body', 'front', 0, 8, 2, 4, pal.secondary);
+      paintRect(layer2, 'body', 'front', 0, 9, 1, 2, pal.accent);
     }
 
     // Capa desenhada nas costas (simulação Vanilla honesta).
     if (cape.enabled) {
       const rng = C.rngFromSeed(P.capa.seed + ':cape-vanilla');
-      paintRect(layer1, 'body', 'back', 0, 0, 8, 12, cape.outer);
-      paintRect(layer1, 'body', 'back', 0, 0, 1, 12, cape.inner);
-      paintRect(layer1, 'body', 'back', 7, 0, 1, 12, cape.inner);
+      // Variante da capa muda a silhueta nas costas do clássico também:
+      // curta para no meio, estreita deixa as bordas, dupla tem faixa,
+      // rasgada perde a barra, assimétrica desce de um lado só.
+      const capaVar = P.capa.variant;
+      const capaRows = capaVar === 'capaCurta' ? 7 : 12;
+      const capaX0 = capaVar === 'capaEstreita' ? 2 : 0;
+      const capaW = capaVar === 'capaEstreita' ? 4 : 8;
+      paintRect(layer1, 'body', 'back', capaX0, 0, capaW, capaRows, cape.outer);
+      paintRect(layer1, 'body', 'back', capaX0, 0, 1, capaRows, cape.inner);
+      paintRect(layer1, 'body', 'back', capaX0 + capaW - 1, 0, 1, capaRows, cape.inner);
+      if (capaVar === 'capaDupla') {
+        paintRect(layer1, 'body', 'back', 0, 11, 8, 1, cape.inner);
+      } else if (capaVar === 'mantoRasgado' || capaVar === 'capaRasgada') {
+        paintRect(layer1, 'body', 'back', 1, 10, 2, 2, pal.primary);
+        paintRect(layer1, 'body', 'back', 5, 9, 2, 3, pal.primary);
+      } else if (capaVar === 'capaAssimetrica') {
+        paintRect(layer1, 'body', 'back', 0, 8, 4, 4, pal.primary);
+      } else if (capaVar === 'capaEstandarte') {
+        paintRect(layer1, 'body', 'back', 0, 11, 8, 1, pal.accent);
+      }
       paintRect(layer1, 'body', 'back', 0, 0, 8, 1, cape.inner);
       paintEmblem(layer1, 'body', 'back', 0, 2, cape.emblem, pal.accent);
       const legRows = Math.max(0, Math.min(9, Math.round((cape.length - 12) * 0.9)));
@@ -933,6 +1416,24 @@
       paintRect(layer1, 'body', 'front', 7, 0, 1, 1, pal.accent);
     }
 
+    // Criatividade e tema secundário precisam mudar pixel a cada passo,
+    // não só trocar o repertório quando cruza um limiar: marcas focais
+    // em quantidade proporcional (0 = nenhuma, 100 = fileira completa).
+    const marcasCriatividade = Math.round((design.creativity || 0) / 10);
+    for (let i = 0; i < marcasCriatividade; i++) {
+      paintRect(layer1, 'arm', 'front', i % 4, 5 + Math.floor(i / 4), 1, 1, pal.accentLight);
+      paintRect(layer1, 'leg', 'front', i % 4, 8 + Math.floor(i / 4) % 3, 1, 1, pal.accent);
+    }
+    const taxonomy = design.taxonomy || {};
+    if (taxonomy.secondaryLine && taxonomy.secondaryWeight > 0) {
+      const secDef = classDef(STUDIO.LINES[taxonomy.secondaryLine].classId);
+      const marcasSecundarias = Math.round(taxonomy.secondaryWeight / 10);
+      for (let i = 0; i < marcasSecundarias; i++) {
+        paintRect(layer1, 'body', 'front', i % 8, 10 + Math.floor(i / 8), 1, 1, secDef.accent);
+        paintRect(layer2, 'leg', 'front', i % 4, 6 + Math.floor(i / 4) % 3, 1, 1, secDef.accent);
+      }
+    }
+
     return {
       width: C.WIDTH, height: C.HEIGHT, layer1, layer2,
       icons: result.icons, palette: result.palette,
@@ -952,8 +1453,13 @@
     const glow = new Uint8ClampedArray(width * height * 4);
     if (!cape.enabled) return { width, height, data, glowMask: glow };
     const rng = C.rngFromSeed(design.parts.capa.seed + ':cape-texture');
-    const panelW = Math.round(10 + cape.width * 1.1); // 18–26 px
-    const panelH = Math.round(12 + cape.length * 0.75); // 16–28 px
+    const variant = design.parts.capa.variant;
+    let panelW = Math.round(10 + cape.width * 1.1); // 18–26 px
+    let panelH = Math.round(12 + cape.length * 0.75); // 16–28 px
+    if (variant === 'capaCurta') panelH = Math.min(panelH, 19);
+    if (variant === 'capaEstreita') panelW = Math.min(panelW, 18);
+    if (variant === 'capaEstandarte') panelW = Math.max(panelW, 27);
+    if (variant === 'capaDupla') panelH = Math.min(30, panelH + 2);
     const ox = Math.floor((width - panelW) / 2);
     const oy = 2;
     const set = (target, x, y, hex) => {
@@ -963,12 +1469,15 @@
       target[i] = r; target[i + 1] = g; target[i + 2] = b; target[i + 3] = 255;
     };
     for (let x = 0; x < panelW; x++) {
-      const cut = Math.floor(rng() * cape.tear * 7);
-      const colH = panelH - cut;
+      const tear = variant === 'mantoRasgado' ? Math.max(cape.tear, 0.75) : cape.tear;
+      const asym = variant === 'capaAssimetrica' ? Math.round((x / panelW - 0.5) * 8) : 0;
+      const cut = Math.floor(rng() * tear * 7);
+      const colH = Math.max(6, panelH - cut + asym);
       for (let y = 0; y < colH; y++) {
         const border = x < 2 || x >= panelW - 2 || y < 2;
         const fold = Math.sin((x / panelW) * Math.PI * 4) * cape.wave;
-        let color = border ? cape.inner : cape.outer;
+        let color = border || (variant === 'capaDupla' && y > panelH - 5)
+          ? cape.inner : cape.outer;
         if (!border) color = C.shade(color, fold * 0.14 - (y / panelH) * 0.12);
         set(data, ox + x, oy + y, color);
       }
@@ -1053,8 +1562,8 @@
     PARTS, PART_VARIANTS, EMBLEMS, CLASSES,
     INSPIRATION_NOTE, CAPE_NOTE,
     classDef, normalizeClassId, normalizeCape,
-    createDesignState, resolveDesign, variantFor,
-    rollPart, rollAll, undoRoll, setLock, setCape,
+    createDesignState, resolveDesign, variantFor, eligibleVariants,
+    rollPart, rollAll, undoRoll, setLock, setPartTheme, setTaxonomy, setCape,
     partFingerprint, recipe,
     buildClassCuboids, buildCapeCuboids, paintClassLayers,
     capeTexture, capeGeometry, capeAnimation

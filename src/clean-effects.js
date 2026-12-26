@@ -37,6 +37,24 @@
       particle: '#67e8f9', particleCore: '#f5d0fe', aura: '#1e1b4b',
       focal: 'runas simples, núcleo/orbe e wisps'
     },
+    alma: {
+      label: 'Alma · wisps e coração pulsante',
+      stops: ['#67e8f9', '#0e7490', '#f5d0fe', '#67e8f9'],
+      particle: '#a5f3fc', particleCore: '#ffffff', aura: '#164e63',
+      focal: 'olhos, coração/orbe e wisps de alma'
+    },
+    sagrado: {
+      label: 'Sagrado · luz dourada focal',
+      stops: ['#facc15', '#f59e0b', '#fef9c3', '#facc15'],
+      particle: '#fde68a', particleCore: '#ffffff', aura: '#713f12',
+      focal: 'halo, núcleo, runa e bordas de estandarte'
+    },
+    eclipse: {
+      label: 'Eclipse · sombra com coroa de luz',
+      stops: ['#e879f9', '#312e81', '#f8fafc', '#e879f9'],
+      particle: '#c084fc', particleCore: '#ffffff', aura: '#1e1b4b',
+      focal: 'contorno do visor, núcleo e coroa de luz'
+    },
     nenhum: {
       label: 'Nenhum · só design limpo',
       stops: ['#94a3b8', '#64748b', '#cbd5e1', '#94a3b8'],
@@ -175,19 +193,19 @@
         coreColor: theme.particleCore,
         motion: settings.theme === 'flamejante'
           ? 'brasas subindo pelas bordas'
-          : settings.theme === 'magico'
+          : (settings.theme === 'magico' || settings.theme === 'alma' || settings.theme === 'eclipse')
             ? 'wisps orbitando e subindo devagar'
             : 'faíscas de energia fluindo para cima',
         ratePerSecond: active ? Math.round(16 * settings.intensity) : 0,
         lifetimeSeconds: [1.4, 3.0],
         upwardSpeed: [0.3, 0.75],
-        sway: settings.theme === 'magico' ? 0.45 : 0.22,
+        sway: ['magico','alma','eclipse','sagrado'].includes(settings.theme) ? 0.45 : 0.22,
         intensity: active ? settings.intensity : 0
       },
       aura: {
         color: theme.aura,
         ratePerSecond: active ? Math.round(8 * settings.intensity) : 0,
-        opacity: settings.theme === 'magico' ? 0.28 : 0.16,
+        opacity: ['magico','alma','eclipse'].includes(settings.theme) ? 0.28 : 0.16,
         growth: 2.4,
         intensity: active ? settings.intensity : 0
       },
@@ -362,9 +380,35 @@
     return { transitions, opaque, ratio: opaque ? transitions / opaque : 0 };
   }
 
+  // Efeito visível também no clássico: pixels na cor de acento (pontos
+  // focais pintados pelo gerador/classe) assumem a cor do tema. Sem isso
+  // trocar o efeito não mudava nenhum pixel da layer 64×32.
+  function applyEffectToLayer(data, accentHex, input, phase) {
+    const settings = normalizeDesign(input);
+    const out = new Uint8ClampedArray(data);
+    if (settings.theme === 'nenhum') return { data: out, changed: 0 };
+    const accent = C.hexToRgb(accentHex || '#22d3ee');
+    const accentLight = C.hexToRgb(C.shade(accentHex || '#22d3ee', 0.35));
+    const target = C.hexToRgb(effectColor(
+      settings.theme, phase == null ? 0.12 : phase, settings.intensity, true, accentHex));
+    const targetLight = C.hexToRgb(C.shade(
+      effectColor(settings.theme, phase == null ? 0.12 : phase, settings.intensity, true, accentHex), 0.35));
+    let changed = 0;
+    for (let i = 0; i < out.length; i += 4) {
+      if (out[i + 3] === 0) continue;
+      const px = [out[i], out[i + 1], out[i + 2]];
+      const dist = c => Math.abs(px[0]-c[0]) + Math.abs(px[1]-c[1]) + Math.abs(px[2]-c[2]);
+      const use = dist(accent) <= 12 ? target : dist(accentLight) <= 12 ? targetLight : null;
+      if (!use) continue;
+      if (out[i] !== use[0] || out[i+1] !== use[1] || out[i+2] !== use[2]) changed++;
+      out[i] = use[0]; out[i + 1] = use[1]; out[i + 2] = use[2];
+    }
+    return { data: out, changed };
+  }
+
   const api = {
     THEMES, ITEM_SIZE, normalizeDesign, effectColor,
-    applyEffectToAtlas, emissiveAtlas, effectFramesAtlas,
+    applyEffectToAtlas, applyEffectToLayer, emissiveAtlas, effectFramesAtlas,
     animationMetadata, particleConfig,
     generateItem, applyEffectToItem, emissiveItem, effectFramesItem,
     visualTransitions, frameStrip

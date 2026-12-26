@@ -214,19 +214,24 @@
     }
 
     // Pontos focais por estilo: poucos, legíveis e com função.
-    if (style === 'runas' && frontBack && lx === centerX && ly % 4 === 2) return pal.accent;
-    if (style === 'cristal' && frontBack && Math.abs(lx - centerX) + Math.abs(ly - Math.floor(h / 2)) === 1) return pal.accentLight;
-    if (style === 'organico' && ly === Math.floor(h / 2)) base = mix(base, pal.secondary, 0.55);
+    if (style === 'runas' && frontBack && lx === centerX && ly % 3 === 1) return pal.accent;
+    if (style === 'runas' && frontBack && ly % 6 === 4 && Math.abs(lx - centerX) <= 1) return pal.accentLight;
+    if (style === 'cristal' && frontBack && Math.abs(lx - centerX) + Math.abs(ly - Math.floor(h / 2)) <= 1) return pal.accentLight;
+    if (style === 'cristal' && frontBack && lx === centerX) base = mix(base, pal.accent, 0.35);
+    if (style === 'organico' && (ly === Math.floor(h / 2) || ly === Math.floor(h / 2) + 1)) base = mix(base, pal.secondary, 0.55);
+    if (style === 'organico' && frontBack && (lx + ly) % 7 === 0) return pal.accent;
     if (style === 'listras' && ly >= Math.floor(h / 3) && ly < Math.floor(h * 2 / 3)) {
       base = mix(base, pal.secondary, 0.5);
     }
+    if (style === 'listras' && ly === Math.floor(h / 2)) return pal.accent;
     if (style === 'simbionte') {
       base = mix(base, pal.secondary, face.face === 'front' ? 0.25 : 0.45);
       if (frontBack && lx === centerX && ly % 3 === 1) return pal.accent;
       if (detail > 35 && (lx + ly * 2) % 13 === 0) return pal.light;
     }
-    if (style === 'placas' && frontBack && detail > 25 &&
-        (lx === 1 || lx === w - 2) && ly === seamY - 1) return pal.accent;
+    if (style === 'placas' && frontBack &&
+        (lx === 1 || lx === w - 2) && (ly === seamY - 1 || ly === 1)) return pal.accent;
+    if (style === 'placas' && frontBack && ly === seamY) base = mix(base, pal.secondary, 0.45);
 
     if (edge && visual.outline > 0) {
       // Borda fina e derivada da própria peça; 0 desliga, 100 escurece forte.
