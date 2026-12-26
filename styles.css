@@ -491,3 +491,90 @@ body { display: flex; flex-direction: column; overflow: hidden; }
 }
 body[data-area="mao-livre"] .preview-compacto { display: none; }
 body[data-area="mao-livre"] .modelo-figura canvas { max-width: 260px; }
+
+/* ===== Fluxo de jogo: escolher personagem -> personalizar ===== */
+.personagens-grade {
+  display: grid; gap: 10px; margin: .8rem 0;
+  grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+}
+.personagem-carta {
+  display: grid; gap: 4px; justify-items: center; text-align: center;
+  padding: 10px 8px; border-radius: 16px; background: #0b172b;
+  border: 2px solid #23405f; color: var(--texto); min-width: 0;
+}
+.personagem-carta canvas {
+  width: 100%; max-width: 150px; height: auto; aspect-ratio: 18 / 25;
+  border-radius: 10px; background: radial-gradient(220px 180px at 50% 30%, #17345f 0, #0a1322 72%);
+}
+.personagem-carta strong { font-size: 1rem; }
+.personagem-tags { color: var(--mutado); font-size: .78rem; overflow-wrap: anywhere; }
+.personagem-paleta { display: flex; gap: 5px; }
+.personagem-paleta i {
+  width: 20px; height: 20px; border-radius: 6px; display: inline-block;
+  border: 1px solid rgb(255 255 255 / .4);
+}
+.personagem-carta:hover { border-color: var(--ciano); transform: translateY(-1px); }
+.personagem-carta.selecionada {
+  border-color: var(--ciano); background: linear-gradient(180deg, #12315f, #0b2a4a);
+  box-shadow: 0 0 0 2px rgb(34 211 238 / .5), 0 10px 24px rgb(0 0 0 / .4);
+}
+.personagem-carta.selecionada strong { color: var(--ciano); }
+.personagem-selecionado .tags span {
+  border: 1px solid var(--borda); border-radius: 999px; padding: .12rem .55rem;
+  font-size: .82rem; color: var(--ciano); font-weight: 650; margin-right: .3rem;
+}
+.conjuntos-salvos { display: flex; flex-wrap: wrap; gap: 8px; margin-top: .5rem; }
+.conjunto-salvo { display: inline-flex; gap: 2px; }
+.conjunto-salvo button:first-child { border-radius: 999px 0 0 999px; }
+.conjunto-salvo button:last-child { border-radius: 0 999px 999px 0; }
+.abas-personalizar {
+  display: flex; flex-wrap: wrap; gap: 6px; margin: .7rem 0;
+  position: sticky; top: 0; z-index: 4; padding: 6px;
+  background: rgb(8 15 30 / .96); border: 1px solid var(--borda); border-radius: 14px;
+}
+.abas-personalizar button {
+  flex: 1 1 auto; padding: .6rem .7rem; border-radius: 10px;
+  background: #0b172b; border: 1px solid #23405f; color: var(--texto); font-weight: 700;
+}
+.abas-personalizar button[aria-selected="true"] {
+  background: linear-gradient(135deg, #075985, #1d4ed8);
+  border-color: #38bdf8; color: white;
+}
+#personalizar-partes[hidden], #personalizar-estilo[hidden] { display: none !important; }
+.parte-item { cursor: pointer; }
+.parte-item.selecionada {
+  border-color: var(--ciano);
+  box-shadow: 0 0 0 2px rgb(34 211 238 / .45);
+  background: rgb(34 211 238 / .07);
+}
+.variante-nav {
+  display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px;
+  gap: 6px; align-items: center; text-align: center;
+}
+.variante-nav button { padding: .45rem 0; font-size: 1rem; }
+.origem-variante { color: var(--mutado); font-size: .8rem; overflow-wrap: anywhere; }
+.miniaturas { display: flex; flex-wrap: wrap; gap: 6px; }
+.miniatura {
+  display: grid; justify-items: center; gap: 2px; padding: 5px;
+  border-radius: 10px; background: #0b172b; border: 2px solid #23405f;
+  color: var(--mutado); font-size: .68rem; max-width: 76px;
+}
+.miniatura canvas {
+  width: 48px; height: 64px; image-rendering: pixelated;
+  background: repeating-conic-gradient(#1b2a44 0% 25%, #101c30 0% 50%) 0 0 / 12px 12px;
+  border-radius: 6px;
+}
+.miniatura span { overflow-wrap: anywhere; line-height: 1.15; }
+.miniatura:hover { border-color: var(--ciano); color: var(--texto); }
+.miniatura.atual {
+  border-color: var(--ciano); color: var(--ciano); font-weight: 750;
+  box-shadow: 0 0 0 2px rgb(34 211 238 / .45);
+}
+@media (max-width: 760px) {
+  .personagens-grade { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); }
+  .abas-personalizar button { flex-basis: 30%; font-size: .88rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .personagem-carta:hover { transform: none; }
+}
+.personagem-acessorios { color: var(--ciano); font-size: .74rem; overflow-wrap: anywhere; }

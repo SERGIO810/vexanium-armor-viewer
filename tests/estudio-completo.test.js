@@ -83,10 +83,6 @@ test('auditoria guiada: cada controle muda pixel/cuboide visível', () => {
       { thickness: CL.resolveDesign(CL.setTaxonomy(state, { substyle: 'tita' })).thickness }),
     criatividade: gerarTudo(CL.setTaxonomy(state, { creativity: 95 })),
     criatividadePasso: gerarTudo(CL.setTaxonomy(state, { creativity: 75 })),
-    temaSecundario: gerarTudo(CL.setTaxonomy(state,
-      { secondaryLine: 'darkMedieval', secondaryWeight: 50 })),
-    pesoPasso: gerarTudo(CL.setTaxonomy(state,
-      { secondaryLine: 'darkMedieval', secondaryWeight: 10 })),
     cores: gerarTudo(state, { primary: '#dc2626' }),
     estilo: gerarTudo(state, { style: 'runas' }),
     semente: gerarTudo(state, { seed: 'outra-semente' }),
@@ -101,8 +97,13 @@ test('auditoria guiada: cada controle muda pixel/cuboide visível', () => {
   for (const [nome, depois] of Object.entries(casos)) {
     assert.ok(mudou(base, depois) > 0, nome + ' precisa mudar algo visível');
   }
-  // Efeito: todos os temas da taxonomia mudam os focais do clássico.
-  for (const efeito of Object.keys(ST.EFFECTS)) {
+  // Escopo fechado: tema secundário é ignorado, não muda nem vaza.
+  const comSecundario = CL.setTaxonomy(state,
+    { secondaryLine: 'darkMedieval', secondaryWeight: 80 });
+  assert.equal(comSecundario.taxonomy.secondaryLine, null);
+  assert.equal(mudou(base, gerarTudo(comSecundario)), 0);
+  // Efeito: temas do escopo do personagem mudam os focais do clássico.
+  for (const efeito of ST.LINES[state.taxonomy.line].effects) {
     const tema = ST.EFFECTS[efeito].theme;
     assert.ok(FX.THEMES[tema], 'tema existe: ' + tema);
     assert.ok(html.includes(`value="${tema}"`), 'select de efeito tem ' + tema);

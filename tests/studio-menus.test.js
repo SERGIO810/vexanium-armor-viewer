@@ -34,8 +34,9 @@ test('menus trocam sem perder estado e só uma área fica ativa', () => {
 });
 
 test('taxonomia segue a ordem linha → subestilo → efeito → parte e filtra subestilos', () => {
-  assert.deepEqual(Object.keys(ST.LINES),
-    ['meka', 'darkMedieval', 'sagrado', 'arcanoAlmas', 'ninja', 'ciborgue', 'morte', 'evangeline']);
+  assert.deepEqual(ST.CHARACTERS.map(l => ST.LINES[l].label),
+    ['Samurai', 'Ninja', 'Robô', 'Bárbaro', 'Sacerdote', 'Mago',
+     'Evangeline / ASJ', 'Simbionte']);
   assert.ok(ST.compatibleSubstyles('meka').includes('recon'));
   assert.ok(ST.compatibleSubstyles('meka').includes('tita'));
   assert.ok(!ST.compatibleSubstyles('sagrado').includes('recon'),
@@ -90,28 +91,33 @@ test('rolar só o visor muda variante e pixels acima do limiar, sem repetir nem 
   assert.deepEqual(outrasDepois, outrasAntes, 'outras partes intactas');
 });
 
-test('rolar dentro do tema e com tema próprio por parte', () => {
+test('escopo fechado: tema próprio de outro personagem não vaza', () => {
   let state = CL.createDesignState('paladino', 'x', null,
     ST.taxonomyForLine('sagrado', { creativity: 20 }));
   const poolSagrado = new Set(CL.eligibleVariants(state, 'visor'));
   assert.ok(poolSagrado.has('visorCruz'));
+  // Pedir tema Ninja numa parte do Sacerdote é ignorado: escopo fechado.
   state = CL.setPartTheme(state, 'visor', 'ninja');
-  const poolNinja = new Set(CL.eligibleVariants(state, 'visor'));
-  assert.ok(poolNinja.has('mascaraFenda'));
+  const poolDepois = new Set(CL.eligibleVariants(state, 'visor'));
+  assert.deepEqual(poolDepois, poolSagrado);
   const resultado = CL.rollPart(state, 'visor');
-  assert.ok(poolNinja.has(resultado.to) || resultado.to !== resultado.from);
-  assert.equal(CL.recipe(resultado.state).temasPorParte.visor, 'ninja');
+  assert.ok(poolSagrado.has(resultado.to));
+  assert.equal(CL.recipe(resultado.state).temasPorParte.visor, 'geral');
 });
 
-test('criatividade aumenta a diversidade do repertório', () => {
+test('criatividade pesa dentro do escopo, sem abrir outro personagem', () => {
   const baixa = CL.createDesignState('evangeline', 'x', null,
     ST.taxonomyForLine('evangeline', { creativity: 0 }));
   const alta = CL.createDesignState('evangeline', 'x', null,
     ST.taxonomyForLine('evangeline', { creativity: 100, substyle: 'livre' }));
+  assert.notEqual(alta.taxonomy.substyle, 'livre', 'Livre não existe no escopo fechado');
   for (const parte of ['visor', 'capacete', 'peitoral', 'acessorio']) {
-    assert.ok(new Set(CL.eligibleVariants(alta, parte)).size >
-      new Set(CL.eligibleVariants(baixa, parte)).size,
-      parte + ': criatividade alta abre mais variantes');
+    assert.deepEqual(new Set(CL.eligibleVariants(alta, parte)),
+      new Set(CL.eligibleVariants(baixa, parte)),
+      parte + ': mesmo repertório do personagem');
+    assert.ok(CL.eligibleVariants(alta, parte).length >=
+      CL.eligibleVariants(baixa, parte).length,
+      parte + ': criatividade pesa as favorecidas');
   }
   const receita = CL.recipe(alta);
   assert.equal(receita.taxonomia.criatividade, 100);

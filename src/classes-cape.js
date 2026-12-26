@@ -52,7 +52,8 @@
       capuz: 'Capuz de tecido', elmo: 'Elmo fechado', viseira: 'Viseira tecnológica',
       mascara: 'Máscara', coroa: 'Coroa de pontas', chifres: 'Chifres curvos',
       antena: 'Antena sensor', halo: 'Halo luminoso', capuzRasgado: 'Capuz rasgado',
-      crista: 'Crista central', capuzPontudo: 'Capuz pontudo', elmoAlado: 'Elmo com aletas'
+      crista: 'Crista central', capuzPontudo: 'Capuz pontudo', elmoAlado: 'Elmo com aletas',
+      kabuto: 'Kabuto de samurai', chapeuMago: 'Chapéu de mago', faixaCabeca: 'Faixa na cabeça'
     }),
     visor: Object.freeze({
       faixaUnica: 'Faixa única luminosa',
@@ -68,7 +69,8 @@
       manto: 'Manto sobre o peito', placas: 'Placas em degraus',
       couraca: 'Couraça lisa', tunica: 'Túnica com faixa',
       exoesqueleto: 'Exoesqueleto segmentado', peitoralPesado: 'Peitoral pesado de chefe',
-      peitoralAssimetrico: 'Peitoral assimétrico', mantoCruzado: 'Manto cruzado'
+      peitoralAssimetrico: 'Peitoral assimétrico', mantoCruzado: 'Manto cruzado',
+      lamelas: 'Lamelas de samurai', peleFera: 'Pele de fera'
     }),
     bracos: Object.freeze({
       ombreiras: 'Ombreiras em camadas', mangas: 'Mangas largas',
@@ -104,9 +106,162 @@
       corrente: 'Corrente com pingente', frasco: 'Frasco na cintura',
       sensor: 'Sensor lateral', lanterna: 'Lanterna de alma',
       estandarte: 'Mini estandarte nas costas', asasCurtas: 'Aletas curtas nas costas',
-      livroCintura: 'Livro preso na cintura'
+      livroCintura: 'Livro preso na cintura', katanaCostas: 'Katana nas costas',
+      kunaiShuriken: 'Kunai e shuriken nas costas', cachecol: 'Cachecol',
+      mochilaJetpack: 'Mochila jetpack', machadoCostas: 'Machado nas costas',
+      peleOmbro: 'Pele no ombro', cajadoSagrado: 'Cajado sagrado',
+      cajadoArcano: 'Cajado arcano'
     })
   });
+
+  /*
+   * Tags de tema de cada variante: linha(s), subestilo(s) e efeito(s)
+   * em que ela pode aparecer. É isto que faz a temática ser obedecida:
+   * rolar/setas só sorteiam variante cujas tags batem com a linha +
+   * subestilo + efeito escolhidos. Antes, criatividade >= 48 abria
+   * metade do catálogo inteiro (e >= 82, tudo), o subestilo favorecia
+   * variantes de outras linhas e o efeito não filtrava nada — por isso
+   * vazava tema. Vazamento agora só em Livre/Misturar, tema secundário
+   * com peso explícito ou tema próprio da parte, sempre rotulado.
+   */
+  const TODOS_EFEITOS = Object.freeze(Object.keys(STUDIO.EFFECTS));
+  const tag = (lines, substyles, effects) => Object.freeze({
+    lines: Object.freeze(lines.slice()),
+    substyles: Object.freeze(substyles.slice()),
+    effects: Object.freeze((effects || TODOS_EFEITOS).slice())
+  });
+  const VARIANT_TAGS = Object.freeze({
+    capacete: Object.freeze({
+      capuz: tag(['darkMedieval','arcanoAlmas','ninja','morte','simbionte'], ['soul','ceifador','eclipse','obsidian']),
+      elmo: tag(['meka','darkMedieval','sagrado','ciborgue','evangeline','arcanoAlmas','samurai'], ['tita','obsidian','paladino','recon','eclipse','shogun','ronin']),
+      viseira: tag(['meka','ciborgue','evangeline','ninja'], ['recon','tita','eclipse','obsidian']),
+      mascara: tag(['darkMedieval','ninja','morte','arcanoAlmas','simbionte'], ['obsidian','ceifador','soul','eclipse','recon']),
+      coroa: tag(['darkMedieval','sagrado','arcanoAlmas'], ['tita','eclipse','paladino','obsidian','soul']),
+      chifres: tag(['darkMedieval','morte','simbionte','arcanoAlmas'], ['tita','obsidian','ceifador','soul','eclipse']),
+      antena: tag(['meka','ciborgue','evangeline'], ['recon','eclipse','tita']),
+      halo: tag(['sagrado','arcanoAlmas'], ['eclipse','paladino','soul']),
+      capuzRasgado: tag(['darkMedieval','morte','arcanoAlmas','simbionte'], ['ceifador','soul','obsidian','eclipse']),
+      crista: tag(['meka','darkMedieval','sagrado','ciborgue','evangeline','ninja'], ['tita','recon','paladino','obsidian','eclipse']),
+      capuzPontudo: tag(['arcanoAlmas','morte','ninja','darkMedieval'], ['soul','ceifador','eclipse','recon']),
+      elmoAlado: tag(['sagrado','darkMedieval','evangeline','meka'], ['paladino','tita','eclipse','recon','obsidian','soul']),
+      kabuto: tag(['samurai'], ['ronin','shogun','obsidian']),
+      chapeuMago: tag(['arcanoAlmas'], ['soul','eclipse','obsidian']),
+      faixaCabeca: tag(['ninja','samurai'], ['recon','eclipse','obsidian','ronin'])
+    }),
+    visor: Object.freeze({
+      faixaUnica: tag(['meka','darkMedieval','sagrado','ciborgue','evangeline','ninja','simbionte','morte','samurai'], ['recon','tita','obsidian','eclipse','paladino','soul','ceifador','ronin','shogun']),
+      olhosSeparados: tag(['meka','darkMedieval','sagrado','arcanoAlmas','ninja','morte','ciborgue','evangeline','simbionte','samurai'], ['recon','tita','obsidian','eclipse','soul','paladino','ceifador','ronin','shogun']),
+      visorT: tag(['meka','darkMedieval','sagrado','ciborgue','evangeline'], ['tita','recon','obsidian','paladino','eclipse'], ['tecnologico','sagrado','eclipse','nenhum','flamejante']),
+      visorCruz: tag(['sagrado','arcanoAlmas','darkMedieval','evangeline'], ['paladino','eclipse','soul','tita','obsidian'], ['sagrado','alma','eclipse','tecnologico']),
+      capuzSombra: tag(['arcanoAlmas','morte','darkMedieval','ninja','simbionte'], ['soul','ceifador','eclipse','obsidian'], ['alma','eclipse','nenhum','flamejante']),
+      haloOlhos: tag(['sagrado','arcanoAlmas'], ['eclipse','soul','paladino'], ['sagrado','alma']),
+      mascaraFenda: tag(['darkMedieval','ninja','morte','simbionte','arcanoAlmas','samurai'], ['obsidian','ceifador','recon','eclipse','soul','ronin','shogun'], ['eclipse','alma','nenhum','flamejante']),
+      viseiraAngular: tag(['meka','ciborgue','evangeline','ninja'], ['recon','eclipse','tita','obsidian'], ['tecnologico','eclipse','nenhum','flamejante','sagrado','alma'])
+    }),
+    peitoral: Object.freeze({
+      manto: tag(['darkMedieval','arcanoAlmas','morte','sagrado','simbionte'], ['soul','ceifador','eclipse','obsidian','paladino']),
+      placas: tag(['meka','darkMedieval','sagrado','ciborgue','evangeline','simbionte','samurai'], ['tita','obsidian','paladino','recon','eclipse','soul','ronin','shogun']),
+      couraca: tag(['meka','sagrado','ninja','ciborgue','evangeline','darkMedieval','samurai'], ['recon','paladino','obsidian','eclipse','ronin','shogun']),
+      tunica: tag(['arcanoAlmas','ninja','morte','darkMedieval','sagrado'], ['soul','ceifador','recon','eclipse','obsidian']),
+      exoesqueleto: tag(['meka','ciborgue','evangeline','simbionte'], ['recon','tita','eclipse','obsidian','soul']),
+      peitoralPesado: tag(['darkMedieval','meka','sagrado','simbionte'], ['tita','obsidian','paladino','eclipse']),
+      peitoralAssimetrico: tag(['darkMedieval','ninja','arcanoAlmas','morte','simbionte','ciborgue'], ['eclipse','obsidian','soul','ceifador','recon']),
+      mantoCruzado: tag(['arcanoAlmas','ninja','morte','darkMedieval','sagrado'], ['soul','ceifador','eclipse','recon','paladino']),
+      lamelas: tag(['samurai'], ['ronin','shogun','obsidian']),
+      peleFera: tag(['darkMedieval'], ['obsidian','tita','ceifador'])
+    }),
+    bracos: Object.freeze({
+      ombreiras: tag(['meka','darkMedieval','sagrado','ciborgue','evangeline','simbionte','samurai'], ['tita','obsidian','paladino','eclipse','recon','soul','ronin','shogun']),
+      mangas: tag(['arcanoAlmas','ninja','morte','darkMedieval','sagrado'], ['soul','ceifador','eclipse','recon','obsidian']),
+      manoplas: tag(['meka','darkMedieval','sagrado','ciborgue','evangeline','samurai'], ['tita','paladino','obsidian','recon','eclipse','ronin','shogun']),
+      bracadeiras: tag(['meka','ninja','ciborgue','evangeline','arcanoAlmas','morte','sagrado','samurai'], ['recon','eclipse','soul','ceifador','obsidian','ronin','shogun']),
+      garras: tag(['darkMedieval','ninja','morte','simbionte','arcanoAlmas'], ['obsidian','ceifador','soul','eclipse','recon']),
+      bracoMecanico: tag(['meka','ciborgue','evangeline','simbionte'], ['recon','tita','eclipse','obsidian']),
+      ombreirasPontudas: tag(['darkMedieval','simbionte','meka','morte'], ['tita','obsidian','ceifador','eclipse']),
+      mangasRasgadas: tag(['morte','darkMedieval','arcanoAlmas','simbionte','ninja'], ['ceifador','soul','obsidian','eclipse'])
+    }),
+    calca: Object.freeze({
+      calca: tag(['meka','ninja','ciborgue','evangeline','arcanoAlmas','sagrado','morte','samurai'], ['recon','tita','paladino','eclipse','soul','ceifador','ronin','shogun']),
+      saiaLonga: tag(['darkMedieval','arcanoAlmas','morte','sagrado'], ['soul','ceifador','eclipse','tita','paladino','obsidian']),
+      faixas: tag(['ninja','arcanoAlmas','morte','ciborgue','samurai'], ['recon','eclipse','soul','ceifador','obsidian','ronin','shogun']),
+      perneiras: tag(['meka','darkMedieval','sagrado','ciborgue','evangeline','simbionte','samurai'], ['tita','obsidian','paladino','recon','eclipse','soul','ronin','shogun']),
+      saiaRasgada: tag(['darkMedieval','morte','arcanoAlmas','simbionte'], ['ceifador','soul','obsidian','eclipse']),
+      calcaAssimetrica: tag(['ninja','darkMedieval','ciborgue','simbionte','morte'], ['recon','eclipse','obsidian','ceifador','soul']),
+      joelheiras: tag(['meka','ciborgue','evangeline','ninja','darkMedieval','sagrado'], ['recon','tita','paladino','obsidian','eclipse'])
+    }),
+    botas: Object.freeze({
+      botas: tag(['meka','darkMedieval','sagrado','arcanoAlmas','ninja','ciborgue','evangeline','morte','simbionte','samurai'], ['recon','tita','obsidian','eclipse','soul','paladino','ceifador','ronin','shogun']),
+      botasLeves: tag(['ninja','arcanoAlmas','morte','meka','ciborgue','evangeline','sagrado','samurai'], ['recon','soul','ceifador','eclipse','ronin','shogun','obsidian']),
+      botasPesadas: tag(['meka','darkMedieval','sagrado','ciborgue','evangeline','simbionte'], ['tita','obsidian','paladino','eclipse']),
+      garras: tag(['darkMedieval','ninja','morte','simbionte','arcanoAlmas'], ['obsidian','ceifador','soul','eclipse','recon']),
+      propulsores: tag(['meka','ciborgue','evangeline'], ['recon','tita','eclipse','obsidian']),
+      botasPontudas: tag(['darkMedieval','ninja','sagrado','morte','simbionte'], ['obsidian','eclipse','paladino','ceifador','soul']),
+      botasAltas: tag(['sagrado','arcanoAlmas','darkMedieval','ninja','evangeline','morte'], ['paladino','eclipse','soul','recon','ceifador','obsidian'])
+    }),
+    capa: Object.freeze({
+      capaLonga: tag(['darkMedieval','sagrado','arcanoAlmas','morte','evangeline','simbionte','meka','ciborgue','samurai'], ['tita','eclipse','soul','paladino','ceifador','obsidian','ronin','shogun']),
+      capaCurta: tag(['ninja','meka','ciborgue','evangeline'], ['recon','eclipse','obsidian','tita']),
+      mantoRasgado: tag(['darkMedieval','morte','arcanoAlmas','simbionte'], ['ceifador','soul','obsidian','eclipse']),
+      capaDupla: tag(['sagrado','arcanoAlmas','evangeline','darkMedieval','meka'], ['eclipse','paladino','soul','tita','obsidian']),
+      capaEstreita: tag(['ninja','meka','ciborgue','evangeline','morte','samurai'], ['recon','eclipse','ceifador','obsidian','ronin','shogun']),
+      capaAssimetrica: tag(['darkMedieval','ninja','arcanoAlmas','simbionte','ciborgue','samurai'], ['eclipse','obsidian','soul','recon','ceifador','ronin','shogun']),
+      capaEstandarte: tag(['sagrado','darkMedieval','evangeline','meka','samurai'], ['paladino','tita','eclipse','obsidian','ronin','shogun'])
+    }),
+    nucleo: Object.freeze({
+      cristal: tag(['arcanoAlmas','sagrado','evangeline','ciborgue','meka','ninja','darkMedieval','morte','simbionte','samurai'], ['soul','paladino','eclipse','recon','tita','obsidian','ceifador','ronin','shogun'], ['alma','sagrado','tecnologico','nenhum','flamejante','eclipse']),
+      orbe: tag(['arcanoAlmas','sagrado','morte','darkMedieval'], ['soul','eclipse','paladino','ceifador'], ['alma','sagrado','eclipse','nenhum']),
+      reator: tag(['meka','ciborgue','evangeline'], ['recon','tita','eclipse','obsidian'], ['tecnologico','flamejante']),
+      runa: tag(['arcanoAlmas','sagrado','ninja','morte','evangeline','meka','darkMedieval','ciborgue','simbionte','samurai'], ['soul','paladino','recon','ceifador','eclipse','tita','obsidian','ronin','shogun'], ['alma','sagrado','tecnologico','nenhum','eclipse','flamejante']),
+      olho: tag(['darkMedieval','morte','simbionte','arcanoAlmas'], ['obsidian','eclipse','ceifador','soul','tita'], ['eclipse','alma','flamejante']),
+      coracao: tag(['morte','simbionte','darkMedieval','arcanoAlmas'], ['soul','ceifador','eclipse','tita','obsidian'], ['alma','flamejante','eclipse']),
+      eclipse: tag(['darkMedieval','arcanoAlmas','sagrado','morte','simbionte','meka'], ['eclipse','obsidian','soul','ceifador'], ['eclipse','alma','sagrado']),
+      chama: tag(['darkMedieval','sagrado','ninja','arcanoAlmas','morte','samurai'], ['eclipse','paladino','soul','ceifador','tita','obsidian','recon','ronin','shogun'], ['flamejante','sagrado','alma','eclipse'])
+    }),
+    acessorio: Object.freeze({
+      cristalOmbro: tag(['arcanoAlmas','sagrado','evangeline','simbionte'], ['soul','eclipse','recon','paladino','obsidian','tita','ceifador']),
+      ombreiraUnica: tag(['darkMedieval','meka','sagrado','simbionte','ciborgue','evangeline'], ['tita','obsidian','paladino','eclipse','recon','soul']),
+      corrente: tag(['darkMedieval','arcanoAlmas','ninja','morte','sagrado','evangeline','simbionte','meka','ciborgue','samurai'], ['obsidian','soul','ceifador','eclipse','paladino','recon','tita','ronin','shogun']),
+      frasco: tag(['arcanoAlmas','ninja','morte'], ['soul','recon','ceifador','eclipse'], ['alma','nenhum','flamejante','eclipse','sagrado']),
+      sensor: tag(['meka','ciborgue','evangeline'], ['recon','eclipse','tita','obsidian'], ['tecnologico','eclipse','nenhum','flamejante','sagrado','alma']),
+      lanterna: tag(['morte','arcanoAlmas','darkMedieval','simbionte'], ['soul','ceifador','eclipse','obsidian'], ['alma','flamejante','eclipse','nenhum']),
+      estandarte: tag(['sagrado','darkMedieval','evangeline','meka','samurai'], ['paladino','tita','eclipse','obsidian','ronin','shogun'], ['sagrado','nenhum','tecnologico','flamejante','eclipse','alma']),
+      asasCurtas: tag(['darkMedieval','sagrado','simbionte','evangeline','meka','arcanoAlmas'], ['eclipse','tita','obsidian','paladino','soul','ceifador'], ['eclipse','alma','sagrado','tecnologico','flamejante','nenhum']),
+      livroCintura: tag(['arcanoAlmas','sagrado','morte'], ['soul','paladino','ceifador','eclipse'], ['alma','sagrado','nenhum','eclipse']),
+      katanaCostas: tag(['samurai'], ['ronin','shogun','obsidian']),
+      kunaiShuriken: tag(['ninja'], ['recon','eclipse','obsidian']),
+      cachecol: tag(['ninja'], ['recon','eclipse','obsidian']),
+      mochilaJetpack: tag(['ciborgue'], ['recon','tita','eclipse']),
+      machadoCostas: tag(['darkMedieval'], ['obsidian','tita','ceifador']),
+      peleOmbro: tag(['darkMedieval'], ['obsidian','tita','ceifador']),
+      cajadoSagrado: tag(['sagrado'], ['paladino','eclipse','soul'], ['sagrado','alma','nenhum']),
+      cajadoArcano: tag(['arcanoAlmas'], ['soul','eclipse','obsidian'], ['alma','eclipse','flamejante','sagrado'])
+    })
+  });
+
+  function variantTags(part, variant) {
+    return (VARIANT_TAGS[part] && VARIANT_TAGS[part][variant]) || null;
+  }
+  // Compatível = tags batem com linha + subestilo + efeito pedidos.
+  // Escopo fechado: nem 'livre' mistura outro personagem.
+  function isVariantCompatible(part, variant, taxonomy) {
+    const tags = variantTags(part, variant);
+    if (!tags || !taxonomy) return false;
+    return tags.lines.includes(taxonomy.line) &&
+      tags.substyles.includes(taxonomy.substyle) &&
+      tags.effects.includes(taxonomy.effect);
+  }
+  function originLabel(origin) {
+    if (!origin) return '';
+    const linha = STUDIO.LINES[origin.line] ? STUDIO.LINES[origin.line].label : origin.line;
+    const sub = STUDIO.SUBSTYLES[origin.substyle]
+      ? STUDIO.SUBSTYLES[origin.substyle].label : origin.substyle;
+    const efeito = STUDIO.EFFECTS[origin.effect]
+      ? STUDIO.EFFECTS[origin.effect].label : origin.effect;
+    const fonte = origin.source === 'secundario' ? ' · tema secundário'
+      : origin.source === 'proprio' ? ' · tema próprio da parte'
+      : origin.source === 'livre' ? ' · Livre/Misturar' : '';
+    return linha + ' · ' + sub + ' · ' + efeito + fonte;
+  }
 
   const EMBLEMS = Object.freeze({
     sinal: 'Sinal / ondas', runa: 'Runa', lua: 'Lua', olho: 'Olho',
@@ -119,7 +274,7 @@
 
   const CLASSES = Object.freeze({
     magoArcano: {
-      label: 'Mago Arcano',
+      label: 'Mago',
       descricao: 'Manto e capuz de tecido, runas simples e cristal focal. ' +
         'Silhueta leve e vertical, detalhe concentrado no cristal e na capa.',
       tags: ['tecido', 'cristal', 'leve', 'efeito mágico'],
@@ -131,7 +286,7 @@
       cape: capeDefaults(true, 20, 12, 0.25, 0.6, '#312e81', '#7c3aed', 'runa'),
       scaleLimit: [22, 36, 17],
       pool: {
-        capacete: ['capuz', 'capuz', 'coroa', 'halo'],
+        capacete: ['chapeuMago', 'capuz', 'chapeuMago', 'coroa'],
         visor: ['capuzSombra', 'haloOlhos', 'olhosSeparados', 'visorCruz'],
         peitoral: ['manto', 'tunica', 'manto'],
         bracos: ['mangas', 'bracadeiras', 'mangas'],
@@ -139,11 +294,11 @@
         botas: ['botasLeves', 'botas'],
         capa: ['capaLonga', 'capaDupla', 'capaLonga'],
         nucleo: ['cristal', 'orbe', 'runa'],
-        acessorio: ['cristalOmbro', 'frasco', 'corrente']
+        acessorio: ['cajadoArcano', 'cristalOmbro', 'frasco', 'livroCintura']
       }
     },
     chefeAbissal: {
-      label: 'Chefe Abissal',
+      label: 'Bárbaro',
       descricao: 'Placas pesadas em degraus, chifres/aletas contidos e núcleo ' +
         'grande no peito. Presença de chefe sem virar outro personagem: o ' +
         'medidor de escala avisa se passar do limite declarado.',
@@ -158,13 +313,13 @@
       pool: {
         capacete: ['chifres', 'elmo', 'coroa', 'chifres'],
         visor: ['mascaraFenda', 'faixaUnica', 'olhosSeparados', 'visorT'],
-        peitoral: ['peitoralPesado', 'placas', 'peitoralPesado'],
+        peitoral: ['peleFera', 'peitoralPesado', 'placas', 'peleFera'],
         bracos: ['ombreiras', 'manoplas', 'garras'],
         calca: ['perneiras', 'saiaRasgada', 'perneiras'],
         botas: ['botasPesadas', 'garras', 'botasPesadas'],
         capa: ['mantoRasgado', 'capaLonga', 'mantoRasgado'],
         nucleo: ['olho', 'coracao', 'cristal'],
-        acessorio: ['ombreiraUnica', 'estandarte', 'corrente']
+        acessorio: ['machadoCostas', 'peleOmbro', 'ombreiraUnica', 'corrente']
       }
     },
     ninja: {
@@ -180,7 +335,7 @@
       cape: capeDefaults(true, 12, 9, 0.35, 0.8, '#111827', '#7f1d1d', 'lua'),
       scaleLimit: [20, 35, 16],
       pool: {
-        capacete: ['mascara', 'capuz', 'mascara'],
+        capacete: ['mascara', 'faixaCabeca', 'mascara', 'capuz'],
         visor: ['mascaraFenda', 'olhosSeparados', 'faixaUnica'],
         peitoral: ['tunica', 'couraca', 'tunica'],
         bracos: ['bracadeiras', 'mangas', 'garras'],
@@ -188,7 +343,7 @@
         botas: ['botasLeves', 'botasLeves', 'garras'],
         capa: ['capaCurta', 'capaEstreita', 'capaCurta'],
         nucleo: ['runa', 'cristal'],
-        acessorio: ['frasco', 'corrente', 'cristalOmbro']
+        acessorio: ['kunaiShuriken', 'cachecol', 'frasco', 'corrente']
       }
     },
     morte: {
@@ -216,7 +371,7 @@
       }
     },
     ciborgue: {
-      label: 'Ciborgue',
+      label: 'Robô',
       descricao: 'Exoesqueleto segmentado, viseira, antena e reator. ' +
         'Tecnologia em linhas limpas: energia só na viseira, reator e juntas.',
       tags: ['metal', 'tecnológico', 'médio', 'efeito energia'],
@@ -236,11 +391,11 @@
         botas: ['propulsores', 'botasPesadas', 'propulsores'],
         capa: ['capaEstreita', 'capaCurta'],
         nucleo: ['reator', 'cristal', 'reator'],
-        acessorio: ['sensor', 'cristalOmbro', 'sensor']
+        acessorio: ['mochilaJetpack', 'sensor', 'mochilaJetpack']
       }
     },
     paladino: {
-      label: 'Paladino',
+      label: 'Sacerdote',
       descricao: 'Placas claras, coroa/halo e capa de estandarte. ' +
         'Silhueta nobre e limpa, brilho dourado nos pontos focais.',
       tags: ['metal claro', 'tecido', 'pesado', 'efeito mágico'],
@@ -260,7 +415,7 @@
         botas: ['botasPesadas', 'botas', 'botasPesadas'],
         capa: ['capaLonga', 'capaDupla', 'capaLonga'],
         nucleo: ['cristal', 'runa', 'orbe'],
-        acessorio: ['estandarte', 'corrente', 'cristalOmbro']
+        acessorio: ['cajadoSagrado', 'estandarte', 'corrente', 'livroCintura']
       }
     },
     evangeline: {
@@ -285,6 +440,55 @@
         capa: ['capaLonga', 'capaEstreita', 'capaDupla'],
         nucleo: ['reator', 'cristal', 'runa'],
         acessorio: ['sensor', 'cristalOmbro', 'corrente']
+      }
+    },
+    samurai: {
+      label: 'Samurai',
+      descricao: 'Kabuto, lamelas em camadas, faixa e katana nas costas. ' +
+        'Silhueta disciplinada, detalhe no kabuto e na lâmina.',
+      tags: ['lamelas', 'katana', 'médio', 'sem efeito ou chama'],
+      materiais: 'aço, couro e tecido',
+      peso: 'médio',
+      primary: '#7f1d1d', secondary: '#1c1917', accent: '#f59e0b',
+      style: 'placas', theme: 'nenhum', thickness: 1,
+      modules: ['pauldrons', 'core', 'gauntlets', 'kneePads', 'waistSkirts'],
+      cape: capeDefaults(true, 15, 10, 0.15, 0.5, '#292524', '#991b1b', 'lua'),
+      scaleLimit: [23, 36, 17],
+      pool: {
+        capacete: ['kabuto', 'kabuto', 'faixaCabeca', 'elmo'],
+        visor: ['olhosSeparados', 'faixaUnica', 'mascaraFenda'],
+        peitoral: ['lamelas', 'lamelas', 'placas', 'couraca'],
+        bracos: ['ombreiras', 'bracadeiras', 'manoplas'],
+        calca: ['calca', 'faixas', 'perneiras'],
+        botas: ['botas', 'botasLeves', 'botas'],
+        capa: ['capaLonga', 'capaEstreita', 'capaAssimetrica'],
+        nucleo: ['runa', 'cristal', 'chama'],
+        acessorio: ['katanaCostas', 'katanaCostas', 'estandarte', 'corrente']
+      }
+    },
+    simbionte: {
+      label: 'Simbionte Parasita',
+      descricao: 'Casca orgânica quase preta/azul-petróleo, maw, tentáculos, ' +
+        'garras e veias de alma. Núcleo pulsante como o peito do Warden.',
+      tags: ['orgânico', 'simbionte', 'pesado', 'efeito alma'],
+      materiais: 'casca orgânica, osso e alma',
+      peso: 'pesado',
+      primary: '#052a33', secondary: '#020a0e', accent: '#25e6cf',
+      style: 'organico', theme: 'magico', thickness: 1.25,
+      modules: ['pauldrons', 'core', 'gauntlets', 'waistSkirts', 'maw',
+        'ribcage', 'tentacles', 'soulVeins', 'clawBoots', 'tornSkirts'],
+      cape: capeDefaults(true, 18, 12, 0.65, 0.6, '#02141a', '#0f766e', 'olho'),
+      scaleLimit: [24, 37, 18],
+      pool: {
+        capacete: ['chifres', 'mascara', 'capuzRasgado', 'chifres'],
+        visor: ['olhosSeparados', 'mascaraFenda', 'faixaUnica'],
+        peitoral: ['placas', 'exoesqueleto', 'manto', 'peitoralAssimetrico'],
+        bracos: ['garras', 'ombreiras', 'mangasRasgadas', 'bracoMecanico'],
+        calca: ['perneiras', 'saiaRasgada', 'calcaAssimetrica'],
+        botas: ['garras', 'botasPesadas', 'botasPontudas'],
+        capa: ['mantoRasgado', 'capaLonga', 'capaAssimetrica'],
+        nucleo: ['coracao', 'olho', 'cristal'],
+        acessorio: ['lanterna', 'corrente', 'ombreiraUnica']
       }
     }
   });
@@ -340,7 +544,7 @@
     for (const part of Object.keys(PARTS)) {
       parts[part] = {
         seed: partSeed(base, part, 0), counter: 0, locked: false,
-        variant: null, theme: 'geral'
+        variant: null, theme: 'geral', origin: null
       };
     }
     return {
@@ -366,8 +570,9 @@
         counter: entry.counter || 0,
         locked: !!entry.locked,
         variant: PART_VARIANTS[part][entry.variant] ? entry.variant : null,
-        theme: entry.theme === 'geral' || STUDIO.LINES[entry.theme]
-          ? entry.theme : 'geral'
+        theme: 'geral',
+        origin: entry.origin && STUDIO.LINES[entry.origin.line]
+          ? entry.origin : null
       };
     }
     next.cape = normalizeCape(next.cape, next.classId);
@@ -379,54 +584,102 @@
     return [...new Set((list || []).filter(Boolean))];
   }
 
-  /*
-   * Repertório elegível de uma parte. Criatividade baixa fica perto da
-   * classe; criatividade alta abre o catálogo inteiro. Subestilo entra
-   * com peso maior e a linha secundária mistura repertório sem apagar
-   * a identidade principal.
+/*
+   * Repertório elegível de uma parte, com origem rotulada.
+   * Regra dura: variante só entra se as tags dela batem com
+   * linha + subestilo + efeito. Criatividade NÃO abre o catálogo:
+   * ela só pesa as favorecidas do subestilo dentro do tema e aumenta
+   * a assimetria dos parâmetros. Mistura só acontece onde o usuário
+   * pediu: subestilo Livre/Misturar, tema secundário com peso > 0 ou
+   * tema próprio da parte — e a origem diz de onde veio.
    */
-  function eligibleVariants(state, part) {
+  function compatibleEntries(part, taxonomy, source) {
+    return Object.keys(PART_VARIANTS[part])
+      .filter(variant => isVariantCompatible(part, variant, taxonomy))
+      .map(variant => ({
+        variant,
+        label: PART_VARIANTS[part][variant],
+        tags: variantTags(part, variant),
+        origin: {
+          line: taxonomy.line, substyle: taxonomy.substyle,
+          effect: taxonomy.effect, source: source || 'principal'
+        }
+      }));
+  }
+  function eligibleVariantEntries(state, part) {
     const normalized = cloneState(state);
     const taxonomy = normalized.taxonomy;
-    const entry = normalized.parts[part] || { theme: 'geral', seed: partSeed(normalized.baseSeed, part, 0) };
-    const ownLine = entry.theme && entry.theme !== 'geral' ? entry.theme : null;
-    const mainClass = ownLine ? STUDIO.LINES[ownLine].classId : normalized.classId;
-    const classPool = unique(classDef(mainClass).pool[part] || []);
-    const substyle = STUDIO.SUBSTYLES[taxonomy.substyle];
-    const favored = unique(substyle && substyle.favored ? substyle.favored[part] : []);
-    const all = Object.keys(PART_VARIANTS[part]);
-    const creativity = taxonomy.creativity + (substyle ? substyle.creativityBonus : 0);
-    let pool;
-    if (taxonomy.substyle === 'livre' || creativity >= 82) {
-      pool = unique([...favored, ...favored, ...classPool, ...all]);
-    } else if (creativity >= 48) {
-      pool = unique([...favored, ...favored, ...classPool,
-        ...all.filter((_, index) => index % 2 === 0)]);
-    } else if (creativity >= 24) {
-      pool = unique([...favored, ...classPool]);
-    } else {
-      pool = unique(classPool.length ? classPool : favored);
+    // Escopo fechado do personagem: tema próprio de outra classe,
+    // tema secundário e Livre/Misturar são ignorados aqui — só entra
+    // variante cujas tags incluem esta linha + subestilo + efeito.
+    let pool = compatibleEntries(part, taxonomy, 'principal');
+    if (pool.length < 2) {
+      const semEfeito = Object.keys(PART_VARIANTS[part])
+        .filter(variant => {
+          const t = variantTags(part, variant);
+          return t.lines.includes(taxonomy.line) &&
+            t.substyles.includes(taxonomy.substyle);
+        })
+        .map(variant => ({ variant, label: PART_VARIANTS[part][variant],
+          tags: variantTags(part, variant),
+          origin: { line: taxonomy.line, substyle: taxonomy.substyle,
+            effect: taxonomy.effect, source: 'principal' } }));
+      if (semEfeito.length > pool.length) pool = semEfeito;
     }
-    if (!ownLine && taxonomy.secondaryLine && taxonomy.secondaryWeight > 0) {
-      const secondaryClass = STUDIO.LINES[taxonomy.secondaryLine].classId;
-      const secondaryPool = unique(classDef(secondaryClass).pool[part] || []);
-      const repeats = Math.max(1, Math.round(taxonomy.secondaryWeight / 18));
-      for (let i = 0; i < repeats; i++) pool.push(...secondaryPool);
+    if (pool.length < 2) {
+      const soLinha = Object.keys(PART_VARIANTS[part])
+        .filter(variant => variantTags(part, variant).lines.includes(taxonomy.line))
+        .map(variant => ({ variant, label: PART_VARIANTS[part][variant],
+          tags: variantTags(part, variant),
+          origin: { line: taxonomy.line, substyle: taxonomy.substyle,
+            effect: taxonomy.effect, source: 'principal' } }));
+      if (soLinha.length > pool.length) pool = soLinha;
     }
-    return pool.filter(variant => PART_VARIANTS[part][variant]);
+    const favored = (STUDIO.SUBSTYLES[taxonomy.substyle] || {}).favored || {};
+    const favoredSet = new Set(favored[part] || []);
+    const repeats = Math.floor(taxonomy.creativity / 34);
+    let weighted = pool.slice();
+    for (let i = 0; i < repeats; i++) {
+      weighted = weighted.concat(pool.filter(e => favoredSet.has(e.variant)));
+    }
+    return weighted;
+  }
+  function eligibleVariants(state, part) {
+    return eligibleVariantEntries(state, part).map(e => e.variant);
+  }
+  // Variantes únicas elegíveis, na ordem do catálogo (para as setas).
+  function uniqueEligibleEntries(state, part) {
+    const seen = new Map();
+    for (const entry of eligibleVariantEntries(state, part)) {
+      if (!seen.has(entry.variant)) seen.set(entry.variant, entry);
+    }
+    return Object.keys(PART_VARIANTS[part])
+      .filter(variant => seen.has(variant))
+      .map(variant => seen.get(variant));
   }
 
   function variantFor(classId, part, seed, state) {
-    const pool = state
-      ? eligibleVariants(state, part)
-      : unique(classDef(classId).pool[part] || Object.keys(PART_VARIANTS[part]));
+    const entries = state
+      ? eligibleVariantEntries(state, part)
+      : unique(classDef(classId).pool[part] || []).map(variant => ({
+          variant, label: PART_VARIANTS[part][variant],
+          tags: variantTags(part, variant), origin: null
+        }));
+    const pool = entries.length ? entries
+      : Object.keys(PART_VARIANTS[part]).map(variant => ({
+          variant, label: PART_VARIANTS[part][variant],
+          tags: variantTags(part, variant), origin: null
+        }));
     const rng = C.rngFromSeed(seed);
-    const variant = pool[Math.floor(rng() * pool.length) % pool.length];
+    const chosen = pool[Math.floor(rng() * pool.length) % pool.length];
     const creativity = state ? taxonomyOf(state).creativity : 50;
     const amplitude = 0.35 + creativity / 100 * 0.65;
     return {
-      variant,
-      label: PART_VARIANTS[part][variant],
+      variant: chosen.variant,
+      label: PART_VARIANTS[part][chosen.variant],
+      tags: chosen.tags,
+      origin: chosen.origin,
+      originLabel: originLabel(chosen.origin),
       // Parâmetros determinísticos; criatividade alta aumenta assimetria.
       param: Math.round((0.5 + (rng() - 0.5) * amplitude) * 100) / 100,
       param2: Math.round((0.5 + (rng() - 0.5) * amplitude) * 100) / 100
@@ -442,12 +695,38 @@
     const parts = {};
     for (const part of Object.keys(PARTS)) {
       const entry = normalized.parts[part];
-      const resolved = entry.variant
+      // Variante guardada de outro tema não vaza: se as tags não batem
+      // com linha+subestilo+efeito atuais (e não é mistura explícita
+      // elegível), resolve para uma variante do tema. A guardada volta
+      // se o usuário retornar ao tema dela.
+      const elegivel = entry.variant &&
+        uniqueEligibleEntries(normalized, part)
+          .some(e => e.variant === entry.variant);
+      // Modelo padrão do personagem: primeira variante do repertório
+      // da classe que cabe no escopo (kabuto+katana, máscara+kunai...).
+      const padrao = !entry.variant && !entry.counter
+        ? unique(def.pool[part] || []).find(variant =>
+            uniqueEligibleEntries(normalized, part)
+              .some(e => e.variant === variant))
+        : null;
+      const resolved = elegivel
         ? Object.assign(variantFor(id, part, entry.seed, normalized), {
             variant: entry.variant,
-            label: PART_VARIANTS[part][entry.variant]
+            label: PART_VARIANTS[part][entry.variant],
+            tags: variantTags(part, entry.variant),
+            origin: entry.origin ||
+              uniqueEligibleEntries(normalized, part)
+                .find(e => e.variant === entry.variant).origin
           })
-        : variantFor(id, part, entry.seed, normalized);
+        : padrao
+          ? Object.assign(variantFor(id, part, entry.seed, normalized), {
+              variant: padrao, label: PART_VARIANTS[part][padrao],
+              tags: variantTags(part, padrao),
+              origin: { line: taxonomy.line, substyle: taxonomy.substyle,
+                effect: taxonomy.effect, source: 'principal' }
+            })
+          : variantFor(id, part, entry.seed, normalized);
+      resolved.originLabel = originLabel(resolved.origin);
       parts[part] = Object.assign({}, resolved, {
         seed: entry.seed, counter: entry.counter || 0,
         locked: !!entry.locked, theme: entry.theme || 'geral'
@@ -510,27 +789,75 @@
     if (next.parts[part].locked) return { state: next, rolled: false, part };
     next.history = (next.history || []).concat([snapshotOf(state)]).slice(-30);
     const atual = resolveDesign(next).parts[part].variant;
-    const pool = unique(eligibleVariants(next, part)).filter(variant => variant !== atual);
-    const candidates = pool.length ? pool :
-      Object.keys(PART_VARIANTS[part]).filter(variant => variant !== atual);
+    const weighted = eligibleVariantEntries(next, part)
+      .filter(e => e.variant !== atual);
+    const candidates = weighted.length ? weighted
+      : uniqueEligibleEntries(next, part).filter(e => e.variant !== atual);
     const counter = (next.parts[part].counter || 0) + 1;
     const seed = partSeed(next.baseSeed, part, counter);
     const rng = C.rngFromSeed(seed + ':' + next.taxonomy.line + ':' +
-      next.taxonomy.substyle + ':' + next.taxonomy.creativity);
-    // Peso do repertório: variantes favorecidas aparecem mais na lista
-    // elegível, mas a escolha final nunca pode ser a silhueta atual.
-    const weighted = eligibleVariants(next, part).filter(variant => variant !== atual);
-    const variant = weighted.length
-      ? weighted[Math.floor(rng() * weighted.length) % weighted.length]
-      : candidates[Math.floor(rng() * candidates.length) % candidates.length];
+      next.taxonomy.substyle + ':' + next.taxonomy.effect);
+    const chosen = candidates[Math.floor(rng() * candidates.length) % candidates.length];
     next.parts[part] = Object.assign({}, next.parts[part], {
-      seed, counter, locked: false, variant
+      seed, counter, locked: false, variant: chosen.variant,
+      origin: chosen.origin
     });
     return {
       state: next, rolled: true, part,
-      from: atual, to: variant,
+      from: atual, to: chosen.variant,
       fromLabel: PART_VARIANTS[part][atual],
-      toLabel: PART_VARIANTS[part][variant]
+      toLabel: PART_VARIANTS[part][chosen.variant],
+      origin: chosen.origin, originLabel: originLabel(chosen.origin)
+    };
+  }
+
+  // Setas de jogo: anterior/próxima variante compatível com o tema.
+  function stepPart(state, part, direction) {
+    if (!PARTS[part]) throw new Error('Parte desconhecida: ' + part);
+    const next = cloneState(state);
+    if (next.parts[part].locked) return { state: next, stepped: false, part };
+    const entries = uniqueEligibleEntries(next, part);
+    if (entries.length < 2) return { state: next, stepped: false, part };
+    const atual = resolveDesign(next).parts[part].variant;
+    let index = entries.findIndex(e => e.variant === atual);
+    if (index < 0) index = 0;
+    const dir = direction < 0 ? -1 : 1;
+    const chosen = entries[(index + dir + entries.length) % entries.length];
+    next.history = (next.history || []).concat([snapshotOf(state)]).slice(-30);
+    const counter = (next.parts[part].counter || 0) + 1;
+    next.parts[part] = Object.assign({}, next.parts[part], {
+      seed: partSeed(next.baseSeed, part, counter), counter,
+      locked: false, variant: chosen.variant, origin: chosen.origin
+    });
+    return {
+      state: next, stepped: true, part, from: atual, to: chosen.variant,
+      fromLabel: PART_VARIANTS[part][atual],
+      toLabel: PART_VARIANTS[part][chosen.variant],
+      origin: chosen.origin, originLabel: originLabel(chosen.origin),
+      index: entries.indexOf(chosen), total: entries.length
+    };
+  }
+
+  // Miniatura clicada: só aceita variante elegível no tema atual.
+  function setVariant(state, part, variant) {
+    if (!PARTS[part]) throw new Error('Parte desconhecida: ' + part);
+    const next = cloneState(state);
+    if (next.parts[part].locked) return { state: next, changed: false, part };
+    const chosen = uniqueEligibleEntries(next, part)
+      .find(e => e.variant === variant);
+    if (!chosen) return { state: next, changed: false, part };
+    const atual = resolveDesign(next).parts[part].variant;
+    next.history = (next.history || []).concat([snapshotOf(state)]).slice(-30);
+    const counter = (next.parts[part].counter || 0) + 1;
+    next.parts[part] = Object.assign({}, next.parts[part], {
+      seed: partSeed(next.baseSeed, part, counter), counter,
+      locked: false, variant: chosen.variant, origin: chosen.origin
+    });
+    return {
+      state: next, changed: atual !== chosen.variant, part,
+      from: atual, to: chosen.variant,
+      toLabel: PART_VARIANTS[part][chosen.variant],
+      origin: chosen.origin, originLabel: originLabel(chosen.origin)
     };
   }
 
@@ -569,7 +896,7 @@
   function setPartTheme(state, part, theme) {
     if (!PARTS[part]) throw new Error('Parte desconhecida: ' + part);
     const next = cloneState(state);
-    next.parts[part].theme = theme === 'geral' || STUDIO.LINES[theme] ? theme : 'geral';
+    next.parts[part].theme = 'geral'; // escopo fechado: parte segue o personagem
     return next;
   }
 
@@ -604,7 +931,10 @@
       temasPorParte[part] = design.parts[part].theme;
       variantes[part] = {
         variante: design.parts[part].variant,
-        rotulo: design.parts[part].label
+        rotulo: design.parts[part].label,
+        origem: design.parts[part].origin,
+        origemRotulo: design.parts[part].originLabel,
+        tags: design.parts[part].tags
       };
     }
     return {
@@ -707,10 +1037,31 @@
       add('class_helm_crest', 'Crista central alta', 'capacete', [0, 33.2 + t * 0.4, 0],
         [1.2, 2.6, 8.8], 'accent', 'capacete');
     } else if (cap.variant === 'capuzPontudo') {
-      add('class_pointed_hood', 'Capuz pontudo', 'capacete', [0, 33.4 + t * 0.3, -1.2],
-        [7.6, 2.8, 7.6], 'secondary', 'capacete');
-      add('class_pointed_hood_tip', 'Ponta do capuz', 'capacete', [0, 35, -2.6],
-        [2.2, 1.8, 3.4], 'secondary', 'capacete');
+      add('class_pointed_hood', 'Capuz pontudo', 'capacete', [0, 33.1 + t * 0.3, -1.2],
+        [7.6, 2.6, 7.6], 'secondary', 'capacete');
+      add('class_pointed_hood_tip', 'Ponta do capuz', 'capacete', [0, 34.1, -2.6],
+        [2.2, 1.6, 3.4], 'secondary', 'capacete');
+    } else if (cap.variant === 'kabuto') {
+      add('class_kabuto', 'Kabuto', 'capacete', [0, 32.4 + t * 0.4, 0],
+        [9.6, 2.2, 9.6], 'primary', 'capacete');
+      add('class_kabuto_crest', 'Crista do kabuto', 'capacete', [0, 34, 3.4],
+        [1.2, 2.2, 0.7], 'accent', 'capacete');
+      for (const side of sides) {
+        add('class_kabuto_flap_' + side.key, 'Aba do kabuto', 'capacete',
+          [side.sign * 4.9, 29.6, -0.6], [1.1, 4.6, 7.6], 'secondary', 'capacete');
+      }
+    } else if (cap.variant === 'chapeuMago') {
+      add('class_mage_hat_brim', 'Aba do chapéu de mago', 'capacete', [0, 32.8, 0],
+        [11.5, 0.8, 11.5], 'secondary', 'capacete');
+      add('class_mage_hat_cone', 'Cone do chapéu de mago', 'capacete', [0, 34.2, -0.6],
+        [5.6, 2.6, 5.6], 'primary', 'capacete');
+      add('class_mage_hat_tip', 'Ponta do chapéu', 'capacete', [1.4, 35.2, -1.4],
+        [2.2, 1.4, 2.2], 'primary', 'capacete');
+    } else if (cap.variant === 'faixaCabeca') {
+      add('class_headband', 'Faixa na cabeça', 'capacete', [0, 30.6, 0],
+        [8.8, 1.6, 8.8], 'accent', 'capacete');
+      add('class_headband_tail', 'Ponta da faixa', 'capacete', [4.6, 28.6, -2.8],
+        [1.1, 4.2, 0.7], 'accent', 'capacete');
     } else if (cap.variant === 'elmoAlado') {
       for (const side of sides) {
         add('class_helm_fin_' + side.key, 'Aleta do elmo', 'capacete',
@@ -807,6 +1158,19 @@
         [-1.6, 19.6, 2.8 + t * 0.8], [4.8, 9.4, 0.75], 'secondary', 'peitoral');
       add('class_crossed_robe_b', 'Manto cruzado (faixa B)', 'peitoral',
         [1.8, 19.2, 3 + t * 0.8], [4.2, 8.6, 0.75], 'primary', 'peitoral');
+    } else if (pei.variant === 'lamelas') {
+      for (let i = 0; i < 4; i++) {
+        add('class_lamella_' + i, 'Lamela do samurai', 'peitoral',
+          [0, 22.6 - i * 2.4, 2.6 + t * 0.8], [8.8 - i * 0.4, 2.1, 0.9],
+          i % 2 ? 'secondary' : 'primary', 'peitoral');
+      }
+      add('class_lamella_cord', 'Cordão das lamelas', 'peitoral',
+        [0, 19.2, 3.2 + t * 0.8], [1.2, 8.6, 0.6], 'accent', 'peitoral');
+    } else if (pei.variant === 'peleFera') {
+      add('class_fur_chest', 'Pele de fera no peito', 'peitoral',
+        [-1.4, 20.4, 2.6 + t * 0.8], [6.4, 8.8, 1], 'secondary', 'peitoral');
+      add('class_fur_claw', 'Garra presa na pele', 'peitoral',
+        [2.8, 22.6, 3.2 + t * 0.8], [1.1, 2.6, 0.7], 'accentLight', 'peitoral');
     } else if (pei.variant === 'placas') {
       for (let i = 0; i < 3; i++) {
         add('class_chest_plate_' + i, 'Placa do peitoral', 'peitoral',
@@ -1021,6 +1385,48 @@
         add('class_back_fin_' + side.key, 'Aleta curta nas costas', 'acessorio',
           [side.sign * 5.8, 21.5, -4.2], [4.8, 1.1, 2.8], 'secondary', 'acessorio');
       }
+    } else if (ace.variant === 'katanaCostas') {
+      add('class_katana_blade', 'Lâmina da katana nas costas', 'acessorio',
+        [1.8, 22.5, -4.9], [1, 13.5, 0.55], 'accentLight', 'acessorio');
+      add('class_katana_handle', 'Cabo da katana', 'acessorio',
+        [1.8, 29.8, -4.9], [1.3, 3.4, 0.8], 'dark', 'acessorio');
+      add('class_katana_guard', 'Guarda da katana', 'acessorio',
+        [1.8, 28, -4.9], [2.6, 0.7, 0.9], 'accent', 'acessorio');
+    } else if (ace.variant === 'kunaiShuriken') {
+      add('class_kunai', 'Kunai nas costas', 'acessorio',
+        [-2.2, 21.5, -4.8], [0.9, 6.5, 0.5], 'accentLight', 'acessorio');
+      add('class_shuriken', 'Shuriken nas costas', 'acessorio',
+        [2.4, 23.5, -4.8], [3.2, 3.2, 0.5], 'accent', 'acessorio');
+    } else if (ace.variant === 'cachecol') {
+      add('class_scarf_neck', 'Cachecol no pescoço', 'acessorio',
+        [0, 24.6, 0.6], [8.8, 1.8, 7.2], 'accent', 'acessorio');
+      add('class_scarf_tail', 'Ponta do cachecol', 'acessorio',
+        [3.8, 20.5, -3.6], [2.2, 7.5, 0.7], 'accent', 'acessorio');
+    } else if (ace.variant === 'mochilaJetpack') {
+      add('class_jetpack_body', 'Mochila jetpack', 'acessorio',
+        [0, 20.5, -5.4], [7.2, 9, 2.6], 'secondary', 'acessorio');
+      for (const side of sides) {
+        add('class_jetpack_tank_' + side.key, 'Tanque do jetpack', 'acessorio',
+          [side.sign * 2.2, 21, -6.6], [2.4, 8, 1.8], 'primary', 'acessorio');
+        add('class_jetpack_nozzle_' + side.key, 'Bocal do jetpack', 'acessorio',
+          [side.sign * 2.2, 15.8, -6.6], [1.8, 1.8, 1.8], 'accent', 'acessorio');
+      }
+    } else if (ace.variant === 'machadoCostas') {
+      add('class_axe_handle', 'Cabo do machado nas costas', 'acessorio',
+        [-1.6, 21.5, -4.9], [1.1, 13, 0.7], 'dark', 'acessorio');
+      add('class_axe_head', 'Lâmina do machado', 'acessorio',
+        [1.2, 27.5, -4.9], [4.6, 4.2, 0.7], 'accentLight', 'acessorio');
+    } else if (ace.variant === 'peleOmbro') {
+      add('class_fur_shoulder', 'Pele no ombro', 'acessorio',
+        [-6.4, 24.8, 0], [5.6, 2.4, 7.4], 'secondary', 'acessorio');
+      add('class_fur_shoulder_claw', 'Garra na pele do ombro', 'acessorio',
+        [-8.2, 23.2, 2.4], [1, 2.4, 1], 'accentLight', 'acessorio');
+    } else if (ace.variant === 'cajadoSagrado' || ace.variant === 'cajadoArcano') {
+      add('class_staff_shaft', 'Cajado nas costas', 'acessorio',
+        [3.4, 21, -4.9], [0.9, 15, 0.7], 'dark', 'acessorio');
+      add('class_staff_head', ace.variant === 'cajadoSagrado'
+        ? 'Cruz do cajado sagrado' : 'Cristal do cajado arcano', 'acessorio',
+        [3.4, 29.6, -4.9], [2.6, 3.2, 1], 'accent', 'acessorio');
     } else if (ace.variant === 'livroCintura') {
       add('class_belt_book', 'Livro preso na cintura', 'acessorio', [-5.4, 11.6, 1.8],
         [2.2, 3.4, 1.2], 'secondary', 'acessorio');
@@ -1179,6 +1585,21 @@
       paintRect(layer1, 'head', 'top', 1, 1, 6, 6, pal.secondary);
       paintRect(layer1, 'head', 'front', 0, 0, 8, 2, pal.secondary);
       paintRect(layer1, 'headOverlay', 'back', 3, 0, 2, 4, pal.secondary);
+    } else if (P.capacete.variant === 'kabuto') {
+      paintRect(layer1, 'head', 'top', 0, 0, 8, 8, pal.primary);
+      paintRect(layer1, 'headOverlay', 'front', 3, 0, 2, 2, pal.accent);
+      paintRect(layer1, 'head', 'right', 0, 2, 8, 6, pal.secondary);
+      paintRect(layer1, 'head', 'left', 0, 2, 8, 6, pal.secondary);
+    } else if (P.capacete.variant === 'chapeuMago') {
+      paintRect(layer1, 'headOverlay', 'top', 0, 0, 8, 8, pal.secondary);
+      paintRect(layer1, 'head', 'top', 2, 2, 4, 4, pal.primary);
+      paintRect(layer1, 'head', 'front', 0, 0, 8, 2, pal.secondary);
+      paintRect(layer1, 'head', 'front', 3, 0, 2, 1, pal.accent);
+    } else if (P.capacete.variant === 'faixaCabeca') {
+      paintRect(layer1, 'head', 'front', 0, 1, 8, 2, pal.accent);
+      paintRect(layer1, 'head', 'back', 0, 1, 8, 2, pal.accent);
+      paintRect(layer1, 'head', 'right', 0, 1, 8, 2, pal.accent);
+      paintRect(layer1, 'head', 'left', 0, 1, 8, 2, pal.accent);
     } else if (P.capacete.variant === 'elmoAlado') {
       paintRect(layer1, 'headOverlay', 'right', 0, 0, 8, 2, pal.accent);
       paintRect(layer1, 'headOverlay', 'left', 0, 0, 8, 2, pal.accent);
@@ -1247,6 +1668,15 @@
       paintRect(layer1, 'body', 'front', 0, 0, 5, 12, pal.secondary);
       paintRect(layer1, 'body', 'front', 3, 0, 5, 12, pal.primary);
       paintRect(layer1, 'body', 'front', 3, 5, 2, 2, pal.accent);
+    } else if (P.peitoral.variant === 'lamelas') {
+      for (const y of [0, 3, 6, 9]) {
+        paintRect(layer1, 'body', 'front', 0, y, 8, 2, y % 6 ? pal.secondary : pal.primary);
+        paintRect(layer1, 'body', 'front', 0, y + 2, 8, 1, pal.accent);
+      }
+    } else if (P.peitoral.variant === 'peleFera') {
+      paintRect(layer1, 'body', 'front', 0, 0, 6, 9, pal.secondary);
+      paintRect(layer1, 'body', 'front', 0, 9, 3, 3, pal.secondary);
+      paintRect(layer1, 'body', 'front', 5, 1, 1, 3, pal.accentLight);
     } else if (P.peitoral.variant === 'placas') {
       for (const y of [0, 3, 6, 9]) {
         paintRect(layer1, 'body', 'front', 0, y, 8, 2, y === 3 ? pal.secondary : pal.primary);
@@ -1366,6 +1796,30 @@
     } else if (P.acessorio.variant === 'asasCurtas') {
       paintRect(layer1, 'body', 'back', 0, 2, 2, 5, pal.secondary);
       paintRect(layer1, 'body', 'back', 6, 2, 2, 5, pal.secondary);
+    } else if (P.acessorio.variant === 'katanaCostas') {
+      paintRect(layer1, 'body', 'back', 5, 0, 1, 12, pal.accentLight);
+      paintRect(layer1, 'body', 'back', 4, 1, 3, 1, pal.accent);
+    } else if (P.acessorio.variant === 'kunaiShuriken') {
+      paintRect(layer1, 'body', 'back', 1, 2, 1, 7, pal.accentLight);
+      paintRect(layer1, 'body', 'back', 5, 2, 2, 2, pal.accent);
+      paintRect(layer1, 'body', 'back', 4, 3, 4, 1, pal.accent);
+    } else if (P.acessorio.variant === 'cachecol') {
+      paintRect(layer1, 'body', 'front', 0, 0, 8, 2, pal.accent);
+      paintRect(layer1, 'body', 'back', 6, 0, 2, 8, pal.accent);
+    } else if (P.acessorio.variant === 'mochilaJetpack') {
+      paintRect(layer1, 'body', 'back', 1, 1, 6, 9, pal.secondary);
+      paintRect(layer1, 'body', 'back', 2, 2, 1, 7, pal.accent);
+      paintRect(layer1, 'body', 'back', 5, 2, 1, 7, pal.accent);
+    } else if (P.acessorio.variant === 'machadoCostas') {
+      paintRect(layer1, 'body', 'back', 2, 2, 1, 10, pal.dark);
+      paintRect(layer1, 'body', 'back', 3, 0, 4, 4, pal.accentLight);
+    } else if (P.acessorio.variant === 'peleOmbro') {
+      paintRect(layer1, 'arm', 'front', 0, 0, 4, 4, pal.secondary);
+      paintRect(layer1, 'body', 'front', 0, 0, 3, 3, pal.secondary);
+    } else if (P.acessorio.variant === 'cajadoSagrado' || P.acessorio.variant === 'cajadoArcano') {
+      paintRect(layer1, 'body', 'back', 6, 2, 1, 10, pal.dark);
+      paintRect(layer1, 'body', 'back', 5, 0, 3, 2, pal.accent);
+      paintRect(layer1, 'body', 'back', 6, 0, 1, 4, pal.accentLight);
     } else if (P.acessorio.variant === 'livroCintura') {
       paintRect(layer2, 'body', 'front', 0, 8, 2, 4, pal.secondary);
       paintRect(layer2, 'body', 'front', 0, 9, 1, 2, pal.accent);
@@ -1416,7 +1870,7 @@
       paintRect(layer1, 'body', 'front', 7, 0, 1, 1, pal.accent);
     }
 
-    // Criatividade e tema secundário precisam mudar pixel a cada passo,
+    // Criatividade precisa mudar pixel a cada passo dentro do escopo,
     // não só trocar o repertório quando cruza um limiar: marcas focais
     // em quantidade proporcional (0 = nenhuma, 100 = fileira completa).
     const marcasCriatividade = Math.round((design.creativity || 0) / 10);
@@ -1424,16 +1878,6 @@
       paintRect(layer1, 'arm', 'front', i % 4, 5 + Math.floor(i / 4), 1, 1, pal.accentLight);
       paintRect(layer1, 'leg', 'front', i % 4, 8 + Math.floor(i / 4) % 3, 1, 1, pal.accent);
     }
-    const taxonomy = design.taxonomy || {};
-    if (taxonomy.secondaryLine && taxonomy.secondaryWeight > 0) {
-      const secDef = classDef(STUDIO.LINES[taxonomy.secondaryLine].classId);
-      const marcasSecundarias = Math.round(taxonomy.secondaryWeight / 10);
-      for (let i = 0; i < marcasSecundarias; i++) {
-        paintRect(layer1, 'body', 'front', i % 8, 10 + Math.floor(i / 8), 1, 1, secDef.accent);
-        paintRect(layer2, 'leg', 'front', i % 4, 6 + Math.floor(i / 4) % 3, 1, 1, secDef.accent);
-      }
-    }
-
     return {
       width: C.WIDTH, height: C.HEIGHT, layer1, layer2,
       icons: result.icons, palette: result.palette,
@@ -1559,11 +2003,13 @@
   }
 
   const api = {
-    PARTS, PART_VARIANTS, EMBLEMS, CLASSES,
+    PARTS, PART_VARIANTS, VARIANT_TAGS, EMBLEMS, CLASSES,
     INSPIRATION_NOTE, CAPE_NOTE,
     classDef, normalizeClassId, normalizeCape,
     createDesignState, resolveDesign, variantFor, eligibleVariants,
-    rollPart, rollAll, undoRoll, setLock, setPartTheme, setTaxonomy, setCape,
+    eligibleVariantEntries, uniqueEligibleEntries, variantTags,
+    isVariantCompatible, originLabel,
+    rollPart, stepPart, setVariant, rollAll, undoRoll, setLock, setPartTheme, setTaxonomy, setCape,
     partFingerprint, recipe,
     buildClassCuboids, buildCapeCuboids, paintClassLayers,
     capeTexture, capeGeometry, capeAnimation

@@ -12,7 +12,7 @@
     <div>
       <p class="selo">ESTÚDIO DE DESIGN · ESCALA REAL DO STEVE</p>
       <h1>Estúdio de Armaduras</h1>
-      <p class="subtitulo">Esquerda: funções principais · Centro: modelo sempre visível · Direita: opções da função.</p>
+      <p class="subtitulo">Escolha um personagem, depois personalize o estilo dele — como num jogo. Centro: clássico × volumétrico sempre visíveis.</p>
     </div>
     <div class="estado-topo">
       <p id="estado-modelo" class="estado-modelo" aria-live="polite"></p>
@@ -23,17 +23,18 @@
     <nav id="menu-areas" class="menu-areas" aria-label="Menus do estúdio">
       <p class="menu-titulo">Funções principais</p>
       <div class="menu-lista" role="tablist" aria-orientation="vertical">
-        <button type="button" role="tab" data-area-btn="guiado" aria-selected="true">✦ Criar guiado</button>
+        <button type="button" role="tab" data-area-btn="guiado" aria-selected="true">✦ Personagem</button>
         <button type="button" role="tab" data-area-btn="mao-livre" aria-selected="false" tabindex="-1">✎ Mão livre</button>
-        <button type="button" role="tab" data-area-btn="partes" aria-selected="false" tabindex="-1">🎲 Partes e capa</button>
+        <button type="button" role="tab" data-area-btn="partes" aria-selected="false" tabindex="-1">⬢ Personalizar</button>
         <button type="button" role="tab" data-area-btn="efeitos" aria-selected="false" tabindex="-1">✧ Efeitos</button>
         <button type="button" role="tab" data-area-btn="comparar" aria-selected="false" tabindex="-1">◐ Comparar</button>
         <button type="button" role="tab" data-area-btn="itens" aria-selected="false" tabindex="-1">⚔ Itens</button>
         <button type="button" role="tab" data-area-btn="exportar" aria-selected="false" tabindex="-1">⇩ Exportar</button>
       </div>
       <p class="nota menu-rodape">Design original inspirado em conceitos de RPG/Meka. Nenhum modelo ou textura de outro mod é copiado.</p>
-      <p class="nota menu-ajuda">Setas ↑ ↓ trocam de menu. O desenho e todos os ajustes
-      continuam guardados ao trocar de área.</p>
+      <p class="nota menu-ajuda">Como num jogo: 1) escolha o personagem ·
+      2) personalize por parte com ◀ ▶, R rola e L trava a categoria atual.
+      Trocar de personagem não perde o que você salvou nele.</p>
     </nav>
 
     <aside class="preview-centro" id="preview-centro" aria-label="Preview sempre visível">
@@ -119,100 +120,37 @@
       <section class="painel area ativa" data-area="guiado" id="secao-gerar" aria-labelledby="titulo-gerador">
         <div class="cabecalho-painel">
           <div>
-            <p class="selo">BOTÕES GUIADOS · PASSO A PASSO</p>
-            <h2 id="titulo-gerador">Criar guiado</h2>
+            <p class="selo">TELA 1 · SELEÇÃO DE PERSONAGEM</p>
+            <h2 id="titulo-gerador">Escolha seu personagem</h2>
           </div>
         </div>
-        <p class="nota">Escolha na ordem: <strong>MEKA / linha principal → subestilo dark ou outro
-        → efeito → parte</strong>. Rolar troca a silhueta de verdade e mostra o nome antes/depois.</p>
-        <div class="grade-controles grade-guiado">
-        <div class="cartao passo-guiado">
-          <h3><span>1</span> Linha principal</h3>
-          <div id="linha-principal" class="botoes-tema" role="group" aria-label="Linha principal"></div>
-          <label>Classe base da linha
-            <select id="classe"></select>
-          </label>
-          <p id="classe-descricao" class="nota"></p>
-          <p id="classe-tags" class="tags" aria-live="polite"></p>
-        </div>
-        <div class="cartao passo-guiado">
-          <h3><span>2</span> Subestilo</h3>
-          <div id="subestilo" class="botoes-tema" role="group" aria-label="Subestilo"></div>
-          <p id="subestilo-descricao" class="nota"></p>
-        </div>
-        <div class="cartao passo-guiado">
-          <h3><span>3</span> Efeito</h3>
-          <div id="efeito-taxonomia" class="botoes-tema" role="group" aria-label="Efeito"></div>
-          <p id="efeito-descricao" class="nota"></p>
-        </div>
-        <div class="cartao passo-guiado">
-          <h3><span>4</span> Parte para rolar</h3>
-          <label>Parte
-            <select id="parte-guiada"></select>
-          </label>
-          <p id="parte-guiada-atual" class="nota" aria-live="polite"></p>
-          <div class="acoes">
-            <button id="btn-rolar-parte-guiada" class="primario" type="button">🎲 Rolar esta parte</button>
-            <button id="btn-surpreenda" type="button">Surpreenda-me</button>
-          </div>
-          <label>Criatividade <span class="nota">(0 = fiel ao tema · 100 = misturar repertórios)</span>
-            <input id="criatividade" type="range" min="0" max="100" step="5" value="55">
-            <output id="criatividade-valor">55%</output>
-          </label>
-          <label>Tema secundário
-            <select id="linha-secundaria"></select>
-          </label>
-          <label>Peso do tema secundário
-            <input id="peso-secundario" type="range" min="0" max="100" step="5" value="0">
-            <output id="peso-secundario-valor">0%</output>
-          </label>
-        </div>
-
-        <div class="cartao">
-          <h3>Material e estilo</h3>
-          <label>Material / preset
-            <select id="preset"></select>
-          </label>
-          <label>Padrão / estilo
-            <select id="estilo"></select>
-          </label>
+        <p class="nota">Toque numa carta: o personagem aparece grande no centro
+        (clássico × volumétrico, mesma escala). Depois entre em
+        <strong>Personalizar</strong> e fique trocando o estilo por parte.
+        Cada personagem guarda o próprio conjunto ao trocar.</p>
+        <div id="personagens-grade" class="personagens-grade" role="listbox"
+          aria-label="Personagens disponíveis"></div>
+        <div class="cartao personagem-selecionado" aria-live="polite">
+          <h3 id="personagem-nome">Evangeline / ASJ</h3>
+          <p id="personagem-descricao" class="nota"></p>
+          <p id="personagem-tags" class="tags"></p>
+          <div id="personagem-paleta" class="personagem-paleta" aria-label="Paleta do personagem"></div>
+          <button id="btn-personalizar" class="primario largo" type="button">
+            ▶ Personalizar este personagem</button>
         </div>
         <div class="cartao">
-          <h3>Cores</h3>
-          <div class="cores">
-            <label>Primária <input id="cor-primaria" type="color" value="#1e40af"></label>
-            <label>Secundária <input id="cor-secundaria" type="color" value="#0f172a"></label>
-            <label>Acento <input id="cor-acento" type="color" value="#22d3ee"></label>
-          </div>
-        </div>
-        <div class="cartao">
-          <h3>Semente e ações</h3>
-          <label>Semente determinística
+          <h3>Conjuntos salvos</h3>
+          <p class="nota">Salve o conjunto atual com um nome neste navegador e
+          carregue quando quiser, em qualquer personagem.</p>
+          <label>Nome do conjunto
             <span class="linha">
-              <input id="semente" type="text" value="vexanium-1" autocomplete="off">
-              <button id="btn-semente" type="button" title="Sortear nova semente">🎲</button>
+              <input id="nome-conjunto-salvo" type="text" placeholder="Ex.: MEKA Recon azul" autocomplete="off">
+              <button id="btn-salvar-conjunto" type="button">Salvar</button>
             </span>
           </label>
-          <div class="acoes">
-            <button id="btn-gerar" class="primario" type="button">Gerar conjunto completo</button>
-            <button id="btn-variacao" type="button">⚙ Gerar variação (nova semente)</button>
-          </div>
-          <p class="nota">Mesma semente + mesmas cores = mesmo conjunto, pixel a pixel.</p>
+          <div id="conjuntos-salvos" class="conjuntos-salvos"></div>
+          <p id="conjuntos-status" class="status" role="status" aria-live="polite"></p>
         </div>
-      </div>
-      <div class="simbionte-destaque">
-        <div>
-          <p class="selo">★ PRESET EM DESTAQUE</p>
-          <h3>Simbionte Parasita — Alma do Warden</h3>
-          <p class="nota">Armadura simbionte original inspirada na referência enviada:
-          casca quase preta/azul-petróleo, maw com dentes de osso, costelas claras,
-          tentáculos, garras e veias de alma. O núcleo do peito, as veias e os olhos
-          <strong>pulsam de cor como o peito do Warden</strong> (ciano → azul profundo →
-          turquesa claro), com almas subindo e aura negra saindo no preview.
-          Nenhum pixel da imagem de referência é copiado.</p>
-        </div>
-        <button id="btn-simbionte" class="primario" type="button">Aplicar Simbionte Parasita</button>
-      </div>
         <p id="status" class="status" role="status" aria-live="polite"></p>
       </section>
       <section class="painel area" data-area="mao-livre" aria-label="Designer de mão livre" hidden>
@@ -321,11 +259,117 @@
       </section>
       <section class="painel area avancado" data-area="partes" id="secao-avancado" aria-labelledby="titulo-avancado" hidden>
         <div class="cabecalho-painel"><div>
-          <p class="selo">REPERTÓRIO POR PARTE · CAPA · MÓDULOS</p>
-          <h2 id="titulo-avancado">Partes e capa</h2>
-        </div></div>
-        <p class="nota">Cada parte tem pelo menos 6 silhuetas nomeadas. Rolar nunca repete a
-        atual, muda só aquela parte e pode seguir o tema geral ou um tema próprio da parte.</p>
+          <p class="selo">TELA 2 · PERSONALIZAÇÃO</p>
+          <h2 id="titulo-avancado">Personalizar — <span id="personalizar-nome">Evangeline / ASJ</span></h2>
+        </div>
+        <button id="btn-voltar-personagem" type="button">◀ Trocar de personagem</button></div>
+        <p class="nota">Categorias como num jogo: <strong>◀ ▶</strong> trocam a variante,
+        <strong>🎲 Rolar</strong> sorteia outra <em>dentro do tema</em> (linha + subestilo +
+        efeito) e a trava guarda o que você gostou. Atalhos: setas trocam,
+        <strong>R</strong> rola, <strong>L</strong> trava a categoria selecionada.</p>
+        <div class="abas-personalizar" role="tablist" aria-label="Abas de personalização">
+          <button type="button" role="tab" data-aba-personalizar="partes" aria-selected="true">⬢ Partes</button>
+          <button type="button" role="tab" data-aba-personalizar="estilo" aria-selected="false">✦ Estilo</button>
+          <button type="button" role="tab" data-aba-area="efeitos" aria-selected="false">✧ Efeitos</button>
+          <button type="button" role="tab" data-aba-area="mao-livre" aria-selected="false">✎ Mão livre</button>
+          <button type="button" role="tab" data-aba-area="exportar" aria-selected="false">⇩ Exportar</button>
+        </div>
+        <div id="personalizar-estilo" hidden>
+          <p class="nota">Estilo do personagem: subestilo, efeito e cores.
+          A rolagem por parte obedece exatamente a esta combinação.</p>
+        <div class="grade-controles grade-guiado">
+        <div class="cartao passo-guiado">
+          <h3><span>1</span> Personagem (escopo fechado)</h3>
+          <div id="linha-principal" class="botoes-tema" role="group" aria-label="Linha principal"></div>
+          <label>Classe do personagem
+            <select id="classe"></select>
+          </label>
+          <p id="classe-descricao" class="nota"></p>
+          <p id="classe-tags" class="tags" aria-live="polite"></p>
+        </div>
+        <div class="cartao passo-guiado">
+          <h3><span>2</span> Subestilo</h3>
+          <div id="subestilo" class="botoes-tema" role="group" aria-label="Subestilo"></div>
+          <p id="subestilo-descricao" class="nota"></p>
+        </div>
+        <div class="cartao passo-guiado">
+          <h3><span>3</span> Efeito</h3>
+          <div id="efeito-taxonomia" class="botoes-tema" role="group" aria-label="Efeito"></div>
+          <p id="efeito-descricao" class="nota"></p>
+        </div>
+        <div class="cartao passo-guiado">
+          <h3><span>4</span> Parte para rolar</h3>
+          <label>Parte
+            <select id="parte-guiada"></select>
+          </label>
+          <p id="parte-guiada-atual" class="nota" aria-live="polite"></p>
+          <div class="acoes">
+            <button id="btn-rolar-parte-guiada" class="primario" type="button">🎲 Rolar esta parte</button>
+            <button id="btn-surpreenda" type="button">Surpreenda-me</button>
+          </div>
+          <label>Criatividade <span class="nota">(0–100 = variação dentro do personagem, sem misturar outra classe)</span>
+            <input id="criatividade" type="range" min="0" max="100" step="5" value="55">
+            <output id="criatividade-valor">55%</output>
+          </label>
+          <p class="nota"><strong>Escopo fechado:</strong> sem tema secundário e sem
+          Livre/Misturar. Subestilo, efeito, acessórios e rolagens ficam só
+          dentro do personagem escolhido, como num jogo.</p>
+          <label hidden>Tema secundário
+            <select id="linha-secundaria" disabled></select>
+          </label>
+          <label hidden>Peso do tema secundário
+            <input id="peso-secundario" type="range" min="0" max="100" step="5" value="0" disabled>
+            <output id="peso-secundario-valor">0%</output>
+          </label>
+        </div>
+
+        <div class="cartao">
+          <h3>Material e estilo</h3>
+          <label>Material / preset
+            <select id="preset"></select>
+          </label>
+          <label>Padrão / estilo
+            <select id="estilo"></select>
+          </label>
+        </div>
+        <div class="cartao">
+          <h3>Cores</h3>
+          <div class="cores">
+            <label>Primária <input id="cor-primaria" type="color" value="#1e40af"></label>
+            <label>Secundária <input id="cor-secundaria" type="color" value="#0f172a"></label>
+            <label>Acento <input id="cor-acento" type="color" value="#22d3ee"></label>
+          </div>
+        </div>
+        <div class="cartao">
+          <h3>Semente e ações</h3>
+          <label>Semente determinística
+            <span class="linha">
+              <input id="semente" type="text" value="vexanium-1" autocomplete="off">
+              <button id="btn-semente" type="button" title="Sortear nova semente">🎲</button>
+            </span>
+          </label>
+          <div class="acoes">
+            <button id="btn-gerar" class="primario" type="button">Gerar conjunto completo</button>
+            <button id="btn-variacao" type="button">⚙ Gerar variação (nova semente)</button>
+          </div>
+          <p class="nota">Mesma semente + mesmas cores = mesmo conjunto, pixel a pixel.</p>
+        </div>
+      </div>
+      <div class="simbionte-destaque">
+        <div>
+          <p class="selo">★ PRESET EM DESTAQUE</p>
+          <h3>Simbionte Parasita — Alma do Warden</h3>
+          <p class="nota">Armadura simbionte original inspirada na referência enviada:
+          casca quase preta/azul-petróleo, maw com dentes de osso, costelas claras,
+          tentáculos, garras e veias de alma. O núcleo do peito, as veias e os olhos
+          <strong>pulsam de cor como o peito do Warden</strong> (ciano → azul profundo →
+          turquesa claro), com almas subindo e aura negra saindo no preview.
+          Nenhum pixel da imagem de referência é copiado.</p>
+        </div>
+        <button id="btn-simbionte" class="primario" type="button">Aplicar Simbionte Parasita</button>
+      </div>
+        </div>
+        <div id="personalizar-partes">
         <div class="grade-controles">
         <div class="cartao">
           <h3>Preset e espessura</h3>
@@ -384,9 +428,10 @@
         </div>
 
         <div class="cartao">
-          <h3>Rolar o design por parte</h3>
-          <p class="nota">Cada parte tem semente própria: rolar muda só aquela parte.
-          Trave o que gostou; “Rolar tudo” respeita as travas.</p>
+          <h3>Categorias — variantes dentro do tema</h3>
+          <p class="nota">Clique numa categoria para selecionar; ◀ ▶ ou as setas do
+          teclado trocam a variante, R rola e L trava. A etiqueta mostra de qual
+          tema veio cada variante.</p>
           <div id="partes-rolagem" class="partes-grade"></div>
           <div class="acoes">
             <button id="btn-rolar-tudo" class="primario" type="button">🎲 Rolar tudo (respeita travas)</button>
@@ -395,6 +440,7 @@
           <p id="rolagem-status" class="status" role="status" aria-live="polite"></p>
         </div>
       </div>
+        </div>
         <p id="avancado-resumo" class="nota" aria-live="polite"></p>
         <p id="avancado-status" class="status" role="status" aria-live="polite"></p>
       </section>

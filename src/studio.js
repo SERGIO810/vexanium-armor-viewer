@@ -13,12 +13,12 @@
     : global.ArmorCore;
 
   const AREAS = Object.freeze([
-    { id: 'guiado', label: 'Criar guiado', icon: '✦',
-      description: 'Linha, subestilo, efeito e geração passo a passo.' },
+    { id: 'guiado', label: 'Personagem', icon: '✦',
+      description: 'Escolha o personagem, como na tela de seleção de um jogo.' },
     { id: 'mao-livre', label: 'Mão livre', icon: '✎',
       description: 'Desenhe pixel a pixel nas layers e na capa.' },
-    { id: 'partes', label: 'Partes e capa', icon: '⬢',
-      description: 'Role, trave e ajuste cada parte, módulos e capa.' },
+    { id: 'partes', label: 'Personalizar', icon: '⬢',
+      description: 'Personalize o estilo por parte: setas, rolar, travar e miniaturas.' },
     { id: 'efeitos', label: 'Efeitos', icon: '◉',
       description: 'Tema animado, intensidade e Vanilla × GeckoLib.' },
     { id: 'comparar', label: 'Comparar', icon: '◐',
@@ -34,49 +34,87 @@
       label: 'MEKA', classId: 'ciborgue', effect: 'tecnologico',
       description: 'Armadura modular de placas, núcleo e energia limpa.',
       tags: ['modular', 'placas', 'energia'],
+      palette: ['#475569', '#111827', '#38bdf8'],
       substyles: ['recon', 'tita', 'obsidian', 'eclipse', 'livre']
     },
+    samurai: {
+      label: 'Samurai', classId: 'samurai', effect: 'nenhum',
+      description: 'Kabuto, lamelas, faixa e katana nas costas.',
+      tags: ['samurai', 'kabuto', 'katana'],
+      palette: ['#7f1d1d', '#1c1917', '#f59e0b'],
+      effects: ['nenhum', 'flamejante', 'eclipse'],
+      accessories: ['Katana nas costas', 'Kabuto', 'Lamelas'],
+      substyles: ['ronin', 'shogun', 'obsidian']
+    },
     darkMedieval: {
-      label: 'Dark Medieval', classId: 'chefeAbissal', effect: 'eclipse',
-      description: 'Metal escuro, manto pesado, presença de chefe e sombra.',
-      tags: ['dark', 'medieval', 'pesado'],
-      substyles: ['obsidian', 'eclipse', 'ceifador', 'tita', 'livre']
+      label: 'Bárbaro', classId: 'chefeAbissal', effect: 'eclipse',
+      description: 'Pele, chifres, placas pesadas e machado nas costas.',
+      tags: ['bárbaro', 'pele', 'pesado'],
+      palette: ['#1f2937', '#030712', '#2dd4bf'],
+      effects: ['flamejante','eclipse','alma','nenhum'],
+      accessories: ['Machado nas costas','Pele no ombro','Chifres'],
+      substyles: ['obsidian', 'tita', 'ceifador']
     },
     sagrado: {
-      label: 'Sagrado', classId: 'paladino', effect: 'sagrado',
-      description: 'Metal claro, halo, estandarte e luz dourada focal.',
-      tags: ['luz', 'nobre', 'estandarte'],
-      substyles: ['paladino', 'eclipse', 'soul', 'livre']
+      label: 'Sacerdote', classId: 'paladino', effect: 'sagrado',
+      description: 'Halo, manto, estandarte e cajado sagrado.',
+      tags: ['sacerdote', 'luz', 'manto'],
+      palette: ['#e5e7eb', '#475569', '#facc15'],
+      effects: ['sagrado','alma','nenhum'],
+      accessories: ['Cajado sagrado','Halo','Estandarte'],
+      substyles: ['paladino', 'eclipse', 'soul']
     },
     arcanoAlmas: {
-      label: 'Arcano / Almas', classId: 'magoArcano', effect: 'alma',
-      description: 'Capuz, manto, runas, cristal e wisps de alma.',
-      tags: ['arcano', 'almas', 'tecido'],
-      substyles: ['soul', 'eclipse', 'obsidian', 'livre']
+      label: 'Mago', classId: 'magoArcano', effect: 'alma',
+      description: 'Chapéu/capuz, manto, runas, cristal e cajado arcano.',
+      tags: ['mago', 'runas', 'tecido'],
+      palette: ['#4c1d95', '#1e1b4b', '#a78bfa'],
+      effects: ['alma','eclipse','flamejante','sagrado'],
+      accessories: ['Cajado arcano','Chapéu de mago','Runas'],
+      substyles: ['soul', 'eclipse', 'obsidian']
     },
     ninja: {
       label: 'Ninja', classId: 'ninja', effect: 'nenhum',
-      description: 'Máscara, faixas e silhueta enxuta para movimento.',
-      tags: ['leve', 'furtivo', 'tecido'],
-      substyles: ['recon', 'eclipse', 'obsidian', 'livre']
-    },
-    ciborgue: {
-      label: 'Ciborgue', classId: 'ciborgue', effect: 'tecnologico',
-      description: 'Exoesqueleto, viseira, sensores e reator.',
-      tags: ['exoesqueleto', 'sensor', 'energia'],
-      substyles: ['recon', 'tita', 'eclipse', 'livre']
+      description: 'Máscara, faixa, cachecol e kunai/shuriken nas costas.',
+      tags: ['ninja', 'máscara', 'furtivo'],
+      palette: ['#1f2937', '#0b0f14', '#dc2626'],
+      effects: ['nenhum','eclipse','flamejante'],
+      accessories: ['Kunai/shuriken','Cachecol','Máscara'],
+      substyles: ['recon', 'eclipse', 'obsidian']
     },
     morte: {
       label: 'Morte', classId: 'morte', effect: 'alma',
       description: 'Capuz rasgado, manto longo e lanterna de alma.',
       tags: ['ceifador', 'manto', 'alma'],
+      palette: ['#27272a', '#09090b', '#67e8f9'],
       substyles: ['ceifador', 'soul', 'eclipse', 'obsidian', 'livre']
+    },
+    ciborgue: {
+      label: 'Robô', classId: 'ciborgue', effect: 'tecnologico',
+      description: 'Antenas, viseira, núcleo de energia e mochila jetpack.',
+      tags: ['robô', 'antenas', 'núcleo'],
+      palette: ['#475569', '#111827', '#38bdf8'],
+      effects: ['tecnologico','flamejante','eclipse'],
+      accessories: ['Mochila jetpack','Antenas','Núcleo'],
+      substyles: ['recon', 'tita', 'eclipse']
     },
     evangeline: {
       label: 'Evangeline / ASJ', classId: 'evangeline', effect: 'tecnologico',
       description: 'Preto e azul ASJ NET, sinal, viseira e núcleo ciano.',
       tags: ['ASJ NET', 'sinal', 'energia'],
-      substyles: ['recon', 'tita', 'eclipse', 'livre']
+      palette: ['#1e40af', '#0f172a', '#22d3ee'],
+      effects: ['tecnologico','eclipse'],
+      accessories: ['Sensor','Cristal','Sinal ASJ'],
+      substyles: ['recon', 'tita', 'eclipse']
+    },
+    simbionte: {
+      label: 'Simbionte', classId: 'simbionte', effect: 'alma',
+      description: 'Casca orgânica escura, maw, tentáculos e veias de alma.',
+      tags: ['simbionte', 'orgânico', 'almas'],
+      palette: ['#052a33', '#020a0e', '#25e6cf'],
+      effects: ['alma','eclipse'],
+      accessories: ['Tentáculos','Veias de alma','Garras'],
+      substyles: ['soul', 'obsidian', 'ceifador', 'eclipse']
     }
   });
 
@@ -158,6 +196,28 @@
         acessorio: ['lanterna', 'corrente']
       }
     },
+    ronin: {
+      label: 'Ronin', description: 'Leve e errante: katana, faixa e lamelas enxutas.',
+      thicknessDelta: -0.15, creativityBonus: 8,
+      favored: {
+        capacete: ['kabuto', 'faixaCabeca'], visor: ['olhosSeparados', 'mascaraFenda'],
+        peitoral: ['lamelas', 'couraca'], bracos: ['bracadeiras', 'ombreiras'],
+        calca: ['calca', 'faixas'], botas: ['botasLeves', 'botas'],
+        capa: ['capaEstreita', 'capaLonga'], nucleo: ['runa', 'cristal'],
+        acessorio: ['katanaCostas', 'corrente']
+      }
+    },
+    shogun: {
+      label: 'Shogun', description: 'Lamelas pesadas, kabuto imponente e estandarte.',
+      thicknessDelta: 0.35, creativityBonus: 4,
+      favored: {
+        capacete: ['kabuto', 'elmo'], visor: ['faixaUnica', 'visorT'],
+        peitoral: ['lamelas', 'placas'], bracos: ['ombreiras', 'manoplas'],
+        calca: ['perneiras', 'calca'], botas: ['botas', 'botasPesadas'],
+        capa: ['capaLonga', 'capaEstandarte'], nucleo: ['cristal', 'chama'],
+        acessorio: ['katanaCostas', 'estandarte']
+      }
+    },
     livre: {
       label: 'Livre / Misturar', description: 'Repertório aberto: mistura formas de todas as linhas.',
       thicknessDelta: 0, creativityBonus: 30,
@@ -166,12 +226,12 @@
   });
 
   const EFFECTS = Object.freeze({
-    tecnologico: { label: 'Tecnológico', theme: 'tecnologico' },
-    flamejante: { label: 'Flamejante', theme: 'flamejante' },
-    alma: { label: 'Alma / Mágico', theme: 'alma' },
-    sagrado: { label: 'Sagrado', theme: 'sagrado' },
-    eclipse: { label: 'Eclipse / Sombra', theme: 'eclipse' },
-    nenhum: { label: 'Nenhum', theme: 'nenhum' }
+    tecnologico: { label: 'Tecnológico', theme: 'tecnologico', description: 'Energia limpa em viseira, núcleo e juntas.' },
+    flamejante: { label: 'Flamejante', theme: 'flamejante', description: 'Chama contida nos pontos focais.' },
+    alma: { label: 'Alma / Mágico', theme: 'alma', description: 'Wisps e brilho de alma nos focais.' },
+    sagrado: { label: 'Sagrado', theme: 'sagrado', description: 'Luz dourada focal, halo e estandarte.' },
+    eclipse: { label: 'Eclipse / Sombra', theme: 'eclipse', description: 'Contraste de sombra com coroa de luz.' },
+    nenhum: { label: 'Nenhum', theme: 'nenhum', description: 'Sem efeito animado: só forma e cor.' }
   });
 
   function clamp(value, min, max, fallback) {
@@ -188,22 +248,25 @@
     const src = input || {};
     const line = LINES[src.line] ? src.line : 'evangeline';
     const compatible = compatibleSubstyles(line);
-    const substyle = SUBSTYLES[src.substyle] &&
-      (compatible.includes(src.substyle) || src.substyle === 'livre')
+    // Escopo fechado do personagem: sem Livre/Misturar e sem tema
+    // secundário — estilo só dentro da classe escolhida.
+    const substyle = SUBSTYLES[src.substyle] && compatible.includes(src.substyle)
       ? src.substyle : compatible[0];
-    const secondaryLine = LINES[src.secondaryLine] && src.secondaryLine !== line
-      ? src.secondaryLine : null;
+    const secondaryLine = null;
     return {
       line,
       lineLabel: LINES[line].label,
       classId: LINES[line].classId,
       substyle,
       substyleLabel: SUBSTYLES[substyle].label,
-      effect: EFFECTS[src.effect] ? src.effect : LINES[line].effect,
+      effect: EFFECTS[src.effect] &&
+        (!LINES[line].effects || LINES[line].effects.includes(src.effect))
+        ? src.effect : LINES[line].effect,
       creativity: Math.round(clamp(src.creativity, 0, 100, 65)),
       secondaryLine,
       secondaryLineLabel: secondaryLine ? LINES[secondaryLine].label : null,
-      secondaryWeight: Math.round(clamp(src.secondaryWeight, 0, 80, secondaryLine ? 25 : 0))
+      secondaryWeight: secondaryLine
+        ? Math.round(clamp(src.secondaryWeight, 0, 80, 25)) : 0
     };
   }
 
@@ -221,22 +284,16 @@
 
   function surpriseTaxonomy(seed) {
     const rng = C.rngFromSeed('studio-surprise:' + String(seed || 'vexanium'));
-    const lines = Object.keys(LINES);
+    const lines = CHARACTERS;
     const line = lines[Math.floor(rng() * lines.length) % lines.length];
     const subs = compatibleSubstyles(line);
     const substyle = subs[Math.floor(rng() * subs.length) % subs.length];
-    const effects = Object.keys(EFFECTS);
-    const effect = rng() < 0.72
-      ? LINES[line].effect
-      : effects[Math.floor(rng() * effects.length) % effects.length];
-    const others = lines.filter(item => item !== line);
-    const secondaryLine = rng() < 0.45
-      ? others[Math.floor(rng() * others.length) % others.length] : null;
+    const effects = LINES[line].effects || Object.keys(EFFECTS);
+    const effect = effects[Math.floor(rng() * effects.length) % effects.length];
     return normalizeTaxonomy({
       line, substyle, effect,
       creativity: 45 + Math.floor(rng() * 56),
-      secondaryLine,
-      secondaryWeight: secondaryLine ? 10 + Math.floor(rng() * 46) : 0
+      secondaryLine: null, secondaryWeight: 0
     });
   }
 
@@ -255,6 +312,68 @@
       activeArea: areaId,
       history: (current.history || []).concat(current.activeArea).slice(-20)
     };
+  }
+
+  // ---- Fluxo de jogo: escolher personagem -> personalizar ----
+  // Elenco principal + extras (Evangeline/ASJ e Simbionte).
+  const CHARACTERS = Object.freeze([
+    'samurai', 'ninja', 'ciborgue', 'darkMedieval', 'sagrado',
+    'arcanoAlmas', 'evangeline', 'simbionte'
+  ]);
+  function characterCard(lineId) {
+    const line = LINES[lineId] ? lineId : 'evangeline';
+    const def = LINES[line];
+    return {
+      line, label: def.label, classId: def.classId,
+      description: def.description, tags: def.tags.slice(),
+      palette: (def.palette || []).slice(), effect: def.effect,
+      effectLabel: EFFECTS[def.effect].label,
+      effects: (def.effects || Object.keys(EFFECTS)).slice(),
+      accessories: (def.accessories || []).slice(),
+      substyles: def.substyles.slice()
+    };
+  }
+  function createGameFlow(selectedLine) {
+    return {
+      screen: 'personagem',
+      selectedLine: LINES[selectedLine] ? selectedLine : 'evangeline'
+    };
+  }
+  function selectCharacter(flow, lineId) {
+    const current = flow || createGameFlow();
+    if (!LINES[lineId]) return current;
+    return { screen: current.screen, selectedLine: lineId };
+  }
+  function enterCustomization(flow) {
+    const current = flow || createGameFlow();
+    return { screen: 'personalizar', selectedLine: current.selectedLine };
+  }
+  function backToCharacterSelect(flow) {
+    const current = flow || createGameFlow();
+    return { screen: 'personagem', selectedLine: current.selectedLine };
+  }
+  // Conjuntos salvos por personagem e conjuntos nomeados (dados puros;
+  // a interface guarda em localStorage e restaura ao trocar).
+  function createCharacterSlots() { return {}; }
+  function storeCharacterSlot(slots, lineId, data) {
+    const next = Object.assign({}, slots || {});
+    if (LINES[lineId]) next[lineId] = JSON.parse(JSON.stringify(data || {}));
+    return next;
+  }
+  function readCharacterSlot(slots, lineId) {
+    const data = slots && slots[lineId];
+    return data ? JSON.parse(JSON.stringify(data)) : null;
+  }
+  function saveNamedSet(sets, name, data) {
+    const next = Object.assign({}, sets || {});
+    const nome = String(name || '').trim();
+    if (nome) next[nome] = JSON.parse(JSON.stringify(data || {}));
+    return next;
+  }
+  function removeNamedSet(sets, name) {
+    const next = Object.assign({}, sets || {});
+    delete next[name];
+    return next;
   }
 
   function recipeTaxonomy(taxonomy) {
@@ -284,6 +403,9 @@
 
   const api = {
     AREAS, LINES, SUBSTYLES, EFFECTS, VIEW_MODES, normalizeViewMode,
+    CHARACTERS, characterCard, createGameFlow, selectCharacter,
+    enterCustomization, backToCharacterSelect, createCharacterSlots,
+    storeCharacterSlot, readCharacterSlot, saveNamedSet, removeNamedSet,
     compatibleSubstyles, normalizeTaxonomy, taxonomyForLine,
     surpriseTaxonomy, createMenuState, activateArea, recipeTaxonomy
   };

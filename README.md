@@ -1,7 +1,8 @@
 # ⟁ Vexanium — Estúdio de Armaduras
 
 Estúdio de design de armaduras Minecraft **em escala real**, direto no navegador,
-organizado em **menus por função** — nada de página infinita empilhada.
+organizado **como jogo**: escolha um personagem e personalize o estilo dele —
+nada de página infinita empilhada.
 O núcleo é nativo **64×32**: cada pixel da tela é um pixel Minecraft — sem canvas
 1024×512 como fonte da verdade, sem imagem de IA esticada virando textura.
 
@@ -10,32 +11,49 @@ O núcleo é nativo **64×32**: cada pixel da tela é um pixel Minecraft — sem
 ## O que o estúdio faz
 
 - **Menus laterais em tela única, sem scroll da página** — **esquerda**:
-  funções principais sempre visíveis (**Criar**, **Mão livre**, **Partes**,
+  funções principais sempre visíveis (**Personagem**, **Mão livre**, **Personalizar**,
   **Efeitos**, **Comparar**, **Itens**, **Exportar**); **centro**: preview do
   modelo sempre visível, com Gerar, Rolar tudo, Desfazer e Vanilla × GeckoLib
   encostados nele; **direita**: opções secundárias só da função selecionada
   (único painel que rola internamente). Gerar não exige procurar menu longe.
   No celular, principais em barra fixa, preview fixo no topo e secundários
   abaixo. Trocar de função **não perde** desenho nem ajustes.
-- **Criar guiado na ordem linha → subestilo → efeito → parte** — linha principal
-  (**MEKA**, Dark Medieval, Sagrado, Arcano/Almas, Ninja, Ciborgue, Morte,
-  Evangeline/ASJ), subestilo compatível (**Recon**, Titã, Obsidian, Eclipse,
-  Soul/Almas, Paladino, Ceifador, Livre/Misturar), efeito (tecnológico,
-  flamejante, alma, sagrado, eclipse, nenhum) e a parte para rolar, em botões
-  grandes passo a passo. Controles de **Criatividade 0–100%**, **tema secundário
-  com peso** e **Surpreenda-me**. Criatividade baixa fica fiel ao tema; alta abre
-  o repertório inteiro e mistura silhuetas.
+- **Fluxo de jogo em duas telas** — **1. Escolha seu personagem**: grade de
+  cartas com miniatura renderizada, nome, tags, acessórios e paleta do elenco
+  **Samurai, Ninja, Robô, Bárbaro, Sacerdote, Mago** e os extras
+  **Evangeline/ASJ** e **Simbionte**. Selecionar mostra o personagem grande no
+  centro; **Personalizar** entra na tela 2. Cada personagem tem **modelo
+  padrão próprio** (Ninja abre máscara + kunai/shuriken nas costas; Samurai
+  kabuto + lamelas + katana; Robô viseira + jetpack; Bárbaro chifres + pele +
+  machado; Sacerdote coroa/halo + cajado sagrado; Mago chapéu + cajado
+  arcano) e **guarda o próprio conjunto**: trocar de personagem e voltar não
+  perde o que foi personalizado. **Conjuntos nomeados** salvam/carregam no
+  navegador (localStorage).
+- **Personalizar com escopo fechado** — categorias por parte como em jogo
+  (Visor, Capacete, Peitoral, Ombreiras/Braços, Calça, Botas, Capa,
+  Núcleo/Efeito, Acessório), cada uma com **setas anterior/próxima**, **Rolar**,
+  **trava**, nome da variante, etiqueta **“Tema: Personagem · Subestilo ·
+  Efeito”** e **miniaturas clicáveis** só das variantes daquele personagem.
+  Abas secundárias: **Estilo** (subestilo/efeito/cores dentro do escopo),
+  **Efeitos**, **Mão livre**, **Exportar**. Atalhos na personalização:
+  **←/→** trocam variante, **R** rola, **L** trava/destrava.
+- **Tema obedecido de verdade** — cada variante tem tags de
+  personagem/subestilo/efeito; rolar, setas e miniaturas só alcançam variantes
+  compatíveis com o personagem + subestilo + efeito escolhidos. Não existe
+  Livre/Misturar nem tema secundário vazando: criatividade varia **dentro** do
+  personagem. Variante de outro personagem (katana no Ninja, cajado sagrado
+  no Mago) é recusada. A receita exportada registra a origem de cada variante.
 - **Rolagem de verdade** — cada parte principal (capacete, **visor/olhos**,
   peitoral, braços, calça, botas, capa, núcleo, acessório) tem **pelo menos 6
   silhuetas nomeadas**. O visor sozinho tem faixa única, olhos separados, T,
   cruz, capuz, halo, máscara e viseira angular. Rolar **nunca repete** a
   variante atual, mostra o nome antes/depois, muda só aquela parte e segue o
-  tema escolhido — com opção de **tema próprio por parte**.
+  tema escolhido — sempre dentro do escopo do personagem.
 - **Dois modelos sempre no centro** — alternância **Clássico 64×32 ×
   Volumétrico/Robótico (Meka) × Lado a lado**, sincronizados na mesma
   câmera e escala do Steve. Vanilla × GeckoLib é só a saída/exportação e
-  **não esconde o volumétrico**. Todo controle guiado (linha, subestilo,
-  efeito, criatividade, tema secundário, cores, estilo, semente, capa,
+  **não esconde o volumétrico**. Todo controle guiado (personagem, subestilo,
+  efeito, criatividade, cores, estilo, semente, capa,
   contorno, limpeza, espessura, módulos) muda algo visível no centro na
   hora — sem precisar caçar o efeito em outro menu.
 - **Designer de mão livre como canvas de estúdio** — ao selecionar Mão
@@ -51,13 +69,13 @@ O núcleo é nativo **64×32**: cada pixel da tela é um pixel Minecraft — sem
   com contagem de pixels alterados e desfazer. Preview 3D/2D atualiza ao
   editar e **Aplicar como base** preserva o original.
 
-- **Classes / arquétipos ao moldar** — classe base no Criar guiado com **Mago Arcano**
-  (manto/capuz, runas, cristal), **Chefe Abissal** (placas pesadas,
-  chifres/aletas contidos, núcleo grande), **Ninja**, **Morte / Ceifador**,
-  **Ciborgue**, **Paladino** e **Evangeline / ASJ NET**. Cada classe define
+- **Classes / arquétipos ao moldar** — classe base do personagem com **Mago**
+  (manto/capuz, runas, cristal), **Bárbaro** (placas pesadas,
+  chifres/aletas contidos, núcleo grande), **Ninja**, **Samurai** (kabuto, lamelas, katana),
+  **Robô**, **Sacerdote**, **Evangeline / ASJ NET** e **Simbionte**. Cada classe define
   silhueta, paleta sugerida, materiais, acessórios, capa padrão, efeito
   animado e limite de escala declarado, com tags de classificação
-  (tecido/metal/cristal, leve/pesado, efeito). Dá para misturar trocando
+  (tecido/metal/cristal, leve/pesado, efeito). Personaliza-se dentro da classe trocando
   cores, módulos e rolando partes. **Regra de autoria:** os estilos são
   inspirados em arquétipos de fantasia (o conceito, não a cópia) — nenhum
   modelo, textura, pixel, nome de item ou asset de Iron's Spells,
