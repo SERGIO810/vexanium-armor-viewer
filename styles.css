@@ -578,3 +578,15 @@ body[data-area="mao-livre"] .modelo-figura canvas { max-width: 260px; }
   .personagem-carta:hover { transform: none; }
 }
 .personagem-acessorios { color: var(--ciano); font-size: .74rem; overflow-wrap: anywhere; }
+
+.arquetipos-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: .55rem; }
+.arquetipo-carta { text-align: left; display: grid; gap: .3rem; padding: .7rem;
+  border: 1px solid var(--borda, #24406e); border-radius: 12px;
+  background: rgba(8,15,30,.65); color: inherit; cursor: pointer; }
+.arquetipo-carta strong { font-size: .98rem; }
+.arquetipo-carta span { font-size: .82rem; opacity: .85; }
+.arquetipo-carta .personagem-paleta i { display: inline-block; width: 18px; height: 12px;
+  border-radius: 3px; margin-right: 4px; border: 1px solid rgba(255,255,255,.25); }
+.arquetipo-carta.selecionada { border-color: var(--ciano, #22d3ee);
+  box-shadow: 0 0 0 1px var(--ciano, #22d3ee) inset; }
+.arquetipo-carta.selecionada strong { color: var(--ciano, #22d3ee); }

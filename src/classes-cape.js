@@ -53,7 +53,8 @@
       mascara: 'Máscara', coroa: 'Coroa de pontas', chifres: 'Chifres curvos',
       antena: 'Antena sensor', halo: 'Halo luminoso', capuzRasgado: 'Capuz rasgado',
       crista: 'Crista central', capuzPontudo: 'Capuz pontudo', elmoAlado: 'Elmo com aletas',
-      kabuto: 'Kabuto de samurai', chapeuMago: 'Chapéu de mago', faixaCabeca: 'Faixa na cabeça'
+      cabeloLongo: 'Cabelo longo escuro', kabuto: 'Kabuto de samurai', kabutoOni: 'Kabuto oni com chifres',
+      kabutoMaedate: 'Kabuto com maedate dourado', chapeuMago: 'Chapéu de mago', faixaCabeca: 'Faixa na cabeça'
     }),
     visor: Object.freeze({
       faixaUnica: 'Faixa única luminosa',
@@ -63,6 +64,8 @@
       capuzSombra: 'Olhos sob a sombra do capuz',
       haloOlhos: 'Halo com olhos de luz',
       mascaraFenda: 'Máscara com fenda diagonal',
+      mascaraOni: 'Máscara oni com dentes', menpoDourado: 'Menpo dourado',
+      barba: 'Olhos e barba de bárbaro',
       viseiraAngular: 'Viseira angular'
     }),
     peitoral: Object.freeze({
@@ -70,19 +73,21 @@
       couraca: 'Couraça lisa', tunica: 'Túnica com faixa',
       exoesqueleto: 'Exoesqueleto segmentado', peitoralPesado: 'Peitoral pesado de chefe',
       peitoralAssimetrico: 'Peitoral assimétrico', mantoCruzado: 'Manto cruzado',
-      lamelas: 'Lamelas de samurai', peleFera: 'Pele de fera'
+      lamelas: 'Lamelas de samurai', peleFera: 'Pele de fera',
+      peitoCorreias: 'Peito nu com correias de couro'
     }),
     bracos: Object.freeze({
       ombreiras: 'Ombreiras em camadas', mangas: 'Mangas largas',
       manoplas: 'Manoplas grandes', bracadeiras: 'Braçadeiras leves',
       garras: 'Garras', bracoMecanico: 'Braço mecânico',
-      ombreirasPontudas: 'Ombreiras pontudas', mangasRasgadas: 'Mangas rasgadas'
+      ombreirasPontudas: 'Ombreiras pontudas', mangasRasgadas: 'Mangas rasgadas',
+      sode: 'Sode em placas lamelares'
     }),
     calca: Object.freeze({
       calca: 'Calça reforçada', saiaLonga: 'Saia longa de manto',
       faixas: 'Faixas enroladas', perneiras: 'Perneiras de placa',
       saiaRasgada: 'Saia rasgada', calcaAssimetrica: 'Calça assimétrica',
-      joelheiras: 'Joelheiras grandes'
+      joelheiras: 'Joelheiras grandes', kusazuri: 'Kusazuri em placas'
     }),
     botas: Object.freeze({
       botas: 'Botas reforçadas', botasLeves: 'Botas leves',
@@ -144,7 +149,10 @@
       crista: tag(['meka','darkMedieval','sagrado','ciborgue','evangeline','ninja'], ['tita','recon','paladino','obsidian','eclipse']),
       capuzPontudo: tag(['arcanoAlmas','morte','ninja','darkMedieval'], ['soul','ceifador','eclipse','recon']),
       elmoAlado: tag(['sagrado','darkMedieval','evangeline','meka'], ['paladino','tita','eclipse','recon','obsidian','soul']),
+      cabeloLongo: tag(['darkMedieval'], ['obsidian','tita','ceifador']),
       kabuto: tag(['samurai'], ['ronin','shogun','obsidian']),
+      kabutoOni: tag(['samurai'], ['obsidian','shogun','ronin']),
+      kabutoMaedate: tag(['samurai'], ['shogun','ronin','obsidian']),
       chapeuMago: tag(['arcanoAlmas'], ['soul','eclipse','obsidian']),
       faixaCabeca: tag(['ninja','samurai'], ['recon','eclipse','obsidian','ronin'])
     }),
@@ -152,11 +160,14 @@
       faixaUnica: tag(['meka','darkMedieval','sagrado','ciborgue','evangeline','ninja','simbionte','morte','samurai'], ['recon','tita','obsidian','eclipse','paladino','soul','ceifador','ronin','shogun']),
       olhosSeparados: tag(['meka','darkMedieval','sagrado','arcanoAlmas','ninja','morte','ciborgue','evangeline','simbionte','samurai'], ['recon','tita','obsidian','eclipse','soul','paladino','ceifador','ronin','shogun']),
       visorT: tag(['meka','darkMedieval','sagrado','ciborgue','evangeline'], ['tita','recon','obsidian','paladino','eclipse'], ['tecnologico','sagrado','eclipse','nenhum','flamejante']),
-      visorCruz: tag(['sagrado','arcanoAlmas','darkMedieval','evangeline'], ['paladino','eclipse','soul','tita','obsidian'], ['sagrado','alma','eclipse','tecnologico']),
+      visorCruz: tag(['sagrado','arcanoAlmas','darkMedieval','evangeline','ciborgue'], ['paladino','eclipse','soul','tita','obsidian','recon'], ['sagrado','alma','eclipse','tecnologico']),
       capuzSombra: tag(['arcanoAlmas','morte','darkMedieval','ninja','simbionte'], ['soul','ceifador','eclipse','obsidian'], ['alma','eclipse','nenhum','flamejante']),
       haloOlhos: tag(['sagrado','arcanoAlmas'], ['eclipse','soul','paladino'], ['sagrado','alma']),
       mascaraFenda: tag(['darkMedieval','ninja','morte','simbionte','arcanoAlmas','samurai'], ['obsidian','ceifador','recon','eclipse','soul','ronin','shogun'], ['eclipse','alma','nenhum','flamejante']),
-      viseiraAngular: tag(['meka','ciborgue','evangeline','ninja'], ['recon','eclipse','tita','obsidian'], ['tecnologico','eclipse','nenhum','flamejante','sagrado','alma'])
+      viseiraAngular: tag(['meka','ciborgue','evangeline','ninja'], ['recon','eclipse','tita','obsidian'], ['tecnologico','eclipse','nenhum','flamejante','sagrado','alma']),
+      mascaraOni: tag(['samurai'], ['obsidian','shogun','ronin'], ['eclipse','flamejante','nenhum']),
+      menpoDourado: tag(['samurai'], ['shogun','ronin','obsidian'], ['flamejante','nenhum','eclipse']),
+      barba: tag(['darkMedieval'], ['obsidian','tita','ceifador'], ['nenhum','flamejante','eclipse','alma'])
     }),
     peitoral: Object.freeze({
       manto: tag(['darkMedieval','arcanoAlmas','morte','sagrado','simbionte'], ['soul','ceifador','eclipse','obsidian','paladino']),
@@ -168,32 +179,35 @@
       peitoralAssimetrico: tag(['darkMedieval','ninja','arcanoAlmas','morte','simbionte','ciborgue'], ['eclipse','obsidian','soul','ceifador','recon']),
       mantoCruzado: tag(['arcanoAlmas','ninja','morte','darkMedieval','sagrado'], ['soul','ceifador','eclipse','recon','paladino']),
       lamelas: tag(['samurai'], ['ronin','shogun','obsidian']),
-      peleFera: tag(['darkMedieval'], ['obsidian','tita','ceifador'])
+      peleFera: tag(['darkMedieval'], ['obsidian','tita','ceifador']),
+      peitoCorreias: tag(['darkMedieval'], ['obsidian','tita','ceifador'])
     }),
     bracos: Object.freeze({
       ombreiras: tag(['meka','darkMedieval','sagrado','ciborgue','evangeline','simbionte','samurai'], ['tita','obsidian','paladino','eclipse','recon','soul','ronin','shogun']),
       mangas: tag(['arcanoAlmas','ninja','morte','darkMedieval','sagrado'], ['soul','ceifador','eclipse','recon','obsidian']),
-      manoplas: tag(['meka','darkMedieval','sagrado','ciborgue','evangeline','samurai'], ['tita','paladino','obsidian','recon','eclipse','ronin','shogun']),
-      bracadeiras: tag(['meka','ninja','ciborgue','evangeline','arcanoAlmas','morte','sagrado','samurai'], ['recon','eclipse','soul','ceifador','obsidian','ronin','shogun']),
-      garras: tag(['darkMedieval','ninja','morte','simbionte','arcanoAlmas'], ['obsidian','ceifador','soul','eclipse','recon']),
+      manoplas: tag(['meka','darkMedieval','sagrado','ciborgue','evangeline','samurai'], ['tita','paladino','obsidian','recon','eclipse','ronin','shogun','ceifador']),
+      bracadeiras: tag(['meka','ninja','ciborgue','evangeline','arcanoAlmas','morte','sagrado','samurai','darkMedieval'], ['recon','eclipse','soul','ceifador','obsidian','ronin','shogun','tita']),
+      garras: tag(['darkMedieval','ninja','morte','simbionte','arcanoAlmas'], ['obsidian','ceifador','soul','eclipse','recon','tita']),
       bracoMecanico: tag(['meka','ciborgue','evangeline','simbionte'], ['recon','tita','eclipse','obsidian']),
       ombreirasPontudas: tag(['darkMedieval','simbionte','meka','morte'], ['tita','obsidian','ceifador','eclipse']),
-      mangasRasgadas: tag(['morte','darkMedieval','arcanoAlmas','simbionte','ninja'], ['ceifador','soul','obsidian','eclipse'])
+      mangasRasgadas: tag(['morte','darkMedieval','arcanoAlmas','simbionte','ninja'], ['ceifador','soul','obsidian','eclipse']),
+      sode: tag(['samurai'], ['ronin','shogun','obsidian'])
     }),
     calca: Object.freeze({
-      calca: tag(['meka','ninja','ciborgue','evangeline','arcanoAlmas','sagrado','morte','samurai'], ['recon','tita','paladino','eclipse','soul','ceifador','ronin','shogun']),
+      calca: tag(['meka','ninja','ciborgue','evangeline','arcanoAlmas','sagrado','morte','samurai','darkMedieval'], ['recon','tita','paladino','eclipse','soul','ceifador','ronin','shogun','obsidian','ceifador']),
       saiaLonga: tag(['darkMedieval','arcanoAlmas','morte','sagrado'], ['soul','ceifador','eclipse','tita','paladino','obsidian']),
-      faixas: tag(['ninja','arcanoAlmas','morte','ciborgue','samurai'], ['recon','eclipse','soul','ceifador','obsidian','ronin','shogun']),
+      faixas: tag(['ninja','arcanoAlmas','morte','ciborgue','samurai','darkMedieval'], ['recon','eclipse','soul','ceifador','obsidian','ronin','shogun','tita']),
       perneiras: tag(['meka','darkMedieval','sagrado','ciborgue','evangeline','simbionte','samurai'], ['tita','obsidian','paladino','recon','eclipse','soul','ronin','shogun']),
       saiaRasgada: tag(['darkMedieval','morte','arcanoAlmas','simbionte'], ['ceifador','soul','obsidian','eclipse']),
       calcaAssimetrica: tag(['ninja','darkMedieval','ciborgue','simbionte','morte'], ['recon','eclipse','obsidian','ceifador','soul']),
-      joelheiras: tag(['meka','ciborgue','evangeline','ninja','darkMedieval','sagrado'], ['recon','tita','paladino','obsidian','eclipse'])
+      joelheiras: tag(['meka','ciborgue','evangeline','ninja','darkMedieval','sagrado'], ['recon','tita','paladino','obsidian','eclipse']),
+      kusazuri: tag(['samurai'], ['ronin','shogun','obsidian'])
     }),
     botas: Object.freeze({
       botas: tag(['meka','darkMedieval','sagrado','arcanoAlmas','ninja','ciborgue','evangeline','morte','simbionte','samurai'], ['recon','tita','obsidian','eclipse','soul','paladino','ceifador','ronin','shogun']),
       botasLeves: tag(['ninja','arcanoAlmas','morte','meka','ciborgue','evangeline','sagrado','samurai'], ['recon','soul','ceifador','eclipse','ronin','shogun','obsidian']),
-      botasPesadas: tag(['meka','darkMedieval','sagrado','ciborgue','evangeline','simbionte'], ['tita','obsidian','paladino','eclipse']),
-      garras: tag(['darkMedieval','ninja','morte','simbionte','arcanoAlmas'], ['obsidian','ceifador','soul','eclipse','recon']),
+      botasPesadas: tag(['meka','darkMedieval','sagrado','ciborgue','evangeline','simbionte'], ['tita','obsidian','paladino','eclipse','ceifador','ronin','shogun']),
+      garras: tag(['darkMedieval','ninja','morte','simbionte','arcanoAlmas'], ['obsidian','ceifador','soul','eclipse','recon','tita']),
       propulsores: tag(['meka','ciborgue','evangeline'], ['recon','tita','eclipse','obsidian']),
       botasPontudas: tag(['darkMedieval','ninja','sagrado','morte','simbionte'], ['obsidian','eclipse','paladino','ceifador','soul']),
       botasAltas: tag(['sagrado','arcanoAlmas','darkMedieval','ninja','evangeline','morte'], ['paladino','eclipse','soul','recon','ceifador','obsidian'])
@@ -201,9 +215,9 @@
     capa: Object.freeze({
       capaLonga: tag(['darkMedieval','sagrado','arcanoAlmas','morte','evangeline','simbionte','meka','ciborgue','samurai'], ['tita','eclipse','soul','paladino','ceifador','obsidian','ronin','shogun']),
       capaCurta: tag(['ninja','meka','ciborgue','evangeline'], ['recon','eclipse','obsidian','tita']),
-      mantoRasgado: tag(['darkMedieval','morte','arcanoAlmas','simbionte'], ['ceifador','soul','obsidian','eclipse']),
+      mantoRasgado: tag(['darkMedieval','morte','arcanoAlmas','simbionte'], ['ceifador','soul','obsidian','eclipse','tita']),
       capaDupla: tag(['sagrado','arcanoAlmas','evangeline','darkMedieval','meka'], ['eclipse','paladino','soul','tita','obsidian']),
-      capaEstreita: tag(['ninja','meka','ciborgue','evangeline','morte','samurai'], ['recon','eclipse','ceifador','obsidian','ronin','shogun']),
+      capaEstreita: tag(['ninja','meka','ciborgue','evangeline','morte','samurai'], ['recon','eclipse','ceifador','obsidian','ronin','shogun','tita']),
       capaAssimetrica: tag(['darkMedieval','ninja','arcanoAlmas','simbionte','ciborgue','samurai'], ['eclipse','obsidian','soul','recon','ceifador','ronin','shogun']),
       capaEstandarte: tag(['sagrado','darkMedieval','evangeline','meka','samurai'], ['paladino','tita','eclipse','obsidian','ronin','shogun'])
     }),
@@ -219,7 +233,7 @@
     }),
     acessorio: Object.freeze({
       cristalOmbro: tag(['arcanoAlmas','sagrado','evangeline','simbionte'], ['soul','eclipse','recon','paladino','obsidian','tita','ceifador']),
-      ombreiraUnica: tag(['darkMedieval','meka','sagrado','simbionte','ciborgue','evangeline'], ['tita','obsidian','paladino','eclipse','recon','soul']),
+      ombreiraUnica: tag(['darkMedieval','meka','sagrado','simbionte','ciborgue','evangeline'], ['tita','obsidian','paladino','eclipse','recon','soul','ceifador']),
       corrente: tag(['darkMedieval','arcanoAlmas','ninja','morte','sagrado','evangeline','simbionte','meka','ciborgue','samurai'], ['obsidian','soul','ceifador','eclipse','paladino','recon','tita','ronin','shogun']),
       frasco: tag(['arcanoAlmas','ninja','morte'], ['soul','recon','ceifador','eclipse'], ['alma','nenhum','flamejante','eclipse','sagrado']),
       sensor: tag(['meka','ciborgue','evangeline'], ['recon','eclipse','tita','obsidian'], ['tecnologico','eclipse','nenhum','flamejante','sagrado','alma']),
@@ -311,9 +325,9 @@
       cape: capeDefaults(true, 18, 14, 0.55, 0.4, '#111827', '#134e4a', 'olho'),
       scaleLimit: [25, 37, 18],
       pool: {
-        capacete: ['chifres', 'elmo', 'coroa', 'chifres'],
-        visor: ['mascaraFenda', 'faixaUnica', 'olhosSeparados', 'visorT'],
-        peitoral: ['peleFera', 'peitoralPesado', 'placas', 'peleFera'],
+        capacete: ['cabeloLongo', 'chifres', 'elmo', 'coroa'],
+        visor: ['barba', 'mascaraFenda', 'faixaUnica', 'olhosSeparados'],
+        peitoral: ['peitoCorreias', 'peleFera', 'peitoralPesado', 'placas'],
         bracos: ['ombreiras', 'manoplas', 'garras'],
         calca: ['perneiras', 'saiaRasgada', 'perneiras'],
         botas: ['botasPesadas', 'garras', 'botasPesadas'],
@@ -444,22 +458,25 @@
     },
     samurai: {
       label: 'Samurai',
-      descricao: 'Kabuto, lamelas em camadas, faixa e katana nas costas. ' +
-        'Silhueta disciplinada, detalhe no kabuto e na lâmina.',
-      tags: ['lamelas', 'katana', 'médio', 'sem efeito ou chama'],
-      materiais: 'aço, couro e tecido',
+      descricao: 'Armadura lamelar vermelha e preta em faixas horizontais, ' +
+        'sode em placas nos ombros, kusazuri em placas na cintura, kabuto ' +
+        'com maedate/chifres, menpo ou máscara oni, cordões dourados e ' +
+        'katana nas costas. Linguagem das referências enviadas pelo Sergio, ' +
+        'redesenhada do zero: nenhum pixel é copiado.',
+      tags: ['lamelas vermelhas', 'sode', 'kusazuri', 'kabuto', 'katana'],
+      materiais: 'aço lacado vermelho/preto, couro e cordão dourado',
       peso: 'médio',
-      primary: '#7f1d1d', secondary: '#1c1917', accent: '#f59e0b',
+      primary: '#b91c1c', secondary: '#171717', accent: '#f59e0b',
       style: 'placas', theme: 'nenhum', thickness: 1,
       modules: ['pauldrons', 'core', 'gauntlets', 'kneePads', 'waistSkirts'],
       cape: capeDefaults(true, 15, 10, 0.15, 0.5, '#292524', '#991b1b', 'lua'),
       scaleLimit: [23, 36, 17],
       pool: {
-        capacete: ['kabuto', 'kabuto', 'faixaCabeca', 'elmo'],
-        visor: ['olhosSeparados', 'faixaUnica', 'mascaraFenda'],
+        capacete: ['kabuto', 'kabutoMaedate', 'kabutoOni', 'faixaCabeca'],
+        visor: ['olhosSeparados', 'menpoDourado', 'mascaraOni', 'faixaUnica'],
         peitoral: ['lamelas', 'lamelas', 'placas', 'couraca'],
-        bracos: ['ombreiras', 'bracadeiras', 'manoplas'],
-        calca: ['calca', 'faixas', 'perneiras'],
+        bracos: ['sode', 'sode', 'ombreiras', 'bracadeiras'],
+        calca: ['kusazuri', 'kusazuri', 'calca', 'faixas'],
         botas: ['botas', 'botasLeves', 'botas'],
         capa: ['capaLonga', 'capaEstreita', 'capaAssimetrica'],
         nucleo: ['runa', 'cristal', 'chama'],
@@ -492,6 +509,243 @@
       }
     }
   });
+
+
+  /*
+   * Três arquétipos (modelos-base nomeados) por personagem.
+   * Samurai e Ninja nascem das referências enviadas pelo Sergio —
+   * só conceito/linguagem visual, nenhum pixel copiado e nenhuma
+   * imagem embutida. As outras classes já têm 3 arquétipos coerentes
+   * e a estrutura pronta para receber as 3 referências de cada uma.
+   * Cada arquétipo define subestilo, efeito, paleta e a variante
+   * padrão de cada parte; rolar sorteia dentro do escopo da classe
+   * com peso para as variantes dos 3 arquétipos e anti-repetição.
+   */
+  const ARCHETYPES = Object.freeze({
+    samurai: Object.freeze([
+      { id: 'roninCarmesim', label: 'Ronin Carmesim',
+        description: 'Lamelas vermelhas e pretas, olhos ciano, menpo dourado e cordões dourados.',
+        substyle: 'ronin', effect: 'nenhum',
+        colors: { primary: '#b91c1c', secondary: '#171717', accent: '#d97706' },
+        cape: { outer: '#7f1d1d', inner: '#171717', emblem: 'lua' },
+        variants: { capacete: 'kabuto', visor: 'olhosSeparados', peitoral: 'lamelas',
+          bracos: 'sode', calca: 'kusazuri', botas: 'botas', capa: 'capaEstreita',
+          nucleo: 'runa', acessorio: 'katanaCostas' } },
+      { id: 'shogunDourado', label: 'Shogun Dourado',
+        description: 'Vinho e dourado, maedate e chifres dourados, olhos brancos, faixas douradas.',
+        substyle: 'shogun', effect: 'flamejante',
+        colors: { primary: '#7f1d1d', secondary: '#450a0a', accent: '#f59e0b' },
+        cape: { outer: '#450a0a', inner: '#991b1b', emblem: 'chama' },
+        variants: { capacete: 'kabutoMaedate', visor: 'menpoDourado', peitoral: 'lamelas',
+          bracos: 'sode', calca: 'kusazuri', botas: 'botas', capa: 'capaEstandarte',
+          nucleo: 'chama', acessorio: 'katanaCostas' } },
+      { id: 'oniVermelho', label: 'Oni Vermelho',
+        description: 'Máscara oni vermelha com dentes brancos e chifres brancos, sode e kusazuri grandes.',
+        substyle: 'obsidian', effect: 'eclipse',
+        colors: { primary: '#dc2626', secondary: '#111827', accent: '#d97706' },
+        cape: { outer: '#111827', inner: '#991b1b', emblem: 'olho' },
+        variants: { capacete: 'kabutoOni', visor: 'mascaraOni', peitoral: 'lamelas',
+          bracos: 'sode', calca: 'kusazuri', botas: 'botas', capa: 'capaAssimetrica',
+          nucleo: 'chama', acessorio: 'katanaCostas' } }
+    ]),
+    ninja: Object.freeze([
+      { id: 'furtivoPetroleo', label: 'Furtivo Petróleo',
+        description: 'Azul-petróleo e preto, capuz, máscara preta na boca/nariz, faixa marrom e roupa leve limpa.',
+        substyle: 'recon', effect: 'nenhum',
+        colors: { primary: '#164e63', secondary: '#0b1220', accent: '#b45309' },
+        cape: { outer: '#0b1220', inner: '#155e75', emblem: 'lua' },
+        variants: { capacete: 'mascara', visor: 'mascaraFenda', peitoral: 'tunica',
+          bracos: 'bracadeiras', calca: 'faixas', botas: 'botasLeves', capa: 'capaCurta',
+          nucleo: 'runa', acessorio: 'kunaiShuriken' } },
+      { id: 'sombraRoxa', label: 'Sombra Roxa',
+        description: 'Preto com detalhes roxos, olhos brancos grandes, cachecol diagonal roxo e faixas roxas.',
+        substyle: 'eclipse', effect: 'eclipse',
+        colors: { primary: '#1e1b2e', secondary: '#09090f', accent: '#a855f7' },
+        cape: { outer: '#09090f', inner: '#581c87', emblem: 'lua' },
+        variants: { capacete: 'capuz', visor: 'olhosSeparados', peitoral: 'mantoCruzado',
+          bracos: 'mangas', calca: 'faixas', botas: 'botasLeves', capa: 'capaEstreita',
+          nucleo: 'cristal', acessorio: 'cachecol' } },
+      { id: 'vultoNegro', label: 'Vulto Negro',
+        description: 'Sombra toda preta, capuz fundo sem rosto visível, tiras cinza-escuras e silhueta leve.',
+        substyle: 'obsidian', effect: 'nenhum',
+        colors: { primary: '#18181b', secondary: '#050507', accent: '#52525b' },
+        cape: { outer: '#050507', inner: '#27272a', emblem: 'nenhum' },
+        variants: { capacete: 'capuz', visor: 'capuzSombra', peitoral: 'tunica',
+          bracos: 'bracadeiras', calca: 'calca', botas: 'botasLeves', capa: 'capaEstreita',
+          nucleo: 'runa', acessorio: 'kunaiShuriken' } }
+    ]),
+    ciborgue: Object.freeze([
+      { id: 'combateCarmesim', label: 'Combate Carmesim',
+        description: 'Robô preto e vermelho, olhos e linhas de energia ciano, núcleo ciano no peito, placas limpas.',
+        substyle: 'tita', effect: 'tecnologico',
+        colors: { primary: '#b91c1c', secondary: '#0a0a0a', accent: '#22d3ee' },
+        cape: { enabled: true, outer: '#0a0a0a', inner: '#7f1d1d', emblem: 'engrenagem' },
+        variants: { capacete: 'viseira', visor: 'olhosSeparados', peitoral: 'placas',
+          bracos: 'ombreiras', calca: 'perneiras', botas: 'botasPesadas', capa: 'capaEstreita',
+          nucleo: 'reator', acessorio: 'mochilaJetpack' } },
+      { id: 'medicoBranco', label: 'Médico Branco',
+        description: 'Robô branco e preto, visor e cruz/núcleo ciano, visual médico limpo e juntas pretas.',
+        substyle: 'recon', effect: 'tecnologico',
+        colors: { primary: '#f8fafc', secondary: '#111827', accent: '#06b6d4' },
+        cape: { enabled: true, outer: '#e2e8f0', inner: '#164e63', emblem: 'sinal' },
+        variants: { capacete: 'viseira', visor: 'visorCruz', peitoral: 'couraca',
+          bracos: 'bracadeiras', calca: 'calca', botas: 'botasLeves', capa: 'capaCurta',
+          nucleo: 'cristal', acessorio: 'sensor' } },
+      { id: 'glitchRGB', label: 'Glitch RGB',
+        description: 'Robô preto glitch/RGB, rosto branco pixelado e núcleo multicolorido — neon só nos pontos focais.',
+        substyle: 'eclipse', effect: 'eclipse',
+        colors: { primary: '#09090b', secondary: '#18181b', accent: '#e879f9' },
+        cape: { enabled: true, outer: '#09090b', inner: '#701a75', emblem: 'engrenagem' },
+        variants: { capacete: 'antena', visor: 'viseiraAngular', peitoral: 'exoesqueleto',
+          bracos: 'bracoMecanico', calca: 'calcaAssimetrica', botas: 'propulsores',
+          capa: 'capaAssimetrica', nucleo: 'cristal', acessorio: 'sensor' } }
+    ]),
+    darkMedieval: Object.freeze([
+      { id: 'guerreiroBarbudo', label: 'Guerreiro Barbudo',
+        description: 'Barbudo, peito nu com correias de couro, cinto de fivela dourada, braçadeiras e calça escura com faixas.',
+        substyle: 'obsidian', effect: 'nenhum',
+        colors: { primary: '#78350f', secondary: '#292524', accent: '#f59e0b' },
+        cape: { enabled: false, outer: '#292524', inner: '#78350f', emblem: 'nenhum' },
+        variants: { capacete: 'cabeloLongo', visor: 'barba', peitoral: 'peitoCorreias',
+          bracos: 'bracadeiras', calca: 'faixas', botas: 'botas', capa: 'mantoRasgado',
+          nucleo: 'runa', acessorio: 'machadoCostas' } },
+      { id: 'feraSelvagem', label: 'Fera Selvagem',
+        description: 'Cabelo longo escuro, olhos amarelos, ombro de pele clara, peito nu e cinto de caveira/osso.',
+        substyle: 'tita', effect: 'flamejante',
+        colors: { primary: '#7c2d12', secondary: '#1c1917', accent: '#facc15' },
+        cape: { enabled: false, outer: '#1c1917', inner: '#7c2d12', emblem: 'olho' },
+        variants: { capacete: 'cabeloLongo', visor: 'barba', peitoral: 'peitoCorreias',
+          bracos: 'garras', calca: 'faixas', botas: 'garras', capa: 'mantoRasgado',
+          nucleo: 'coracao', acessorio: 'peleOmbro' } },
+      { id: 'mercenarioCouro', label: 'Mercenário de Couro',
+        description: 'Barbudo de couro marrom, ombreira de metal num ombro só e correia diagonal no peito.',
+        substyle: 'ceifador', effect: 'nenhum',
+        colors: { primary: '#92400e', secondary: '#44403c', accent: '#d6d3d1' },
+        cape: { enabled: false, outer: '#44403c', inner: '#92400e', emblem: 'nenhum' },
+        variants: { capacete: 'cabeloLongo', visor: 'barba', peitoral: 'peitoCorreias',
+          bracos: 'manoplas', calca: 'calca', botas: 'botasPesadas', capa: 'capaLonga',
+          nucleo: 'runa', acessorio: 'ombreiraUnica' } }
+    ]),
+    sagrado: Object.freeze([
+      { id: 'sacerdoteSolar', label: 'Sacerdote Solar',
+        description: 'Coroa, placas claras, capa longa e cajado sagrado.',
+        substyle: 'paladino', effect: 'sagrado',
+        colors: { primary: '#e5e7eb', secondary: '#475569', accent: '#facc15' },
+        cape: { outer: '#f8fafc', inner: '#b45309', emblem: 'chama' },
+        variants: { capacete: 'coroa', visor: 'visorCruz', peitoral: 'placas',
+          bracos: 'ombreiras', calca: 'perneiras', botas: 'botasPesadas', capa: 'capaLonga',
+          nucleo: 'cristal', acessorio: 'cajadoSagrado' } },
+      { id: 'guardiaoEclipse', label: 'Guardião do Eclipse',
+        description: 'Elmo alado, couraça, capa dupla e estandarte.',
+        substyle: 'eclipse', effect: 'eclipse',
+        colors: { primary: '#cbd5e1', secondary: '#1e293b', accent: '#fde68a' },
+        cape: { outer: '#1e293b', inner: '#92400e', emblem: 'lua' },
+        variants: { capacete: 'elmoAlado', visor: 'visorCruz', peitoral: 'couraca',
+          bracos: 'manoplas', calca: 'saiaLonga', botas: 'botasAltas', capa: 'capaDupla',
+          nucleo: 'orbe', acessorio: 'estandarte' } },
+      { id: 'almaSerena', label: 'Alma Serena',
+        description: 'Halo, manto claro, olhos de luz e orbe sereno.',
+        substyle: 'soul', effect: 'alma',
+        colors: { primary: '#f1f5f9', secondary: '#64748b', accent: '#7dd3fc' },
+        cape: { outer: '#e2e8f0', inner: '#0369a1', emblem: 'sinal' },
+        variants: { capacete: 'halo', visor: 'haloOlhos', peitoral: 'manto',
+          bracos: 'mangas', calca: 'saiaLonga', botas: 'botasLeves', capa: 'capaDupla',
+          nucleo: 'orbe', acessorio: 'cajadoSagrado' } }
+    ]),
+    arcanoAlmas: Object.freeze([
+      { id: 'arquimagoAlmas', label: 'Arquimago das Almas',
+        description: 'Chapéu de mago, manto roxo, cristal e cajado arcano.',
+        substyle: 'soul', effect: 'alma',
+        colors: { primary: '#4c1d95', secondary: '#1e1b4b', accent: '#a78bfa' },
+        cape: { outer: '#312e81', inner: '#7c3aed', emblem: 'runa' },
+        variants: { capacete: 'chapeuMago', visor: 'capuzSombra', peitoral: 'manto',
+          bracos: 'mangas', calca: 'saiaLonga', botas: 'botasLeves', capa: 'capaLonga',
+          nucleo: 'cristal', acessorio: 'cajadoArcano' } },
+      { id: 'eclipseArcano', label: 'Eclipse Arcano',
+        description: 'Capuz pontudo, manto cruzado e núcleo de eclipse.',
+        substyle: 'eclipse', effect: 'eclipse',
+        colors: { primary: '#312e81', secondary: '#0f172a', accent: '#f0abfc' },
+        cape: { outer: '#0f172a', inner: '#86198f', emblem: 'lua' },
+        variants: { capacete: 'capuzPontudo', visor: 'olhosSeparados', peitoral: 'mantoCruzado',
+          bracos: 'bracadeiras', calca: 'calca', botas: 'botas', capa: 'capaDupla',
+          nucleo: 'eclipse', acessorio: 'cristalOmbro' } },
+      { id: 'obsidianaArcana', label: 'Obsidiana Arcana',
+        description: 'Coroa escura, máscara de fenda e chama contida.',
+        substyle: 'obsidian', effect: 'flamejante',
+        colors: { primary: '#1e1b4b', secondary: '#09090b', accent: '#fb923c' },
+        cape: { outer: '#09090b', inner: '#7c2d12', emblem: 'chama' },
+        variants: { capacete: 'coroa', visor: 'mascaraFenda', peitoral: 'tunica',
+          bracos: 'garras', calca: 'saiaRasgada', botas: 'botas', capa: 'mantoRasgado',
+          nucleo: 'chama', acessorio: 'cajadoArcano' } }
+    ]),
+    evangeline: Object.freeze([
+      { id: 'sinalPrime', label: 'Sinal Prime',
+        description: 'Preto e azul ASJ NET, viseira e sensor de sinal.',
+        substyle: 'recon', effect: 'tecnologico',
+        colors: { primary: '#1e40af', secondary: '#0f172a', accent: '#22d3ee' },
+        cape: { outer: '#0f172a', inner: '#1d4ed8', emblem: 'sinal' },
+        variants: { capacete: 'viseira', visor: 'faixaUnica', peitoral: 'placas',
+          bracos: 'ombreiras', calca: 'perneiras', botas: 'botas', capa: 'capaEstreita',
+          nucleo: 'reator', acessorio: 'sensor' } },
+      { id: 'titaASJ', label: 'Titã ASJ',
+        description: 'Placas reforçadas, visor em T e cristal de rede.',
+        substyle: 'tita', effect: 'tecnologico',
+        colors: { primary: '#1d4ed8', secondary: '#0b1220', accent: '#38bdf8' },
+        cape: { outer: '#0b1220', inner: '#1e40af', emblem: 'sinal' },
+        variants: { capacete: 'elmo', visor: 'visorT', peitoral: 'placas',
+          bracos: 'manoplas', calca: 'perneiras', botas: 'botasPesadas', capa: 'capaLonga',
+          nucleo: 'cristal', acessorio: 'corrente' } },
+      { id: 'eclipseASJ', label: 'Eclipse ASJ',
+        description: 'Antena, viseira angular e runa de sinal em sombra.',
+        substyle: 'eclipse', effect: 'eclipse',
+        colors: { primary: '#172554', secondary: '#020617', accent: '#67e8f9' },
+        cape: { outer: '#020617', inner: '#155e75', emblem: 'sinal' },
+        variants: { capacete: 'antena', visor: 'viseiraAngular', peitoral: 'exoesqueleto',
+          bracos: 'bracoMecanico', calca: 'calca', botas: 'propulsores', capa: 'capaDupla',
+          nucleo: 'runa', acessorio: 'cristalOmbro' } }
+    ]),
+    simbionte: Object.freeze([
+      { id: 'almaWarden', label: 'Alma do Warden',
+        description: 'Chifres, coração pulsante, garras e lanterna de alma.',
+        substyle: 'soul', effect: 'alma',
+        colors: { primary: '#052a33', secondary: '#020a0e', accent: '#25e6cf' },
+        cape: { outer: '#02141a', inner: '#0f766e', emblem: 'olho' },
+        variants: { capacete: 'chifres', visor: 'olhosSeparados', peitoral: 'placas',
+          bracos: 'garras', calca: 'perneiras', botas: 'garras', capa: 'mantoRasgado',
+          nucleo: 'coracao', acessorio: 'lanterna' } },
+      { id: 'cascaObsidiana', label: 'Casca Obsidiana',
+        description: 'Máscara, exoesqueleto orgânico e olho abissal.',
+        substyle: 'obsidian', effect: 'eclipse',
+        colors: { primary: '#0f2e2a', secondary: '#010409', accent: '#2dd4bf' },
+        cape: { outer: '#010409', inner: '#115e59', emblem: 'olho' },
+        variants: { capacete: 'mascara', visor: 'mascaraFenda', peitoral: 'exoesqueleto',
+          bracos: 'ombreiras', calca: 'calcaAssimetrica', botas: 'botasPesadas',
+          capa: 'capaAssimetrica', nucleo: 'olho', acessorio: 'corrente' } },
+      { id: 'ceifadorSimbionte', label: 'Ceifador Simbionte',
+        description: 'Capuz rasgado, peitoral assimétrico e veias de alma.',
+        substyle: 'ceifador', effect: 'alma',
+        colors: { primary: '#04202b', secondary: '#01070a', accent: '#5eead4' },
+        cape: { outer: '#01070a', inner: '#0f766e', emblem: 'lua' },
+        variants: { capacete: 'capuzRasgado', visor: 'olhosSeparados',
+          peitoral: 'peitoralAssimetrico', bracos: 'mangasRasgadas',
+          calca: 'saiaRasgada', botas: 'garras', capa: 'mantoRasgado',
+          nucleo: 'coracao', acessorio: 'corrente' } }
+    ])
+  });
+
+  function archetypesForLine(line) {
+    return (ARCHETYPES[line] || ARCHETYPES.evangeline).slice();
+  }
+  function archetypeDef(line, archetypeId) {
+    const list = ARCHETYPES[line] || ARCHETYPES.evangeline;
+    return list.find(a => a.id === archetypeId) || list[0];
+  }
+  // Arquétipos da classe que usam esta variante como padrão na parte.
+  function archetypesUsingVariant(line, part, variant) {
+    return archetypesForLine(line)
+      .filter(a => a.variants[part] === variant)
+      .map(a => a.id);
+  }
 
   function classDef(classId) {
     return CLASSES[classId] || CLASSES.evangeline;
@@ -534,27 +788,85 @@
     return STUDIO.taxonomyForLine(line);
   }
 
-  function createDesignState(classId, baseSeed, capeOverrides, taxonomyOverrides) {
+  function createDesignState(classId, baseSeed, capeOverrides, taxonomyOverrides, archetypeId) {
     const taxonomy = taxonomyOverrides
       ? STUDIO.normalizeTaxonomy(taxonomyOverrides)
       : null;
     const id = normalizeClassId(taxonomy ? taxonomy.classId : classId);
+    const tax = taxonomy || taxonomyOf({ classId: id });
+    const archetype = archetypeDef(tax.line, archetypeId);
     const base = baseSeed == null || baseSeed === '' ? 'vexanium-1' : String(baseSeed);
     const parts = {};
     for (const part of Object.keys(PARTS)) {
       parts[part] = {
         seed: partSeed(base, part, 0), counter: 0, locked: false,
-        variant: null, theme: 'geral', origin: null
+        variant: null, theme: 'geral', origin: null, recent: []
       };
     }
     return {
       classId: id,
       baseSeed: base,
-      taxonomy: taxonomy || taxonomyOf({ classId: id }),
+      taxonomy: tax,
+      archetype: archetype.id,
       parts,
       cape: normalizeCape(capeOverrides, id),
+      variety: { rolls: 0, seen: {} },
       history: []
     };
+  }
+
+  // Troca o modelo-base: subestilo/efeito e variantes padrão do
+  // arquétipo (respeitando travas). Paleta volta em design.colors
+  // quando a interface não impõe cores próprias.
+  function setArchetype(state, archetypeId) {
+    const next = cloneState(state);
+    const archetype = archetypeDef(next.taxonomy.line, archetypeId);
+    next.history = (next.history || []).concat([snapshotOf(state)]).slice(-30);
+    next.archetype = archetype.id;
+    next.taxonomy = STUDIO.normalizeTaxonomy(Object.assign({}, next.taxonomy, {
+      substyle: archetype.substyle, effect: archetype.effect
+    }));
+    next.cape = normalizeCape(Object.assign({}, next.cape, archetype.cape), next.classId);
+    for (const part of Object.keys(PARTS)) {
+      if (next.parts[part].locked) continue;
+      const variant = archetype.variants[part];
+      next.parts[part].variant = variant;
+      next.parts[part].origin = { line: next.taxonomy.line,
+        substyle: archetype.substyle, effect: archetype.effect, source: 'principal' };
+      registrarVariedade(next, part, variant);
+    }
+    return next;
+  }
+
+  // Anti-repetição + contador de variedade: últimas variantes por
+  // parte ficam fora do próximo sorteio e o que já foi visto conta.
+  function registrarVariedade(state, part, variant) {
+    if (!variant) return;
+    const entry = state.parts[part];
+    entry.recent = (entry.recent || []).filter(v => v !== variant)
+      .concat(variant).slice(-4);
+    state.variety = state.variety || { rolls: 0, seen: {} };
+    state.variety.seen = state.variety.seen || {};
+    const seen = new Set(state.variety.seen[part] || []);
+    seen.add(variant);
+    state.variety.seen[part] = [...seen];
+  }
+  function varietyReport(state) {
+    const normalized = cloneState(state);
+    const porParte = {};
+    let vistas = 0, total = 0;
+    for (const part of Object.keys(PARTS)) {
+      const pool = uniqueEligibleEntries(normalized, part).map(e => e.variant);
+      const seen = ((normalized.variety || {}).seen || {})[part] || [];
+      const vistasParte = pool.filter(v => seen.includes(v)).length;
+      porParte[part] = { vistas: vistasParte, total: pool.length,
+        recentes: (normalized.parts[part].recent || []).slice() };
+      vistas += vistasParte; total += pool.length;
+    }
+    return { rolls: (normalized.variety || {}).rolls || 0,
+      vistas, total, porParte,
+      rotulo: 'Variedade: ' + vistas + '/' + total +
+        ' variantes vistas · anti-repetição ativa' };
   }
 
   function cloneState(state) {
@@ -562,6 +874,10 @@
     next.classId = normalizeClassId(next.classId);
     next.baseSeed = next.baseSeed || 'vexanium-1';
     next.taxonomy = taxonomyOf(next);
+    next.archetype = archetypeDef(next.taxonomy.line, next.archetype).id;
+    next.variety = next.variety && typeof next.variety === 'object'
+      ? { rolls: next.variety.rolls || 0, seen: next.variety.seen || {} }
+      : { rolls: 0, seen: {} };
     next.parts = next.parts || {};
     for (const part of Object.keys(PARTS)) {
       const entry = next.parts[part] || {};
@@ -570,6 +886,8 @@
         counter: entry.counter || 0,
         locked: !!entry.locked,
         variant: PART_VARIANTS[part][entry.variant] ? entry.variant : null,
+        recent: Array.isArray(entry.recent)
+          ? entry.recent.filter(v => PART_VARIANTS[part][v]).slice(-4) : [],
         theme: 'geral',
         origin: entry.origin && STUDIO.LINES[entry.origin.line]
           ? entry.origin : null
@@ -600,6 +918,7 @@
         variant,
         label: PART_VARIANTS[part][variant],
         tags: variantTags(part, variant),
+        archetypes: archetypesUsingVariant(taxonomy.line, part, variant),
         origin: {
           line: taxonomy.line, substyle: taxonomy.substyle,
           effect: taxonomy.effect, source: source || 'principal'
@@ -622,6 +941,7 @@
         })
         .map(variant => ({ variant, label: PART_VARIANTS[part][variant],
           tags: variantTags(part, variant),
+          archetypes: archetypesUsingVariant(taxonomy.line, part, variant),
           origin: { line: taxonomy.line, substyle: taxonomy.substyle,
             effect: taxonomy.effect, source: 'principal' } }));
       if (semEfeito.length > pool.length) pool = semEfeito;
@@ -631,6 +951,7 @@
         .filter(variant => variantTags(part, variant).lines.includes(taxonomy.line))
         .map(variant => ({ variant, label: PART_VARIANTS[part][variant],
           tags: variantTags(part, variant),
+          archetypes: archetypesUsingVariant(taxonomy.line, part, variant),
           origin: { line: taxonomy.line, substyle: taxonomy.substyle,
             effect: taxonomy.effect, source: 'principal' } }));
       if (soLinha.length > pool.length) pool = soLinha;
@@ -642,6 +963,10 @@
     for (let i = 0; i < repeats; i++) {
       weighted = weighted.concat(pool.filter(e => favoredSet.has(e.variant)));
     }
+    // Variantes padrão dos 3 arquétipos pesam mais: a rolagem visita
+    // os três modelos-base em vez de mostrar sempre os mesmos.
+    weighted = weighted.concat(pool.filter(e => (e.archetypes || []).length));
+    weighted = weighted.concat(pool.filter(e => (e.archetypes || []).length));
     return weighted;
   }
   function eligibleVariants(state, part) {
@@ -704,8 +1029,10 @@
           .some(e => e.variant === entry.variant);
       // Modelo padrão do personagem: primeira variante do repertório
       // da classe que cabe no escopo (kabuto+katana, máscara+kunai...).
+      const archetypePadrao = archetypeDef(taxonomy.line, normalized.archetype)
+        .variants[part];
       const padrao = !entry.variant && !entry.counter
-        ? unique(def.pool[part] || []).find(variant =>
+        ? [archetypePadrao, ...unique(def.pool[part] || [])].find(variant =>
             uniqueEligibleEntries(normalized, part)
               .some(e => e.variant === variant))
         : null;
@@ -733,9 +1060,19 @@
       });
     }
     const substyle = STUDIO.SUBSTYLES[taxonomy.substyle];
+    const archetype = archetypeDef(taxonomy.line, normalized.archetype);
     return {
       classId: id,
       classLabel: def.label,
+      archetype: archetype.id,
+      archetypeLabel: archetype.label,
+      archetypeDescription: archetype.description,
+      archetypes: archetypesForLine(taxonomy.line).map(a => ({
+        id: a.id, label: a.label, description: a.description,
+        colors: a.colors, substyle: a.substyle, effect: a.effect,
+        atual: a.id === archetype.id
+      })),
+      variety: varietyReport(normalized),
       taxonomy,
       line: taxonomy.line,
       lineLabel: taxonomy.lineLabel,
@@ -751,9 +1088,9 @@
       parts,
       cape: normalized.cape,
       colors: {
-        primary: validHex(colors && colors.primary, def.primary),
-        secondary: validHex(colors && colors.secondary, def.secondary),
-        accent: validHex(colors && colors.accent, def.accent)
+        primary: validHex(colors && colors.primary, archetype.colors.primary),
+        secondary: validHex(colors && colors.secondary, archetype.colors.secondary),
+        accent: validHex(colors && colors.accent, archetype.colors.accent)
       },
       style: def.style,
       theme: STUDIO.EFFECTS[taxonomy.effect].theme,
@@ -773,6 +1110,8 @@
     return JSON.parse(JSON.stringify({
       classId: normalized.classId,
       taxonomy: normalized.taxonomy,
+      archetype: normalized.archetype,
+      variety: normalized.variety,
       parts: normalized.parts,
       cape: normalized.cape
     }));
@@ -789,10 +1128,20 @@
     if (next.parts[part].locked) return { state: next, rolled: false, part };
     next.history = (next.history || []).concat([snapshotOf(state)]).slice(-30);
     const atual = resolveDesign(next).parts[part].variant;
-    const weighted = eligibleVariantEntries(next, part)
+    // Anti-repetição: fora a atual e as últimas vistas nesta parte
+    // (janela adaptativa para sempre sobrar candidato).
+    const unicas = uniqueEligibleEntries(next, part)
       .filter(e => e.variant !== atual);
-    const candidates = weighted.length ? weighted
-      : uniqueEligibleEntries(next, part).filter(e => e.variant !== atual);
+    const janela = Math.max(0, Math.min(3, unicas.length - 1));
+    const recentes = new Set((next.parts[part].recent || [])
+      .filter(v => v !== atual).slice(-janela));
+    let weighted = eligibleVariantEntries(next, part)
+      .filter(e => e.variant !== atual && !recentes.has(e.variant));
+    if (!weighted.length) {
+      weighted = eligibleVariantEntries(next, part)
+        .filter(e => e.variant !== atual);
+    }
+    const candidates = weighted.length ? weighted : unicas;
     const counter = (next.parts[part].counter || 0) + 1;
     const seed = partSeed(next.baseSeed, part, counter);
     const rng = C.rngFromSeed(seed + ':' + next.taxonomy.line + ':' +
@@ -802,8 +1151,13 @@
       seed, counter, locked: false, variant: chosen.variant,
       origin: chosen.origin
     });
+    registrarVariedade(next, part, atual);
+    registrarVariedade(next, part, chosen.variant);
+    next.variety.rolls = (next.variety.rolls || 0) + 1;
     return {
       state: next, rolled: true, part,
+      archetypes: chosen.archetypes || [],
+      variety: varietyReport(next),
       from: atual, to: chosen.variant,
       fromLabel: PART_VARIANTS[part][atual],
       toLabel: PART_VARIANTS[part][chosen.variant],
@@ -829,6 +1183,8 @@
       seed: partSeed(next.baseSeed, part, counter), counter,
       locked: false, variant: chosen.variant, origin: chosen.origin
     });
+    registrarVariedade(next, part, atual);
+    registrarVariedade(next, part, chosen.variant);
     return {
       state: next, stepped: true, part, from: atual, to: chosen.variant,
       fromLabel: PART_VARIANTS[part][atual],
@@ -853,6 +1209,8 @@
       seed: partSeed(next.baseSeed, part, counter), counter,
       locked: false, variant: chosen.variant, origin: chosen.origin
     });
+    registrarVariedade(next, part, atual);
+    registrarVariedade(next, part, chosen.variant);
     return {
       state: next, changed: atual !== chosen.variant, part,
       from: atual, to: chosen.variant,
@@ -881,6 +1239,8 @@
     if (!anterior) return { state: next, undone: false };
     next.classId = anterior.classId || next.classId;
     next.taxonomy = anterior.taxonomy || next.taxonomy;
+    next.archetype = anterior.archetype || next.archetype;
+    next.variety = anterior.variety || next.variety;
     next.parts = anterior.parts;
     next.cape = anterior.cape;
     return { state: cloneState(next), undone: true };
@@ -945,6 +1305,9 @@
       criatividade: design.creativity,
       classe: design.classId,
       classeRotulo: design.classLabel,
+      arquetipo: design.archetype,
+      arquetipoRotulo: design.archetypeLabel,
+      variedade: design.variety,
       tags: design.tags,
       materiais: design.materiais,
       peso: design.peso,
@@ -1041,14 +1404,35 @@
         [7.6, 2.6, 7.6], 'secondary', 'capacete');
       add('class_pointed_hood_tip', 'Ponta do capuz', 'capacete', [0, 34.1, -2.6],
         [2.2, 1.6, 3.4], 'secondary', 'capacete');
-    } else if (cap.variant === 'kabuto') {
-      add('class_kabuto', 'Kabuto', 'capacete', [0, 32.4 + t * 0.4, 0],
+    } else if (cap.variant === 'kabuto' || cap.variant === 'kabutoOni' ||
+        cap.variant === 'kabutoMaedate') {
+      add('class_kabuto', 'Kabuto lamelar', 'capacete', [0, 32.4 + t * 0.4, 0],
         [9.6, 2.2, 9.6], 'primary', 'capacete');
-      add('class_kabuto_crest', 'Crista do kabuto', 'capacete', [0, 34, 3.4],
-        [1.2, 2.2, 0.7], 'accent', 'capacete');
+      add('class_kabuto_band', 'Faixa preta do kabuto', 'capacete', [0, 31.2, 0],
+        [9.8, 0.9, 9.8], 'secondary', 'capacete');
       for (const side of sides) {
-        add('class_kabuto_flap_' + side.key, 'Aba do kabuto', 'capacete',
-          [side.sign * 4.9, 29.6, -0.6], [1.1, 4.6, 7.6], 'secondary', 'capacete');
+        // Shikoro: abas laterais em lamelas vermelhas/pretas.
+        for (let i = 0; i < 3; i++) {
+          add('class_kabuto_flap_' + side.key + '_' + i, 'Shikoro do kabuto', 'capacete',
+            [side.sign * (4.9 + i * 0.35), 30 - i * 1.7, -0.6],
+            [1.1, 1.5, 7.6], i % 2 ? 'secondary' : 'primary', 'capacete');
+        }
+      }
+      if (cap.variant === 'kabutoOni') {
+        for (const side of sides) {
+          add('class_kabuto_oni_horn_' + side.key, 'Chifre branco do oni', 'capacete',
+            [side.sign * 3.6, 34.3, 2.6], [1.1, 2.6, 1.1], 'bone', 'capacete');
+        }
+      } else if (cap.variant === 'kabutoMaedate') {
+        add('class_kabuto_maedate', 'Maedate dourado', 'capacete', [0, 34.2, 4.4],
+          [3.2, 3, 0.7], 'accent', 'capacete');
+        for (const side of sides) {
+          add('class_kabuto_gold_horn_' + side.key, 'Chifre dourado do kabuto', 'capacete',
+            [side.sign * 4.2, 34, 1.8], [0.9, 3.2, 0.9], 'accent', 'capacete');
+        }
+      } else {
+        add('class_kabuto_crest', 'Crista do kabuto', 'capacete', [0, 34, 3.4],
+          [1.2, 2.2, 0.7], 'accent', 'capacete');
       }
     } else if (cap.variant === 'chapeuMago') {
       add('class_mage_hat_brim', 'Aba do chapéu de mago', 'capacete', [0, 32.8, 0],
@@ -1057,6 +1441,15 @@
         [5.6, 2.6, 5.6], 'primary', 'capacete');
       add('class_mage_hat_tip', 'Ponta do chapéu', 'capacete', [1.4, 35.2, -1.4],
         [2.2, 1.4, 2.2], 'primary', 'capacete');
+    } else if (cap.variant === 'cabeloLongo') {
+      add('class_hair_top', 'Cabelo longo (topo)', 'capacete', [0, 32.5, -0.4],
+        [9.2, 1.8, 9.2], 'secondary', 'capacete');
+      for (const side of sides) {
+        add('class_hair_side_' + side.key, 'Cabelo longo (lateral)', 'capacete',
+          [side.sign * 4.7, 27.5, -1.2], [1.1, 9.5, 6.8], 'secondary', 'capacete');
+      }
+      add('class_hair_back', 'Cabelo longo (costas)', 'capacete', [0, 26.8, -4.7],
+        [9.2, 11, 1], 'secondary', 'capacete');
     } else if (cap.variant === 'faixaCabeca') {
       add('class_headband', 'Faixa na cabeça', 'capacete', [0, 30.6, 0],
         [8.8, 1.6, 8.8], 'accent', 'capacete');
@@ -1118,6 +1511,35 @@
         [3.2, 0.8, 0.45], 'accent', 'visor');
       add('visor_fenda_2', 'Fenda diagonal (baixa)', 'capacete', [1.7, 27.9, visorZ + 0.3],
         [3.2, 0.8, 0.45], 'accent', 'visor');
+    } else if (vis.variant === 'barba') {
+      for (const side of sides) {
+        add('visor_barba_olho_' + side.key, 'Olho do bárbaro', 'capacete',
+          [side.sign * 2, 28.6, visorZ], [1.9, 1, 0.6], 'accent', 'visor');
+      }
+      add('visor_barba', 'Barba', 'capacete', [0, 25.9, visorZ - 0.15],
+        [7.6, 3.4, 0.7], 'secondary', 'visor');
+      add('visor_barba_ponta', 'Ponta da barba', 'capacete', [0, 23.9, visorZ - 0.3],
+        [4.6, 1.6, 0.6], 'secondary', 'visor');
+    } else if (vis.variant === 'mascaraOni') {
+      add('visor_oni', 'Máscara oni vermelha', 'capacete', [0, 27.6, visorZ - 0.1],
+        [7.8, 5.6, 0.65], 'primary', 'visor');
+      for (const side of sides) {
+        add('visor_oni_olho_' + side.key, 'Olho da máscara oni', 'capacete',
+          [side.sign * 2, 28.8, visorZ + 0.3], [1.8, 1, 0.45], 'dark', 'visor');
+      }
+      for (let i = -2; i <= 2; i++) {
+        add('visor_oni_dente_' + (i + 2), 'Dente branco do oni', 'capacete',
+          [i * 1.35, 25.6, visorZ + 0.3], [0.95, 1.5, 0.45], 'bone', 'visor');
+      }
+    } else if (vis.variant === 'menpoDourado') {
+      for (const side of sides) {
+        add('visor_menpo_olho_' + side.key, 'Olho sobre o menpo', 'capacete',
+          [side.sign * 2, 28.7, visorZ], [2, 1.1, 0.65], 'accentLight', 'visor');
+      }
+      add('visor_menpo', 'Menpo dourado', 'capacete', [0, 26.2, visorZ - 0.05],
+        [7.4, 2.8, 0.65], 'accent', 'visor');
+      add('visor_menpo_boca', 'Boca do menpo', 'capacete', [0, 25.9, visorZ + 0.3],
+        [4.4, 0.7, 0.45], 'dark', 'visor');
     } else { // viseiraAngular
       add('visor_angular_centro', 'Viseira angular (centro)', 'capacete', [0, 28.9, visorZ],
         [3.4, 1.5, 0.65], 'accent', 'visor');
@@ -1159,13 +1581,35 @@
       add('class_crossed_robe_b', 'Manto cruzado (faixa B)', 'peitoral',
         [1.8, 19.2, 3 + t * 0.8], [4.2, 8.6, 0.75], 'primary', 'peitoral');
     } else if (pei.variant === 'lamelas') {
-      for (let i = 0; i < 4; i++) {
-        add('class_lamella_' + i, 'Lamela do samurai', 'peitoral',
-          [0, 22.6 - i * 2.4, 2.6 + t * 0.8], [8.8 - i * 0.4, 2.1, 0.9],
-          i % 2 ? 'secondary' : 'primary', 'peitoral');
+      // Faixas horizontais vermelhas/pretas na frente e nas costas,
+      // com cordões dourados verticais — linguagem das referências.
+      for (let i = 0; i < 5; i++) {
+        const role = i % 2 ? 'secondary' : 'primary';
+        add('class_lamella_' + i, 'Lamela do samurai (frente)', 'peitoral',
+          [0, 23.2 - i * 2.1, 2.6 + t * 0.8], [8.8 - i * 0.25, 1.9, 0.9], role, 'peitoral');
+        add('class_lamella_back_' + i, 'Lamela do samurai (costas)', 'peitoral',
+          [0, 23.2 - i * 2.1, -2.6 - t * 0.8], [8.8 - i * 0.25, 1.9, 0.9], role, 'peitoral');
       }
-      add('class_lamella_cord', 'Cordão das lamelas', 'peitoral',
-        [0, 19.2, 3.2 + t * 0.8], [1.2, 8.6, 0.6], 'accent', 'peitoral');
+      for (const side of sides) {
+        add('class_lamella_cord_' + side.key, 'Cordão dourado das lamelas', 'peitoral',
+          [side.sign * 2.4, 19.2, 3.2 + t * 0.8], [0.8, 9.4, 0.6], 'accent', 'peitoral');
+      }
+      add('class_lamella_belt', 'Cinto do samurai', 'peitoral',
+        [0, 13.6, 2.7 + t * 0.8], [8.6, 1.4, 0.9], 'accent', 'peitoral');
+    } else if (pei.variant === 'peitoCorreias') {
+      // Peito nu (desenho) com correias diagonais em degraus e cinto.
+      for (let i = 0; i < 5; i++) {
+        add('class_strap_diag_' + i, 'Correia diagonal de couro', 'peitoral',
+          [-3.2 + i * 1.6, 22.4 - i * 1.7, 2.7 + t * 0.8],
+          [2.6, 1.7, 0.8], 'secondary', 'peitoral');
+        add('class_strap_diag2_' + i, 'Correia diagonal (cruzada)', 'peitoral',
+          [3.2 - i * 1.6, 22.4 - i * 1.7, 2.55 + t * 0.8],
+          [2.6, 1.7, 0.7], 'primary', 'peitoral');
+      }
+      add('class_belt', 'Cinto de couro', 'peitoral', [0, 13.4, 2.7 + t * 0.8],
+        [8.8, 1.8, 0.9], 'secondary', 'peitoral');
+      add('class_belt_buckle', 'Fivela/caveira do cinto', 'peitoral',
+        [0, 13.4, 3.3 + t * 0.8], [2.2, 2, 0.7], 'accent', 'peitoral');
     } else if (pei.variant === 'peleFera') {
       add('class_fur_chest', 'Pele de fera no peito', 'peitoral',
         [-1.4, 20.4, 2.6 + t * 0.8], [6.4, 8.8, 1], 'secondary', 'peitoral');
@@ -1211,6 +1655,16 @@
           [s.sign * 6.4, 23.4, 0], [6, 2.2, 6.4], 'dark', 'bracos');
         add('class_pauldron_spike_' + s.key, 'Espinho da ombreira', 'bracos',
           [s.sign * 8.2, 25.2, 0], [1.1, 2.8, 1.1], 'accent', 'bracos');
+      } else if (bra.variant === 'sode') {
+        // Sode: ombreira grande em placas lamelares sobrepostas.
+        for (let i = 0; i < 4; i++) {
+          add('class_sode_' + s.key + '_' + i, 'Sode em placas', 'bracos',
+            [s.sign * (6.4 + i * 0.3), 23.4 - i * 2, 0],
+            [6.6 - i * 0.3, 1.9, 7 - i * 0.3],
+            i % 2 ? 'secondary' : 'primary', 'bracos');
+        }
+        add('class_sode_cord_' + s.key, 'Cordão do sode', 'bracos',
+          [s.sign * 7.6, 20.4, 3.4], [0.7, 7.6, 0.6], 'accent', 'bracos');
       } else if (bra.variant === 'mangasRasgadas') {
         add('class_torn_sleeve_' + s.key, 'Manga rasgada', 'bracos',
           [s.sign * 6.1, 17.8, 0], [5.4, 7.2, 5.4], 'secondary', 'bracos');
@@ -1260,6 +1714,20 @@
         [-2, 6.2, 0], [5, 11.6, 5], 'secondary', 'calca');
       add('class_asym_leg_band', 'Calça assimétrica (faixa)', 'pernas',
         [2, 9.2, 0], [4.8, 1.7, 4.8], 'accent', 'calca');
+    } else if (cal.variant === 'kusazuri') {
+      // Kusazuri: saia de placas lamelares em volta da cintura.
+      for (let i = 0; i < 4; i++) {
+        const role = i % 2 ? 'secondary' : 'primary';
+        const y = 11.8 - i * 2;
+        add('class_kusazuri_front_' + i, 'Kusazuri (frente)', 'pernas',
+          [0, y, 3 + i * 0.28], [9.2 + i * 0.5, 1.9, 0.85], role, 'calca');
+        add('class_kusazuri_back_' + i, 'Kusazuri (costas)', 'pernas',
+          [0, y, -3 - i * 0.28], [9.2 + i * 0.5, 1.9, 0.85], role, 'calca');
+        for (const s of sides) {
+          add('class_kusazuri_side_' + s.key + '_' + i, 'Kusazuri (lateral)', 'pernas',
+            [s.sign * (4.7 + i * 0.28), y, 0], [0.85, 1.9, 5.8 + i * 0.4], role, 'calca');
+        }
+      }
     } else if (cal.variant === 'calca') {
       for (const s of sides) {
         add('class_trouser_cuff_' + s.key, 'Barra da calça reforçada', 'pernas',
@@ -1392,6 +1860,10 @@
         [1.8, 29.8, -4.9], [1.3, 3.4, 0.8], 'dark', 'acessorio');
       add('class_katana_guard', 'Guarda da katana', 'acessorio',
         [1.8, 28, -4.9], [2.6, 0.7, 0.9], 'accent', 'acessorio');
+      add('class_wakizashi', 'Wakizashi na cintura', 'acessorio',
+        [-3.4, 13.8, 2.9], [4.6, 0.9, 0.9], 'dark', 'acessorio');
+      add('class_wakizashi_guard', 'Guarda da wakizashi', 'acessorio',
+        [-1.4, 13.8, 2.9], [0.8, 1.6, 1.1], 'accent', 'acessorio');
     } else if (ace.variant === 'kunaiShuriken') {
       add('class_kunai', 'Kunai nas costas', 'acessorio',
         [-2.2, 21.5, -4.8], [0.9, 6.5, 0.5], 'accentLight', 'acessorio');
@@ -1560,15 +2032,27 @@
       paintRect(layer1, 'head', 'front', 0, 0, 8, 2, pal.secondary);
       paintRect(layer1, 'head', 'front', 0, 2, 1, 6, pal.secondary);
       paintRect(layer1, 'head', 'front', 7, 2, 1, 6, pal.secondary);
+      if (P.capacete.variant === 'capuzRasgado') {
+        paintRect(layer1, 'head', 'back', 1, 6, 1, 2, pal.accent);
+        paintRect(layer1, 'head', 'back', 4, 5, 1, 3, pal.accent);
+        paintRect(layer1, 'head', 'back', 6, 6, 1, 2, pal.accent);
+        paintRect(layer1, 'head', 'front', 0, 6, 1, 2, pal.dark);
+      }
     } else if (P.capacete.variant === 'mascara') {
       paintRect(layer1, 'head', 'front', 0, 2, 8, 6, pal.dark);
       paintRect(layer1, 'head', 'front', 1, 3, 2, 1, pal.accent);
       paintRect(layer1, 'head', 'front', 5, 3, 2, 1, pal.accent);
-    } else if (P.capacete.variant === 'coroa' || P.capacete.variant === 'halo') {
+    } else if (P.capacete.variant === 'coroa') {
       paintRect(layer1, 'headOverlay', 'front', 0, 0, 8, 1, pal.accent);
       paintRect(layer1, 'headOverlay', 'back', 0, 0, 8, 1, pal.accent);
-      paintRect(layer1, 'head', 'front', 1, 0, 1, 2, pal.accent);
-      paintRect(layer1, 'head', 'front', 6, 0, 1, 2, pal.accent);
+      for (const x of [0, 2, 4, 6]) {
+        paintRect(layer1, 'head', 'front', x, 0, 1, 2, pal.accent);
+      }
+    } else if (P.capacete.variant === 'halo') {
+      paintRect(layer1, 'headOverlay', 'top', 1, 1, 6, 1, pal.accentLight);
+      paintRect(layer1, 'headOverlay', 'top', 1, 6, 6, 1, pal.accentLight);
+      paintRect(layer1, 'headOverlay', 'top', 1, 2, 1, 4, pal.accentLight);
+      paintRect(layer1, 'headOverlay', 'top', 6, 2, 1, 4, pal.accentLight);
     } else if (P.capacete.variant === 'chifres') {
       paintRect(layer1, 'headOverlay', 'right', 2, 0, 2, 3, '#d7ded2');
       paintRect(layer1, 'headOverlay', 'left', 4, 0, 2, 3, '#d7ded2');
@@ -1585,16 +2069,53 @@
       paintRect(layer1, 'head', 'top', 1, 1, 6, 6, pal.secondary);
       paintRect(layer1, 'head', 'front', 0, 0, 8, 2, pal.secondary);
       paintRect(layer1, 'headOverlay', 'back', 3, 0, 2, 4, pal.secondary);
-    } else if (P.capacete.variant === 'kabuto') {
-      paintRect(layer1, 'head', 'top', 0, 0, 8, 8, pal.primary);
-      paintRect(layer1, 'headOverlay', 'front', 3, 0, 2, 2, pal.accent);
-      paintRect(layer1, 'head', 'right', 0, 2, 8, 6, pal.secondary);
-      paintRect(layer1, 'head', 'left', 0, 2, 8, 6, pal.secondary);
+    } else if (P.capacete.variant === 'kabuto' ||
+        P.capacete.variant === 'kabutoOni' ||
+        P.capacete.variant === 'kabutoMaedate') {
+      // Kabuto lamelar: topo em faixas, shikoro lateral em placas.
+      for (let y = 0; y < 8; y += 2) {
+        paintRect(layer1, 'head', 'top', 0, y, 8, 1, pal.primary);
+        paintRect(layer1, 'head', 'top', 0, y + 1, 8, 1, pal.secondary);
+      }
+      paintRect(layer1, 'head', 'front', 0, 0, 8, 2, pal.primary);
+      paintRect(layer1, 'head', 'front', 0, 1, 8, 1, pal.secondary);
+      for (const face of ['right', 'left', 'back']) {
+        for (let y = 2; y < 8; y += 2) {
+          paintRect(layer1, 'head', face, 0, y, 8, 1, pal.primary);
+          paintRect(layer1, 'head', face, 0, y + 1, 8, 1, pal.secondary);
+        }
+      }
+      if (P.capacete.variant === 'kabutoOni') {
+        paintRect(layer1, 'headOverlay', 'front', 0, 0, 1, 3, '#f8fafc');
+        paintRect(layer1, 'headOverlay', 'front', 7, 0, 1, 3, '#f8fafc');
+        paintRect(layer1, 'headOverlay', 'top', 0, 6, 1, 2, '#f8fafc');
+        paintRect(layer1, 'headOverlay', 'top', 7, 6, 1, 2, '#f8fafc');
+      } else if (P.capacete.variant === 'kabutoMaedate') {
+        paintRect(layer1, 'headOverlay', 'front', 2, 0, 4, 2, '#f59e0b');
+        paintRect(layer1, 'headOverlay', 'front', 0, 0, 1, 3, '#f59e0b');
+        paintRect(layer1, 'headOverlay', 'front', 7, 0, 1, 3, '#f59e0b');
+      } else {
+        paintRect(layer1, 'headOverlay', 'front', 3, 0, 2, 2, pal.accent);
+      }
     } else if (P.capacete.variant === 'chapeuMago') {
       paintRect(layer1, 'headOverlay', 'top', 0, 0, 8, 8, pal.secondary);
       paintRect(layer1, 'head', 'top', 2, 2, 4, 4, pal.primary);
       paintRect(layer1, 'head', 'front', 0, 0, 8, 2, pal.secondary);
       paintRect(layer1, 'head', 'front', 3, 0, 2, 1, pal.accent);
+    } else if (P.capacete.variant === 'cabeloLongo') {
+      paintRect(layer1, 'head', 'top', 0, 0, 8, 8, pal.secondary);
+      paintRect(layer1, 'head', 'front', 0, 0, 8, 2, pal.secondary);
+      paintRect(layer1, 'head', 'right', 0, 0, 8, 8, pal.secondary);
+      paintRect(layer1, 'head', 'left', 0, 0, 8, 8, pal.secondary);
+      paintRect(layer1, 'head', 'back', 0, 0, 8, 8, pal.secondary);
+      paintRect(layer1, 'body', 'back', 0, 0, 8, 5, pal.secondary);
+      // Mechas e franja irregular: cabelo, não capuz.
+      for (const face of ['right', 'left', 'back']) {
+        paintRect(layer1, 'head', face, 1, 0, 1, 8, pal.primary);
+        paintRect(layer1, 'head', face, 5, 0, 1, 8, pal.primary);
+      }
+      paintRect(layer1, 'head', 'front', 2, 2, 1, 2, pal.secondary);
+      paintRect(layer1, 'head', 'front', 5, 2, 1, 1, pal.secondary);
     } else if (P.capacete.variant === 'faixaCabeca') {
       paintRect(layer1, 'head', 'front', 0, 1, 8, 2, pal.accent);
       paintRect(layer1, 'head', 'back', 0, 1, 8, 2, pal.accent);
@@ -1638,6 +2159,24 @@
       paintRect(layer1, 'head', 'front', 0, 3, 3, 1, pal.accent);
       paintRect(layer1, 'head', 'front', 3, 4, 2, 1, pal.accent);
       paintRect(layer1, 'head', 'front', 5, 5, 3, 1, pal.accent);
+    } else if (visor === 'barba') {
+      paintRect(layer1, 'head', 'front', 0, 2, 8, 3, '#c68863');
+      paintRect(layer1, 'head', 'front', 1, 3, 2, 1, pal.accent);
+      paintRect(layer1, 'head', 'front', 5, 3, 2, 1, pal.accent);
+      paintRect(layer1, 'head', 'front', 0, 5, 8, 3, pal.secondary);
+      paintRect(layer1, 'head', 'front', 2, 5, 4, 1, '#c68863');
+    } else if (visor === 'mascaraOni') {
+      paintRect(layer1, 'head', 'front', 0, 2, 8, 6, pal.primary);
+      paintRect(layer1, 'head', 'front', 1, 3, 2, 1, pal.dark);
+      paintRect(layer1, 'head', 'front', 5, 3, 2, 1, pal.dark);
+      paintRect(layer1, 'head', 'front', 1, 6, 6, 1, '#f8fafc');
+      paintRect(layer1, 'head', 'front', 2, 7, 1, 1, '#f8fafc');
+      paintRect(layer1, 'head', 'front', 5, 7, 1, 1, '#f8fafc');
+    } else if (visor === 'menpoDourado') {
+      paintRect(layer1, 'head', 'front', 1, 3, 2, 1, pal.accentLight);
+      paintRect(layer1, 'head', 'front', 5, 3, 2, 1, pal.accentLight);
+      paintRect(layer1, 'head', 'front', 0, 5, 8, 3, '#d97706');
+      paintRect(layer1, 'head', 'front', 2, 6, 4, 1, pal.dark);
     } else { // viseiraAngular
       paintRect(layer1, 'head', 'front', 2, 2, 4, 2, pal.accent);
       paintRect(layer1, 'head', 'front', 0, 3, 2, 2, pal.accent);
@@ -1645,10 +2184,34 @@
       paintRect(layer1, 'head', 'front', 3, 4, 2, 1, pal.accentLight);
     }
 
+    // Menpo do samurai e máscara do ninja na parte baixa do rosto.
+    if (design.classId === 'samurai' &&
+        (visor === 'olhosSeparados' || visor === 'faixaUnica')) {
+      paintRect(layer1, 'head', 'front', 0, 6, 8, 2, '#d97706');
+      paintRect(layer1, 'head', 'front', 2, 7, 4, 1, pal.dark);
+    }
+    if (design.archetype === 'roninCarmesim' && visor === 'olhosSeparados') {
+      paintRect(layer1, 'head', 'front', 1, 3, 2, 2, '#22d3ee');
+      paintRect(layer1, 'head', 'front', 5, 3, 2, 2, '#22d3ee');
+    }
+    if (design.archetype === 'shogunDourado' && visor === 'menpoDourado') {
+      paintRect(layer1, 'head', 'front', 1, 3, 2, 1, '#f8fafc');
+      paintRect(layer1, 'head', 'front', 5, 3, 2, 1, '#f8fafc');
+    }
+    if (design.classId === 'ninja' && visor !== 'capuzSombra') {
+      paintRect(layer1, 'head', 'front', 0, 5, 8, 3, pal.secondary);
+      paintRect(layer1, 'head', 'front', 0, 5, 8, 1, pal.dark);
+    }
+
     // Peitoral + núcleo
-    if (P.peitoral.variant === 'manto' || P.peitoral.variant === 'tunica') {
+    if (P.peitoral.variant === 'manto') {
       paintRect(layer1, 'body', 'front', 0, 0, 8, 3, pal.secondary);
       paintRect(layer1, 'body', 'front', 3, 0, 2, 12, pal.accent);
+      paintRect(layer1, 'body', 'front', 0, 10, 8, 2, pal.secondary);
+    } else if (P.peitoral.variant === 'tunica') {
+      paintRect(layer1, 'body', 'front', 0, 0, 8, 2, pal.primary);
+      paintRect(layer1, 'body', 'front', 0, 8, 8, 2, pal.accent);
+      paintRect(layer1, 'body', 'front', 3, 2, 2, 6, pal.secondary);
     } else if (P.peitoral.variant === 'peitoralPesado') {
       paintRect(layer1, 'body', 'front', 0, 0, 8, 10, pal.primary);
       paintRect(layer1, 'body', 'front', 0, 0, 8, 2, pal.secondary);
@@ -1669,10 +2232,28 @@
       paintRect(layer1, 'body', 'front', 3, 0, 5, 12, pal.primary);
       paintRect(layer1, 'body', 'front', 3, 5, 2, 2, pal.accent);
     } else if (P.peitoral.variant === 'lamelas') {
-      for (const y of [0, 3, 6, 9]) {
-        paintRect(layer1, 'body', 'front', 0, y, 8, 2, y % 6 ? pal.secondary : pal.primary);
-        paintRect(layer1, 'body', 'front', 0, y + 2, 8, 1, pal.accent);
+      for (const face of ['front', 'back', 'right', 'left']) {
+        for (let y = 0; y < 12; y += 2) {
+          paintRect(layer1, 'body', face, 0, y, 8, 1, pal.primary);
+          paintRect(layer1, 'body', face, 0, y + 1, 8, 1, pal.secondary);
+        }
       }
+      // Cordões dourados verticais e cinto.
+      paintRect(layer1, 'body', 'front', 1, 0, 1, 10, '#d97706');
+      paintRect(layer1, 'body', 'front', 6, 0, 1, 10, '#d97706');
+      paintRect(layer1, 'body', 'front', 0, 10, 8, 2, '#d97706');
+      paintRect(layer1, 'body', 'front', 3, 10, 2, 2, pal.dark);
+    } else if (P.peitoral.variant === 'peitoCorreias') {
+      // Peito nu desenhado na layer + correias diagonais + cinto.
+      paintRect(layer1, 'body', 'front', 0, 0, 8, 12, '#c68863');
+      paintRect(layer1, 'body', 'back', 0, 0, 8, 12, '#b57a55');
+      for (let i = 0; i < 6; i++) {
+        paintRect(layer1, 'body', 'front', i, i + 1, 2, 2, pal.secondary);
+        paintRect(layer1, 'body', 'front', 6 - i, i + 1, 2, 2, pal.primary);
+        paintRect(layer1, 'body', 'back', i, i + 1, 2, 2, pal.secondary);
+      }
+      paintRect(layer1, 'body', 'front', 0, 10, 8, 2, pal.secondary);
+      paintRect(layer1, 'body', 'front', 3, 10, 2, 2, pal.accent);
     } else if (P.peitoral.variant === 'peleFera') {
       paintRect(layer1, 'body', 'front', 0, 0, 6, 9, pal.secondary);
       paintRect(layer1, 'body', 'front', 0, 9, 3, 3, pal.secondary);
@@ -1713,8 +2294,20 @@
     if (P.bracos.variant === 'mangas') {
       paintRect(layer1, 'arm', 'front', 0, 0, 4, 9, pal.secondary);
       paintRect(layer1, 'arm', 'back', 0, 0, 4, 9, pal.secondary);
-    } else if (P.bracos.variant === 'bracadeiras' || P.bracos.variant === 'bracoMecanico') {
+    } else if (P.bracos.variant === 'sode') {
+      for (const face of ['front', 'back', 'right', 'left']) {
+        for (let y = 0; y < 8; y += 2) {
+          paintRect(layer1, 'arm', face, 0, y, 4, 1, pal.primary);
+          paintRect(layer1, 'arm', face, 0, y + 1, 4, 1, pal.secondary);
+        }
+      }
+      paintRect(layer1, 'arm', 'front', 0, 8, 4, 1, '#d97706');
+    } else if (P.bracos.variant === 'bracadeiras') {
       paintRect(layer1, 'arm', 'front', 0, 7, 4, 2, pal.accent);
+    } else if (P.bracos.variant === 'bracoMecanico') {
+      paintRect(layer1, 'arm', 'front', 0, 0, 4, 12, pal.dark);
+      paintRect(layer1, 'arm', 'front', 0, 4, 4, 1, pal.accent);
+      paintRect(layer1, 'arm', 'front', 0, 9, 4, 1, pal.accentLight);
     } else if (P.bracos.variant === 'garras') {
       paintRect(layer1, 'arm', 'front', 0, 11, 4, 1, '#d7ded2');
     } else if (P.bracos.variant === 'ombreiras') {
@@ -1734,11 +2327,26 @@
     }
 
     // Calça / saia (layer 2) e botas (layer 1, parte baixa da perna)
-    if (P.calca.variant === 'saiaLonga' || P.calca.variant === 'saiaRasgada') {
-      paintRect(layer2, 'leg', 'front', 0, 0, 4, 7, pal.secondary);
-      paintRect(layer2, 'leg', 'back', 0, 0, 4, 7, pal.secondary);
-      paintRect(layer2, 'leg', 'right', 0, 0, 4, 7, pal.secondary);
-      paintRect(layer2, 'leg', 'left', 0, 0, 4, 7, pal.secondary);
+    if (P.calca.variant === 'kusazuri') {
+      for (const face of ['front', 'back', 'right', 'left']) {
+        for (let y = 0; y < 8; y += 2) {
+          paintRect(layer2, 'leg', face, 0, y, 4, 1, pal.primary);
+          paintRect(layer2, 'leg', face, 0, y + 1, 4, 1, pal.secondary);
+        }
+      }
+      paintRect(layer2, 'leg', 'front', 0, 8, 4, 1, '#d97706');
+    } else if (P.calca.variant === 'saiaLonga' || P.calca.variant === 'saiaRasgada') {
+      const rows = P.calca.variant === 'saiaLonga' ? 9 : 7;
+      paintRect(layer2, 'leg', 'front', 0, 0, 4, rows, pal.secondary);
+      paintRect(layer2, 'leg', 'back', 0, 0, 4, rows, pal.secondary);
+      paintRect(layer2, 'leg', 'right', 0, 0, 4, rows, pal.secondary);
+      paintRect(layer2, 'leg', 'left', 0, 0, 4, rows, pal.secondary);
+      if (P.calca.variant === 'saiaRasgada') {
+        paintRect(layer2, 'leg', 'front', 0, 7, 1, 3, pal.secondary);
+        paintRect(layer2, 'leg', 'front', 3, 7, 1, 2, pal.secondary);
+      } else {
+        paintRect(layer2, 'leg', 'front', 0, 8, 4, 1, pal.accent);
+      }
     } else if (P.calca.variant === 'faixas') {
       paintRect(layer2, 'leg', 'front', 0, 2, 4, 1, pal.accent);
       paintRect(layer2, 'leg', 'front', 0, 5, 4, 1, pal.secondary);
@@ -1770,59 +2378,6 @@
       paintRect(layer1, 'leg', 'front', 0, 10, 4, 1, pal.accent);
     } else if (P.botas.variant === 'botas') {
       paintRect(layer1, 'leg', 'front', 0, 8, 4, 4, pal.primary);
-    }
-
-    // Acessório (marca simples e legível)
-    if (P.acessorio.variant === 'corrente') {
-      paintRect(layer1, 'body', 'front', 1, 1, 6, 1, pal.accent);
-      paintRect(layer1, 'body', 'front', 3, 2, 2, 2, pal.accentLight);
-    } else if (P.acessorio.variant === 'cristalOmbro') {
-      // Cristal em losango no ombro (distinto do sensor).
-      paintRect(layer1, 'arm', 'front', 1, 0, 2, 1, pal.accentLight);
-      paintRect(layer1, 'arm', 'front', 0, 1, 4, 2, pal.accent);
-      paintRect(layer1, 'arm', 'front', 1, 3, 2, 1, pal.accentLight);
-    } else if (P.acessorio.variant === 'sensor') {
-      // Sensor: antena fina + olho único (distinto do cristal).
-      paintRect(layer1, 'arm', 'front', 3, 0, 1, 4, pal.secondary);
-      paintRect(layer1, 'arm', 'front', 3, 0, 1, 1, pal.accentLight);
-      paintRect(layer1, 'arm', 'front', 0, 1, 2, 1, pal.accent);
-    } else if (P.acessorio.variant === 'frasco' || P.acessorio.variant === 'lanterna') {
-      paintRect(layer2, 'body', 'front', 6, 9, 2, 3, pal.accent);
-    } else if (P.acessorio.variant === 'ombreiraUnica') {
-      paintRect(layer1, 'arm', 'front', 0, 0, 4, 4, pal.primary);
-      paintRect(layer1, 'arm', 'front', 0, 4, 4, 1, pal.accent);
-    } else if (P.acessorio.variant === 'estandarte') {
-      paintRect(layer1, 'body', 'back', 3, 0, 2, 8, pal.accent);
-    } else if (P.acessorio.variant === 'asasCurtas') {
-      paintRect(layer1, 'body', 'back', 0, 2, 2, 5, pal.secondary);
-      paintRect(layer1, 'body', 'back', 6, 2, 2, 5, pal.secondary);
-    } else if (P.acessorio.variant === 'katanaCostas') {
-      paintRect(layer1, 'body', 'back', 5, 0, 1, 12, pal.accentLight);
-      paintRect(layer1, 'body', 'back', 4, 1, 3, 1, pal.accent);
-    } else if (P.acessorio.variant === 'kunaiShuriken') {
-      paintRect(layer1, 'body', 'back', 1, 2, 1, 7, pal.accentLight);
-      paintRect(layer1, 'body', 'back', 5, 2, 2, 2, pal.accent);
-      paintRect(layer1, 'body', 'back', 4, 3, 4, 1, pal.accent);
-    } else if (P.acessorio.variant === 'cachecol') {
-      paintRect(layer1, 'body', 'front', 0, 0, 8, 2, pal.accent);
-      paintRect(layer1, 'body', 'back', 6, 0, 2, 8, pal.accent);
-    } else if (P.acessorio.variant === 'mochilaJetpack') {
-      paintRect(layer1, 'body', 'back', 1, 1, 6, 9, pal.secondary);
-      paintRect(layer1, 'body', 'back', 2, 2, 1, 7, pal.accent);
-      paintRect(layer1, 'body', 'back', 5, 2, 1, 7, pal.accent);
-    } else if (P.acessorio.variant === 'machadoCostas') {
-      paintRect(layer1, 'body', 'back', 2, 2, 1, 10, pal.dark);
-      paintRect(layer1, 'body', 'back', 3, 0, 4, 4, pal.accentLight);
-    } else if (P.acessorio.variant === 'peleOmbro') {
-      paintRect(layer1, 'arm', 'front', 0, 0, 4, 4, pal.secondary);
-      paintRect(layer1, 'body', 'front', 0, 0, 3, 3, pal.secondary);
-    } else if (P.acessorio.variant === 'cajadoSagrado' || P.acessorio.variant === 'cajadoArcano') {
-      paintRect(layer1, 'body', 'back', 6, 2, 1, 10, pal.dark);
-      paintRect(layer1, 'body', 'back', 5, 0, 3, 2, pal.accent);
-      paintRect(layer1, 'body', 'back', 6, 0, 1, 4, pal.accentLight);
-    } else if (P.acessorio.variant === 'livroCintura') {
-      paintRect(layer2, 'body', 'front', 0, 8, 2, 4, pal.secondary);
-      paintRect(layer2, 'body', 'front', 0, 9, 1, 2, pal.accent);
     }
 
     // Capa desenhada nas costas (simulação Vanilla honesta).
@@ -1868,6 +2423,82 @@
       // Fechos no peito.
       paintRect(layer1, 'body', 'front', 0, 0, 1, 1, pal.accent);
       paintRect(layer1, 'body', 'front', 7, 0, 1, 1, pal.accent);
+    }
+
+    // Acessório (marca simples e legível)
+    if (P.acessorio.variant === 'corrente') {
+      paintRect(layer1, 'body', 'front', 1, 1, 6, 1, pal.accent);
+      paintRect(layer1, 'body', 'front', 3, 2, 2, 2, pal.accentLight);
+    } else if (P.acessorio.variant === 'cristalOmbro') {
+      // Cristal em losango no ombro (distinto do sensor).
+      paintRect(layer1, 'arm', 'front', 1, 0, 2, 1, pal.accentLight);
+      paintRect(layer1, 'arm', 'front', 0, 1, 4, 2, pal.accent);
+      paintRect(layer1, 'arm', 'front', 1, 3, 2, 1, pal.accentLight);
+    } else if (P.acessorio.variant === 'sensor') {
+      // Sensor: antena fina + olho único (distinto do cristal).
+      paintRect(layer1, 'arm', 'front', 3, 0, 1, 4, pal.secondary);
+      paintRect(layer1, 'arm', 'front', 3, 0, 1, 1, pal.accentLight);
+      paintRect(layer1, 'arm', 'front', 0, 1, 2, 1, pal.accent);
+    } else if (P.acessorio.variant === 'frasco') {
+      paintRect(layer2, 'body', 'front', 6, 9, 2, 3, pal.accent);
+      paintRect(layer2, 'body', 'front', 6, 8, 1, 1, pal.dark);
+    } else if (P.acessorio.variant === 'lanterna') {
+      paintRect(layer2, 'body', 'front', 6, 8, 2, 4, pal.dark);
+      paintRect(layer2, 'body', 'front', 6, 9, 2, 2, pal.accentLight);
+    } else if (P.acessorio.variant === 'ombreiraUnica') {
+      paintRect(layer1, 'arm', 'front', 0, 0, 4, 4, pal.primary);
+      paintRect(layer1, 'arm', 'front', 0, 4, 4, 1, pal.accent);
+    } else if (P.acessorio.variant === 'estandarte') {
+      paintRect(layer1, 'body', 'back', 3, 0, 2, 8, pal.accent);
+    } else if (P.acessorio.variant === 'asasCurtas') {
+      paintRect(layer1, 'body', 'back', 0, 2, 2, 5, pal.secondary);
+      paintRect(layer1, 'body', 'back', 6, 2, 2, 5, pal.secondary);
+    } else if (P.acessorio.variant === 'katanaCostas') {
+      paintRect(layer1, 'body', 'back', 5, 0, 1, 12, pal.accentLight);
+      paintRect(layer1, 'body', 'back', 4, 1, 3, 1, pal.accent);
+    } else if (P.acessorio.variant === 'kunaiShuriken') {
+      paintRect(layer1, 'body', 'back', 1, 2, 1, 7, pal.accentLight);
+      paintRect(layer1, 'body', 'back', 5, 2, 2, 2, pal.accent);
+      paintRect(layer1, 'body', 'back', 4, 3, 4, 1, pal.accent);
+    } else if (P.acessorio.variant === 'cachecol') {
+      paintRect(layer1, 'body', 'front', 0, 0, 8, 2, pal.accent);
+      paintRect(layer1, 'body', 'back', 6, 0, 2, 8, pal.accent);
+    } else if (P.acessorio.variant === 'mochilaJetpack') {
+      paintRect(layer1, 'body', 'back', 1, 1, 6, 9, pal.secondary);
+      paintRect(layer1, 'body', 'back', 2, 2, 1, 7, pal.accent);
+      paintRect(layer1, 'body', 'back', 5, 2, 1, 7, pal.accent);
+    } else if (P.acessorio.variant === 'machadoCostas') {
+      paintRect(layer1, 'body', 'back', 2, 2, 1, 10, pal.dark);
+      paintRect(layer1, 'body', 'back', 3, 0, 4, 4, pal.accentLight);
+    } else if (P.acessorio.variant === 'peleOmbro') {
+      // Só a faixa alta do ombro: não apaga a variante de braços.
+      paintRect(layer1, 'arm', 'front', 0, 0, 4, 1, pal.secondary);
+      paintRect(layer1, 'arm', 'front', 0, 1, 1, 2, pal.accentLight);
+      paintRect(layer1, 'body', 'front', 0, 0, 3, 3, pal.secondary);
+    } else if (P.acessorio.variant === 'cajadoSagrado' || P.acessorio.variant === 'cajadoArcano') {
+      paintRect(layer1, 'body', 'back', 6, 2, 1, 10, pal.dark);
+      paintRect(layer1, 'body', 'back', 5, 0, 3, 2, pal.accent);
+      paintRect(layer1, 'body', 'back', 6, 0, 1, 4, pal.accentLight);
+    } else if (P.acessorio.variant === 'livroCintura') {
+      paintRect(layer2, 'body', 'front', 0, 8, 2, 4, pal.secondary);
+      paintRect(layer2, 'body', 'front', 0, 9, 1, 2, pal.accent);
+    }
+
+    // Arquétipos do Robô: efeito só nos pontos focais.
+    if (design.archetype === 'glitchRGB') {
+      // Rosto branco pixelado + deslocamento RGB contido no visor/núcleo.
+      paintRect(layer1, 'head', 'front', 1, 2, 6, 4, '#f8fafc');
+      paintRect(layer1, 'head', 'front', 1, 3, 2, 1, '#22d3ee');
+      paintRect(layer1, 'head', 'front', 5, 3, 2, 1, '#e879f9');
+      paintRect(layer1, 'head', 'front', 3, 5, 2, 1, '#a3e635');
+      paintRect(layer1, 'body', 'front', 2, 4, 1, 3, '#22d3ee');
+      paintRect(layer1, 'body', 'front', 5, 4, 1, 3, '#e879f9');
+    } else if (design.archetype === 'medicoBranco') {
+      paintRect(layer1, 'body', 'front', 3, 2, 2, 6, '#06b6d4');
+      paintRect(layer1, 'body', 'front', 2, 4, 4, 2, '#06b6d4');
+    } else if (design.archetype === 'combateCarmesim') {
+      paintRect(layer1, 'body', 'front', 0, 3, 1, 6, '#22d3ee');
+      paintRect(layer1, 'body', 'front', 7, 3, 1, 6, '#22d3ee');
     }
 
     // Criatividade precisa mudar pixel a cada passo dentro do escopo,
@@ -2002,8 +2633,77 @@
     };
   }
 
+  /*
+   * Verificação profunda: matriz classe × arquétipo × parte com a
+   * quantidade de variantes distintas elegíveis e, quando pedido, a
+   * diferença mínima de pixels entre quaisquer duas variantes da
+   * parte (pintando as layers clássicas com o resto fixo).
+   */
+  function coverageMatrix(options) {
+    const opts = options || {};
+    const linhas = opts.lines || STUDIO.CHARACTERS;
+    const matriz = {};
+    for (const line of linhas) {
+      matriz[line] = {};
+      for (const archetype of archetypesForLine(line)) {
+        let state = createDesignState(STUDIO.LINES[line].classId,
+          'cobertura-' + line, null,
+          STUDIO.normalizeTaxonomy({ line, substyle: archetype.substyle,
+            effect: archetype.effect }), archetype.id);
+        state = setArchetype(state, archetype.id);
+        const design = resolveDesign(state);
+        const porParte = {};
+        let base = null;
+        if (opts.pixelDiff) {
+          base = C.generateArmor({ preset: 'asj', style: design.style,
+            seed: 'cobertura-' + line, primary: design.colors.primary,
+            secondary: design.colors.secondary, accent: design.colors.accent,
+            visual: { theme: design.theme, outline: 18, cleanliness: 85 } });
+        }
+        for (const part of Object.keys(PARTS)) {
+          const entries = uniqueEligibleEntries(state, part);
+          let minDiff = null;
+          let parMinimo = null;
+          if (opts.pixelDiff && entries.length > 1) {
+            const pinturas = entries.map(entry => {
+              const temp = cloneState(state);
+              temp.cape.enabled = true; // compara a variante mesmo sem capa vestida
+              temp.parts[part].variant = entry.variant;
+              temp.parts[part].locked = false;
+              const pintado = paintClassLayers(base, resolveDesign(temp, design.colors));
+              return { variant: entry.variant, layer1: pintado.layer1, layer2: pintado.layer2 };
+            });
+            minDiff = Infinity;
+            for (let i = 0; i < pinturas.length; i++) {
+              for (let j = i + 1; j < pinturas.length; j++) {
+                let diff = 0;
+                for (const chave of ['layer1', 'layer2']) {
+                  const a = pinturas[i][chave], b = pinturas[j][chave];
+                  for (let k = 0; k < a.length; k += 4) {
+                    if (a[k] !== b[k] || a[k + 1] !== b[k + 1] ||
+                        a[k + 2] !== b[k + 2] || a[k + 3] !== b[k + 3]) diff++;
+                  }
+                }
+                if (diff < minDiff) {
+                  minDiff = diff;
+                  parMinimo = [pinturas[i].variant, pinturas[j].variant];
+                }
+              }
+            }
+          }
+          porParte[part] = { variantes: entries.map(e => e.variant),
+            total: entries.length, diferencaMinimaPx: minDiff, parMinimo };
+        }
+        matriz[line][archetype.id] = { rotulo: archetype.label, partes: porParte };
+      }
+    }
+    return matriz;
+  }
+
   const api = {
-    PARTS, PART_VARIANTS, VARIANT_TAGS, EMBLEMS, CLASSES,
+    PARTS, PART_VARIANTS, VARIANT_TAGS, EMBLEMS, CLASSES, ARCHETYPES,
+    archetypesForLine, archetypeDef, archetypesUsingVariant,
+    setArchetype, varietyReport, coverageMatrix,
     INSPIRATION_NOTE, CAPE_NOTE,
     classDef, normalizeClassId, normalizeCape,
     createDesignState, resolveDesign, variantFor, eligibleVariants,

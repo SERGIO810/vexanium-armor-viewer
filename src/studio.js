@@ -39,18 +39,18 @@
     },
     samurai: {
       label: 'Samurai', classId: 'samurai', effect: 'nenhum',
-      description: 'Kabuto, lamelas, faixa e katana nas costas.',
-      tags: ['samurai', 'kabuto', 'katana'],
-      palette: ['#7f1d1d', '#1c1917', '#f59e0b'],
+      description: 'Lamelas vermelhas/pretas, sode, kusazuri, kabuto, menpo/oni e katana. 3 arquétipos das referências.',
+      tags: ['samurai', 'lamelas', 'sode', 'katana'],
+      palette: ['#b91c1c', '#171717', '#f59e0b'],
       effects: ['nenhum', 'flamejante', 'eclipse'],
       accessories: ['Katana nas costas', 'Kabuto', 'Lamelas'],
       substyles: ['ronin', 'shogun', 'obsidian']
     },
     darkMedieval: {
       label: 'Bárbaro', classId: 'chefeAbissal', effect: 'eclipse',
-      description: 'Pele, chifres, placas pesadas e machado nas costas.',
-      tags: ['bárbaro', 'pele', 'pesado'],
-      palette: ['#1f2937', '#030712', '#2dd4bf'],
+      description: 'Barbudo de peito nu e correias, fera de pele clara e mercenário de couro. 3 arquétipos das referências.',
+      tags: ['bárbaro', 'barba', 'couro', 'machado'],
+      palette: ['#78350f', '#292524', '#f59e0b'],
       effects: ['flamejante','eclipse','alma','nenhum'],
       accessories: ['Machado nas costas','Pele no ombro','Chifres'],
       substyles: ['obsidian', 'tita', 'ceifador']
@@ -75,9 +75,9 @@
     },
     ninja: {
       label: 'Ninja', classId: 'ninja', effect: 'nenhum',
-      description: 'Máscara, faixa, cachecol e kunai/shuriken nas costas.',
+      description: 'Capuz, máscara, cachecol e kunai. 3 arquétipos: petróleo, sombra roxa e vulto negro.',
       tags: ['ninja', 'máscara', 'furtivo'],
-      palette: ['#1f2937', '#0b0f14', '#dc2626'],
+      palette: ['#164e63', '#0b1220', '#a855f7'],
       effects: ['nenhum','eclipse','flamejante'],
       accessories: ['Kunai/shuriken','Cachecol','Máscara'],
       substyles: ['recon', 'eclipse', 'obsidian']
@@ -91,9 +91,9 @@
     },
     ciborgue: {
       label: 'Robô', classId: 'ciborgue', effect: 'tecnologico',
-      description: 'Antenas, viseira, núcleo de energia e mochila jetpack.',
-      tags: ['robô', 'antenas', 'núcleo'],
-      palette: ['#475569', '#111827', '#38bdf8'],
+      description: 'Combate carmesim, médico branco e glitch RGB — energia só nos focais.',
+      tags: ['robô', 'núcleo', 'energia focal'],
+      palette: ['#b91c1c', '#0a0a0a', '#22d3ee'],
       effects: ['tecnologico','flamejante','eclipse'],
       accessories: ['Mochila jetpack','Antenas','Núcleo'],
       substyles: ['recon', 'tita', 'eclipse']

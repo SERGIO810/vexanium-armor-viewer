@@ -404,3 +404,29 @@ node tools/build-standalone.js fabrica-de-armaduras.html
 
 Para rodar localmente, sirva a pasta com qualquer servidor estático, por
 exemplo `python3 -m http.server 8000`, e abra `http://localhost:8000`.
+
+
+## Arquétipos por personagem (3 modelos-base)
+
+Cada personagem tem **3 arquétipos nomeados** na tela de personalização.
+Escolher um aplica o modelo padrão dele (respeitando travas); rolar por
+parte sorteia variantes dos três dentro do escopo fechado da classe, com
+**anti-repetição** (as últimas variantes vistas ficam fora do sorteio) e
+contador de variedade na tela.
+
+- **Samurai** (referências do Sergio, redesenhadas sem copiar pixels):
+  Ronin Carmesim, Shogun Dourado e Oni Vermelho — lamelas vermelhas/pretas
+  em faixas, sode, kusazuri, kabuto com maedate/chifres, menpo/máscara oni,
+  cordões dourados e katana nas costas.
+- **Ninja**: Furtivo Petróleo, Sombra Roxa e Vulto Negro.
+- **Robô**: Combate Carmesim, Médico Branco e Glitch RGB (neon só nos focais).
+- **Bárbaro**: Guerreiro Barbudo, Fera Selvagem e Mercenário de Couro —
+  peito nu/correias desenhados na layer clássica; volumétrico com
+  ombreira, correia e machado.
+- Sacerdote, Mago, Evangeline/ASJ e Simbionte já têm 3 arquétipos
+  coerentes; a estrutura está pronta para receber as 3 referências de
+  cada classe e refinarmos os modelos-base.
+
+Verificação profunda (`coverageMatrix`): matriz classe × arquétipo ×
+parte com variantes distintas por parte e diferença mínima de pixels
+entre variantes — nenhuma parte com variante única.

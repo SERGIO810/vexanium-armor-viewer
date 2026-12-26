@@ -42,7 +42,7 @@ test('selecionar abre o modelo padrão próprio de cada personagem', () => {
     samurai: ['kabuto', 'katanaCostas'],
     ninja: ['mascara', 'kunaiShuriken'],
     ciborgue: ['viseira', 'mochilaJetpack'],
-    darkMedieval: ['chifres', 'machadoCostas'],
+    darkMedieval: ['cabeloLongo', 'machadoCostas'],
     sagrado: ['coroa', 'cajadoSagrado'],
     arcanoAlmas: ['chapeuMago', 'cajadoArcano'],
     evangeline: ['viseira', 'sensor'],

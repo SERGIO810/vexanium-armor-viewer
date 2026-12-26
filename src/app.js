@@ -400,12 +400,15 @@
     const base = $('semente').value || 'vexanium-1';
     if (estado.classeState.baseSeed === base) return;
     const anterior = estado.classeState;
-    const novo = CL.createDesignState(anterior.classId, base, anterior.cape, anterior.taxonomy);
+    const novo = CL.createDesignState(anterior.classId, base, anterior.cape,
+      anterior.taxonomy, anterior.archetype);
+    novo.variety = anterior.variety;
     for (const parte of Object.keys(CL.PARTS)) {
       novo.parts[parte].locked = anterior.parts[parte].locked;
       novo.parts[parte].counter = anterior.parts[parte].counter;
       novo.parts[parte].variant = anterior.parts[parte].variant;
       novo.parts[parte].origin = anterior.parts[parte].origin;
+      novo.parts[parte].recent = anterior.parts[parte].recent || [];
       novo.parts[parte].seed = base + ':' + parte + ':' + novo.parts[parte].counter;
     }
     estado.classeState = novo;
@@ -479,6 +482,43 @@
       `<button type="button" data-cor-tema="${cor}" style="background:${cor}" aria-label="Usar cor ${cor}"></button>`).join('');
     atualizarTaxonomiaUI();
   }
+  function atualizarArquetiposUI(design) {
+    const caixa = $('arquetipos');
+    if (!caixa) return;
+    caixa.innerHTML = design.archetypes.map(a =>
+      `<button type="button" class="arquetipo-carta${a.atual ? ' selecionada' : ''}"
+        data-arquetipo="${a.id}" aria-pressed="${a.atual}"
+        aria-label="Usar arquétipo ${a.label}">
+        <strong>${a.label}</strong>
+        <span>${a.description}</span>
+        <span class="personagem-paleta">${[a.colors.primary, a.colors.secondary, a.colors.accent]
+          .map(cor => `<i style="background:${cor}"></i>`).join('')}</span>
+      </button>`).join('');
+    $('variedade-status').textContent = design.variety.rotulo +
+      ' · ' + design.variety.rolls + ' rolagens nesta sessão do personagem.';
+    const cobertura = CL.coverageMatrix({ lines: [design.line] })[design.line];
+    const minimos = Object.values(cobertura).flatMap(a =>
+      Object.values(a.partes).map(info => info.total));
+    $('cobertura-status').textContent = 'Verificação profunda: 3 arquétipos × ' +
+      Object.keys(CL.PARTS).length + ' partes, de ' + Math.min(...minimos) +
+      ' a ' + Math.max(...minimos) + ' variantes distintas por parte — nenhuma parte com variante única.';
+  }
+  function aplicarArquetipoUI(archetypeId) {
+    estado.classeState = CL.setArchetype(estado.classeState, archetypeId);
+    const design = designClasseAtual();
+    const archetype = CL.archetypeDef(design.line, design.archetype);
+    $('cor-primaria').value = archetype.colors.primary;
+    $('cor-secundaria').value = archetype.colors.secondary;
+    $('cor-acento').value = archetype.colors.accent;
+    $('cor-pincel').value = archetype.colors.accent;
+    $('tema-efeito').value = ST.EFFECTS[design.effect].theme;
+    sincronizarCapaUI();
+    gerar({ historico: false });
+    const mensagem = 'Arquétipo: ' + design.archetypeLabel + ' — ' +
+      design.archetypeDescription;
+    $('rolagem-status').textContent = mensagem;
+    status(mensagem);
+  }
   function atualizarPartesUI() {
     const design = designClasseAtual();
     for (const parte of Object.keys(CL.PARTS)) {
@@ -502,6 +542,7 @@
       const tema = document.querySelector(`[data-tema-parte="${parte}"]`);
       if (tema) tema.value = design.parts[parte].theme || 'geral';
     }
+    atualizarArquetiposUI(design);
     atualizarClasseUI();
   }
   function aplicarClasse(classId, taxonomyPatch) {
@@ -511,11 +552,12 @@
     const def = CL.classDef(taxonomy.classId);
     estado.classeState = CL.createDesignState(taxonomy.classId,
       $('semente').value || 'vexanium-1', null, taxonomy);
+    const archetype = CL.archetypeDef(taxonomy.line, estado.classeState.archetype);
     $('classe').value = estado.classeState.classId;
-    $('cor-primaria').value = def.primary;
-    $('cor-secundaria').value = def.secondary;
-    $('cor-acento').value = def.accent;
-    $('cor-pincel').value = def.accent;
+    $('cor-primaria').value = archetype.colors.primary;
+    $('cor-secundaria').value = archetype.colors.secondary;
+    $('cor-acento').value = archetype.colors.accent;
+    $('cor-pincel').value = archetype.colors.accent;
     $('estilo').value = def.style;
     $('tema-efeito').value = ST.EFFECTS[taxonomy.effect].theme;
     $('espessura').value = designClasseAtual().thickness;
@@ -734,7 +776,8 @@
       if (!canvas) continue;
       const taxonomy = ST.taxonomyForLine(line);
       const def = CL.classDef(taxonomy.classId);
-      const cores = { primary: def.primary, secondary: def.secondary, accent: def.accent };
+      const archetype = CL.archetypeDef(line);
+      const cores = archetype.colors;
       const visual = { theme: ST.EFFECTS[taxonomy.effect].theme,
         outline: 18, cleanliness: 85, intensity: 1, speed: 1 };
       const base = line === 'simbionte'
@@ -743,7 +786,8 @@
         : C.generateArmor(Object.assign(
             { preset: 'asj', style: def.style, seed: 'personagem-' + line, visual }, cores));
       const design = CL.resolveDesign(
-        CL.createDesignState(taxonomy.classId, 'personagem-' + line, null, taxonomy), cores);
+        CL.setArchetype(CL.createDesignState(taxonomy.classId,
+          'personagem-' + line, null, taxonomy), archetype.id), cores);
       const pintado = line === 'simbionte' ? base : CL.paintClassLayers(base, design);
       const render = M.renderModel({
         layer1: pintado.layer1, layer2: pintado.layer2,
@@ -2360,6 +2404,10 @@
   });
   document.querySelectorAll('[data-proxima]').forEach(botao => {
     botao.addEventListener('click', () => passoParteUI(botao.dataset.proxima, 1));
+  });
+  $('arquetipos').addEventListener('click', e => {
+    const botao = e.target.closest('[data-arquetipo]');
+    if (botao) aplicarArquetipoUI(botao.dataset.arquetipo);
   });
   $('partes-rolagem').addEventListener('click', e => {
     const miniatura = e.target.closest('[data-miniatura-variante]');
