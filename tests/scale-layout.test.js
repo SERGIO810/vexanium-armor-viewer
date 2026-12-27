@@ -58,12 +58,12 @@ test('sem módulos, o casco fica a poucos px da silhueta clássica', () => {
 });
 
 test('módulos aumentam só onde devem e o excesso é medido', () => {
-  const sem = A.generateAdvancedArmor({ modules: [] });
-  const antenas = A.generateAdvancedArmor({ modules: ['antennae'] });
+  const sem = A.generateAdvancedArmor({ line: 'ciborgue', modules: [] });
+  const antenas = A.generateAdvancedArmor({ line: 'ciborgue', modules: ['antennae'] });
   assert.ok(antenas.bounds.max[1] > sem.bounds.max[1], 'antena sobe acima do capacete');
   assert.ok(antenas.bounds.max[1] < 38.5, 'antena não pode virar torre');
   assert.ok(perto(antenas.bounds.size[0], sem.bounds.size[0]), 'antena não alarga o corpo');
-  const jetpack = A.generateAdvancedArmor({ modules: ['jetpack'] });
+  const jetpack = A.generateAdvancedArmor({ line: 'ciborgue', modules: ['jetpack'] });
   assert.ok(jetpack.bounds.min[2] < sem.bounds.min[2], 'jetpack sai para trás');
   assert.ok(jetpack.bounds.min[2] > -9, 'jetpack contido atrás das costas');
   const over = SC.overflowVsVanilla(jetpack.bounds);
@@ -105,7 +105,7 @@ test('estúdio com menus laterais: esquerda principais, centro preview, direita 
     assert.ok(html.includes('data-area="' + area + '"'), 'área ' + area);
     assert.ok(html.includes('data-area-btn="' + area + '"'), 'botão de menu ' + area);
   }
-  assert.equal((html.match(/data-area="/g) || []).length, 7, 'sete áreas, sem página empilhada');
+  assert.equal((html.match(/data-area="/g) || []).length, 8, 'oito áreas, sem página empilhada');
   assert.equal((html.match(/class="painel area ativa"/g) || []).length, 1,
     'só uma área ativa no carregamento');
   assert.ok(html.includes('class="preview-centro"'), 'preview sempre no centro');
@@ -125,7 +125,9 @@ test('estúdio com menus laterais: esquerda principais, centro preview, direita 
   }
   const canvases = [...html.matchAll(/<canvas id="(modelo-3d|comparacao-atual|comparacao-referencia|avancado-classica|avancado-modelo|medidor-escala)" width="(\d+)" height="(\d+)"/g)];
   assert.equal(canvases.length, 6);
-  for (const [, id, w, h] of canvases) assert.equal(w + 'x' + h, '360x500', id);
+  // Mesma proporção/escala (18:25); resolução interna menor para o
+  // clique responder na hora (auditoria completa 2026-12-26).
+  for (const [, id, w, h] of canvases) assert.equal(w + 'x' + h, '216x300', id);
   assert.ok(html.indexOf('src/minecraft-scale.js') < html.indexOf('src/model3d.js'));
   assert.ok(html.indexOf('src/studio.js') < html.indexOf('src/classes-cape.js'));
   assert.ok(html.indexOf('src/studio.js') < html.indexOf('src/app.js'));

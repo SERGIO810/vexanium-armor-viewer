@@ -65,16 +65,18 @@ test('samurai lamelar, ninja das referências e robô focal', () => {
   const shogun = CL.resolveDesign(estadoArquetipo('samurai', 'shogunDourado'));
   assert.equal(shogun.parts.capacete.variant, 'kabutoMaedate');
   assert.equal(shogun.parts.visor.variant, 'menpoDourado');
-  // Cuboides do samurai: sode, kusazuri, katana e dentes do oni.
+  // Cuboides do samurai: sode, kusazuri e dentes do oni. Sem arma.
   const cubos = CL.buildClassCuboids(oni, oni.thickness).map(c => c.id);
-  for (const prefixo of ['class_sode_', 'class_kusazuri_', 'class_katana_',
+  assert.ok(!cubos.some(id => /katana|kunai|axe|staff/.test(id)),
+    'nenhuma arma no modelo do samurai');
+  for (const prefixo of ['class_sode_', 'class_kusazuri_',
       'visor_oni_dente_', 'class_kabuto_oni_horn_', 'class_lamella_']) {
     assert.ok(cubos.some(id => id.startsWith(prefixo)), prefixo);
   }
   // Ninja: petróleo/máscara, roxo/cachecol, vulto sem rosto.
   const petroleo = CL.resolveDesign(estadoArquetipo('ninja', 'furtivoPetroleo'));
   assert.equal(petroleo.colors.primary, '#164e63');
-  assert.equal(petroleo.parts.capacete.variant, 'mascara');
+  assert.equal(petroleo.parts.capacete.variant, 'capuzAberto');
   const roxa = CL.resolveDesign(estadoArquetipo('ninja', 'sombraRoxa'));
   assert.equal(roxa.parts.acessorio.variant, 'cachecol');
   assert.equal(roxa.colors.accent, '#a855f7');
@@ -185,6 +187,86 @@ test('sacerdote: auréola e asas de luz com toggles independentes', () => {
   const manto = CL.resolveDesign(estadoArquetipo('sagrado', 'mantoBranco'));
   assert.equal(manto.parts.peitoral.variant, 'mantoBranco');
   assert.equal(manto.parts.capacete.variant, 'capuz');
+});
+
+test('diretrizes por classe: mistura é rejeitada com motivo', () => {
+  const proibidas = [
+    ['samurai', 'capacete', 'capuz'], ['samurai', 'nucleo', 'reator'],
+    ['ninja', 'capacete', 'kabuto'], ['ninja', 'bracos', 'sode'],
+    ['ciborgue', 'visor', 'barba'], ['ciborgue', 'bracos', 'mangas'],
+    ['darkMedieval', 'capacete', 'viseira'], ['darkMedieval', 'peitoral', 'manto'],
+    ['sagrado', 'bracos', 'manoplas'], ['sagrado', 'acessorio', 'katanaCostas'],
+    ['arcanoAlmas', 'nucleo', 'reator'], ['arcanoAlmas', 'capacete', 'kabuto']
+  ];
+  for (const [line, part, variant] of proibidas) {
+    const resultado = CL.validateVariantForClass(line, part, variant);
+    assert.equal(resultado.ok, false, [line, part, variant].join('/'));
+    assert.match(resultado.motivo, /proibida|não pertence|arma\/item/);
+  }
+  const permitidas = [
+    ['samurai', 'peitoral', 'lamelas'], ['ninja', 'peitoral', 'lamelasLeves'],
+    ['ninja', 'capacete', 'capuzAberto'], ['ciborgue', 'nucleo', 'reator'],
+    ['darkMedieval', 'visor', 'barba'], ['sagrado', 'peitoral', 'tunicaEstola'],
+    ['arcanoAlmas', 'capacete', 'capuzAberto']
+  ];
+  for (const [line, part, variant] of permitidas) {
+    assert.equal(CL.validateVariantForClass(line, part, variant).ok, true,
+      [line, part, variant].join('/'));
+  }
+  // Todos os arquétipos padrão respeitam a diretriz da própria classe.
+  for (const line of ST.CHARACTERS) {
+    for (const a of CL.archetypesForLine(line)) {
+      for (const parte of Object.keys(CL.PARTS)) {
+        assert.equal(
+          CL.validateVariantForClass(line, parte, a.variants[parte]).ok, true,
+          [line, a.id, parte].join('/'));
+      }
+    }
+  }
+  // Registrar variação nova: dentro da diretriz entra, mistura é rejeitada.
+  CL.registerVariant('capacete', 'capuzAbertoBordadoTeste', {
+    label: 'Capuz aberto bordado (teste)', lines: ['ninja'],
+    substyles: ['recon'], faceMode: 'aberto' });
+  assert.equal(CL.faceMode('capacete', 'capuzAbertoBordadoTeste'), 'aberto');
+  assert.throws(() => CL.registerVariant('capacete', 'capuz', {
+    label: 'Capuz no samurai', lines: ['samurai'], substyles: ['ronin'],
+    faceMode: 'sombrio' }), /proibida/);
+  assert.throws(() => CL.registerVariant('visor', 'semFaceModeTeste', {
+    label: 'Sem faceMode', lines: ['ninja'], substyles: ['recon'] }), /faceMode/);
+  const doc = fs.readFileSync(path.join(raiz, 'docs/DIRETRIZES-CLASSES.md'), 'utf8');
+  for (const trecho of ['faceMode', 'Capuz aberto mostra os olhos', 'lamelas pequenas',
+      'auréola de anjo e asas', 'registerVariant']) {
+    assert.ok(doc.includes(trecho), trecho);
+  }
+});
+
+test('faceMode declarado e capuz aberto mostra os olhos', () => {
+  for (const part of ['capacete', 'visor']) {
+    for (const variant of Object.keys(CL.PART_VARIANTS[part])) {
+      assert.ok(['aberto', 'máscara', 'sombrio', 'visor']
+        .includes(CL.faceMode(part, variant)), part + '/' + variant);
+    }
+  }
+  assert.equal(CL.faceMode('capacete', 'capuzAberto'), 'aberto');
+  assert.equal(CL.faceMode('capacete', 'capuz'), 'sombrio');
+  assert.equal(CL.faceMode('visor', 'capuzSombra'), 'sombrio');
+  assert.equal(CL.faceMode('capacete', 'viseira'), 'visor');
+  assert.equal(CL.faceMode('visor', 'menpoDourado'), 'máscara');
+  // Clássico: área dos olhos transparente sobre a skin, olhos visíveis.
+  const design = CL.resolveDesign(estadoArquetipo('ninja', 'furtivoPetroleo'));
+  assert.equal(design.parts.capacete.variant, 'capuzAberto');
+  assert.equal(design.parts.peitoral.variant, 'lamelasLeves');
+  const base = C.generateArmor({ preset: 'asj', style: design.style,
+    seed: 'teste-capuz-aberto', primary: design.colors.primary,
+    secondary: design.colors.secondary, accent: design.colors.accent,
+    visual: { theme: design.theme, outline: 18, cleanliness: 85 } });
+  const pintado = CL.paintClassLayers(base, design);
+  const face = C.facesFor('head').find(f => f.face === 'front');
+  const alpha = (x, y) => pintado.layer1[((face.y + y) * 64 + face.x + x) * 4 + 3];
+  assert.equal(alpha(3, 2), 0); // transparente sobre a skin
+  assert.equal(alpha(4, 4), 0);
+  assert.equal(alpha(2, 3), 255); // olho desenhado/visível
+  assert.equal(alpha(0, 3), 255); // moldura do capuz
 });
 
 test('interface: seletor de arquétipos, variedade e cobertura', () => {

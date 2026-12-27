@@ -51,6 +51,11 @@
     tornSkirts: 'Saias rasgadas de casca'
   });
 
+  // Cada preset volumétrico tem dono: a biblioteca da sua classe.
+  const PRESET_OWNERS = Object.freeze({
+    simbionteParasita: 'simbionte', evangelineMeka: 'evangeline',
+    titan: 'ciborgue', recon: 'ciborgue', paladinTech: 'ciborgue'
+  });
   const ADVANCED_PRESETS = Object.freeze({
     simbionteParasita: {
       label: '★ Simbionte Parasita — Alma do Warden',
@@ -62,7 +67,7 @@
       effects: { theme: 'magico', pulseSpeed: 1, pulseIntensity: 1, auraIntensity: 0.85, soulIntensity: 0.9 }
     },
     evangelineMeka: {
-      label: 'Evangeline Meka · ASJ NET',
+      label: 'Evangeline ASJ NET (tecnológica)',
       primary: '#1e40af', secondary: '#0f172a', accent: '#22d3ee',
       style: 'runas', thickness: 1.25,
       modules: ['pauldrons', 'jetpack', 'core', 'visor', 'gauntlets', 'kneePads', 'waistSkirts', 'reinforcedBoots']
@@ -101,6 +106,21 @@
     const out = {};
     for (const key of Object.keys(MODULES)) out[key] = source.includes(key);
     return out;
+  }
+
+  // Relevo permitido para uma classe = formas ligadas pelos itens da
+  // biblioteca dela. Qualquer outro módulo é estrangeiro e cai fora.
+  function reliefAllowedForLine(line) {
+    return new Set(CL.libraryForLine(line)
+      .map(item => item.relief).filter(Boolean));
+  }
+  function filterModulesForLine(line, modules) {
+    const allowed = reliefAllowedForLine(line);
+    const source = Array.isArray(modules) ? modules : [];
+    return {
+      kept: source.filter(key => allowed.has(key)),
+      rejected: source.filter(key => !allowed.has(key))
+    };
   }
 
   function noise(seed, x, y, salt) {
@@ -167,7 +187,10 @@
     const opts = options || {};
     const preset = ADVANCED_PRESETS[opts.preset] || ADVANCED_PRESETS.evangelineMeka;
     const thickness = clampThickness(opts.thickness == null ? preset.thickness : opts.thickness);
-    const modules = normalizeModules(opts.modules, preset);
+    const modules = normalizeModules(
+      opts.line ? filterModulesForLine(opts.line,
+        Array.isArray(opts.modules) ? opts.modules : preset.modules).kept
+        : opts.modules, preset);
     const seed = opts.seed == null || opts.seed === '' ? 'vexanium-meka-1' : String(opts.seed);
     const rng = C.rngFromSeed(seed + ':advanced');
     const jitter = () => Math.round((rng() - 0.5) * 2) / 2; // -0,5 / 0 / +0,5 determinístico
@@ -603,11 +626,24 @@
     const secondary = opts.secondary || preset.secondary;
     const accent = opts.accent || preset.accent;
     const style = C.STYLES[opts.style] ? opts.style : preset.style;
-    const built = buildCuboids(Object.assign({}, opts, { preset: presetKey }));
     // Classe/arquétipo + capa + variantes por parte (design original).
     const classDesign = opts.classDesign ||
       (opts.classState ? CL.resolveDesign(opts.classState,
         { primary, secondary, accent }) : null);
+    // Dependências por classe: com personagem ativo, o relevo vem SÓ
+    // da biblioteca dele. Módulos globais/preset estrangeiros pedidos
+    // na chamada são rejeitados e relatados, nunca aplicados.
+    const ownerLine = classDesign ? classDesign.line
+      : (opts.line || PRESET_OWNERS[presetKey]);
+    const requested = Array.isArray(opts.modules) ? opts.modules
+      : (classDesign ? classDesign.modules : preset.modules);
+    const filtered = classDesign
+      ? { kept: classDesign.modules.slice(),
+          rejected: requested.filter(key => !classDesign.modules.includes(key)) }
+      : filterModulesForLine(ownerLine, requested);
+    const built = buildCuboids(Object.assign({}, opts, {
+      preset: presetKey, line: ownerLine, modules: filtered.kept
+    }));
     if (classDesign) {
       built.cuboids.push(...CL.buildClassCuboids(classDesign, built.thickness));
     }
@@ -626,6 +662,9 @@
       preset: presetKey,
       thickness: built.thickness,
       modules: Object.keys(MODULES).filter(key => built.modules[key]),
+      bibliotecaClasse: classDesign ? classDesign.library : undefined,
+      bibliotecaSelecionada: classDesign ? classDesign.librarySelected : undefined,
+      modulosRejeitados: filtered.rejected,
       colors: { primary, secondary, accent },
       style,
       seed: built.seed,
@@ -671,6 +710,8 @@
       effects,
       visual,
       classDesign,
+      libraryOwner: ownerLine,
+      rejectedModules: filtered.rejected,
       recipe
     };
   }
@@ -828,25 +869,35 @@
           const maxX = Math.min(width - 1, Math.ceil(Math.max(a[0], b[0], c[0])));
           const minY = Math.max(0, Math.floor(Math.min(a[1], b[1], c[1])));
           const maxY = Math.min(height - 1, Math.ceil(Math.max(a[1], b[1], c[1])));
+          const invArea = 1 / area;
+          const e0x = (b[1] - c[1]) * invArea, e1x = (c[1] - a[1]) * invArea;
+          const atlas = opts.atlas || design.atlas;
+          const rect = rects[face];
+          const sA = st[tri[0]][0], sB = st[tri[1]][0], sC = st[tri[2]][0];
+          const tA = st[tri[0]][1], tB = st[tri[1]][1], tC = st[tri[2]][1];
           for (let py = minY; py <= maxY; py++) {
-            for (let px = minX; px <= maxX; px++) {
-              const x = px + 0.5, y = py + 0.5;
-              const w0 = ((b[0] - x) * (c[1] - y) - (b[1] - y) * (c[0] - x)) / area;
-              const w1 = ((c[0] - x) * (a[1] - y) - (c[1] - y) * (a[0] - x)) / area;
+            const y = py + 0.5;
+            let w0 = ((b[0] - (minX + 0.5)) * (c[1] - y) - (b[1] - y) * (c[0] - (minX + 0.5))) * invArea;
+            let w1 = ((c[0] - (minX + 0.5)) * (a[1] - y) - (c[1] - y) * (a[0] - (minX + 0.5))) * invArea;
+            for (let px = minX; px <= maxX; px++, w0 += e0x, w1 += e1x) {
               const w2 = 1 - w0 - w1;
               if (w0 < -0.001 || w1 < -0.001 || w2 < -0.001) continue;
-              const z = w0 * a[2] + w1 * b[2] + w2 * c[2];
               const idx = py * width + px;
+              const z = w0 * a[2] + w1 * b[2] + w2 * c[2];
               if (z <= depth[idx]) continue;
-              const s = w0 * st[tri[0]][0] + w1 * st[tri[1]][0] + w2 * st[tri[2]][0];
-              const t = w0 * st[tri[0]][1] + w1 * st[tri[1]][1] + w2 * st[tri[2]][1];
-              const [r, g, bl, alpha] = sampleAtlas(opts.atlas || design.atlas, rects[face], s, t);
+              const sv = w0 * sA + w1 * sB + w2 * sC;
+              const tv = w0 * tA + w1 * tB + w2 * tC;
+              const tx = rect.x + Math.min(rect.w - 1, Math.max(0, Math.floor(sv * rect.w)));
+              const ty = rect.y + Math.min(rect.h - 1, Math.max(0, Math.floor(tv * rect.h)));
+              const i = (ty * atlas.width + tx) * 4;
+              const alpha = atlas.data[i + 3];
               if (alpha < 128) continue;
               depth[idx] = z;
-              data[idx * 4] = Math.min(255, r * factor);
-              data[idx * 4 + 1] = Math.min(255, g * factor);
-              data[idx * 4 + 2] = Math.min(255, bl * factor);
-              data[idx * 4 + 3] = 255;
+              const o = idx * 4;
+              data[o] = Math.min(255, atlas.data[i] * factor);
+              data[o + 1] = Math.min(255, atlas.data[i + 1] * factor);
+              data[o + 2] = Math.min(255, atlas.data[i + 2] * factor);
+              data[o + 3] = 255;
             }
           }
         }
@@ -1073,6 +1124,7 @@
   const api = {
     ATLAS_SIZE, MODULES, ADVANCED_PRESETS,
     clampThickness, normalizeModules, normalizeEffects, cuboidBounds, uvFootprint, faceRects,
+    PRESET_OWNERS, reliefAllowedForLine, filterModulesForLine,
     packAtlas, buildCuboids, paintAtlas, designBounds, generateAdvancedArmor,
     faceVertices, renderAdvanced, generateVanillaSimulation,
     exportBlockbench, exportBedrockGeometry, exportGeckoLibGeometry

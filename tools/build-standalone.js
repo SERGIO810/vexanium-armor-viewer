@@ -18,7 +18,7 @@ function main() {
     '<link rel="stylesheet" href="styles.css">',
     () => '<style>\n' + ler('styles.css') + '\n</style>');
   for (const script of ['src/armor-core.js', 'src/minecraft-scale.js', 'src/reference-models.js', 'src/model3d.js', 'src/studio.js',
-  'src/clean-effects.js', 'src/classes-cape.js', 'src/advanced-armor.js', 'src/symbiont-armor.js', 'src/render-modes.js', 'src/freehand.js', 'src/app.js']) {
+  'src/clean-effects.js', 'src/classes-cape.js', 'src/advanced-armor.js', 'src/symbiont-armor.js', 'src/render-modes.js', 'src/design-system.js', 'src/freehand.js', 'src/app.js']) {
     html = html.replace(
       '<script src="' + script + '"></script>',
       () => '<script>\n' + seguro(ler(script)) + '\n</script>');

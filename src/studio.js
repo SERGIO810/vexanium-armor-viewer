@@ -26,12 +26,14 @@
     { id: 'itens', label: 'Itens', icon: '⚔',
       description: 'Espada, cajado e vitrine na mesma linguagem.' },
     { id: 'exportar', label: 'Exportar', icon: '⇩',
-      description: 'Arquivos agrupados por destino.' }
+      description: 'Arquivos agrupados por destino.' },
+    { id: 'melhorias', label: 'Erros e melhorias', icon: '⚠',
+      description: 'Erros classificados, backlog e arquitetura em camadas.' }
   ]);
 
   const LINES = Object.freeze({
     meka: {
-      label: 'MEKA', classId: 'ciborgue', effect: 'tecnologico',
+      label: 'Robô', classId: 'ciborgue', effect: 'tecnologico',
       description: 'Armadura modular de placas, núcleo e energia limpa.',
       tags: ['modular', 'placas', 'energia'],
       palette: ['#475569', '#111827', '#38bdf8'],
@@ -39,20 +41,20 @@
     },
     samurai: {
       label: 'Samurai', classId: 'samurai', effect: 'nenhum',
-      description: 'Lamelas vermelhas/pretas, sode, kusazuri, kabuto, menpo/oni e katana. 3 arquétipos das referências.',
-      tags: ['samurai', 'lamelas', 'sode', 'katana'],
+      description: 'Lamelas vermelhas/pretas, sode, kusazuri, kabuto e menpo/oni. Só armadura: katana é item do jogo. 3 arquétipos das referências.',
+      tags: ['samurai', 'lamelas', 'sode', 'kabuto'],
       palette: ['#b91c1c', '#171717', '#f59e0b'],
       effects: ['nenhum', 'flamejante', 'eclipse'],
-      accessories: ['Katana nas costas', 'Kabuto', 'Lamelas'],
+      accessories: ['Kabuto', 'Sode', 'Kusazuri'],
       substyles: ['ronin', 'shogun', 'obsidian']
     },
     darkMedieval: {
       label: 'Bárbaro', classId: 'chefeAbissal', effect: 'eclipse',
       description: 'Barbudo de peito nu e correias, fera de pele clara e mercenário de couro. 3 arquétipos das referências.',
-      tags: ['bárbaro', 'barba', 'couro', 'machado'],
+      tags: ['bárbaro', 'barba', 'couro', 'correias'],
       palette: ['#78350f', '#292524', '#f59e0b'],
       effects: ['flamejante','eclipse','alma','nenhum'],
-      accessories: ['Machado nas costas','Pele no ombro','Chifres'],
+      accessories: ['Pele no ombro','Ombreira única','Correias cruzadas'],
       substyles: ['obsidian', 'tita', 'ceifador']
     },
     sagrado: {
@@ -61,7 +63,7 @@
       tags: ['sacerdote', 'luz', 'manto'],
       palette: ['#e5e7eb', '#475569', '#facc15'],
       effects: ['sagrado','alma','nenhum'],
-      accessories: ['Cajado sagrado','Halo','Estandarte'],
+      accessories: ['Auréola','Asas de luz','Estandarte'],
       substyles: ['paladino', 'eclipse', 'soul']
     },
     arcanoAlmas: {
@@ -70,16 +72,16 @@
       tags: ['mago', 'runas', 'tecido'],
       palette: ['#4c1d95', '#1e1b4b', '#a78bfa'],
       effects: ['alma','eclipse','flamejante','sagrado'],
-      accessories: ['Cajado arcano','Chapéu de mago','Runas'],
+      accessories: ['Chapéu de mago','Runas','Capa longa'],
       substyles: ['soul', 'eclipse', 'obsidian']
     },
     ninja: {
       label: 'Ninja', classId: 'ninja', effect: 'nenhum',
-      description: 'Capuz, máscara, cachecol e kunai. 3 arquétipos: petróleo, sombra roxa e vulto negro.',
+      description: 'Capuz, máscara, cachecol e lamelas leves. Só armadura: kunai é item do jogo. 3 arquétipos: petróleo, sombra roxa e vulto negro.',
       tags: ['ninja', 'máscara', 'furtivo'],
       palette: ['#164e63', '#0b1220', '#a855f7'],
       effects: ['nenhum','eclipse','flamejante'],
-      accessories: ['Kunai/shuriken','Cachecol','Máscara'],
+      accessories: ['Cachecol','Máscara','Lamelas leves'],
       substyles: ['recon', 'eclipse', 'obsidian']
     },
     morte: {
@@ -197,14 +199,14 @@
       }
     },
     ronin: {
-      label: 'Ronin', description: 'Leve e errante: katana, faixa e lamelas enxutas.',
+      label: 'Ronin', description: 'Leve e errante: kabuto, menpo e lamelas enxutas.',
       thicknessDelta: -0.15, creativityBonus: 8,
       favored: {
         capacete: ['kabuto', 'faixaCabeca'], visor: ['olhosSeparados', 'mascaraFenda'],
         peitoral: ['lamelas', 'couraca'], bracos: ['bracadeiras', 'ombreiras'],
         calca: ['calca', 'faixas'], botas: ['botasLeves', 'botas'],
         capa: ['capaEstreita', 'capaLonga'], nucleo: ['runa', 'cristal'],
-        acessorio: ['katanaCostas', 'corrente']
+        acessorio: ['estandarte', 'corrente']
       }
     },
     shogun: {
@@ -215,7 +217,7 @@
         peitoral: ['lamelas', 'placas'], bracos: ['ombreiras', 'manoplas'],
         calca: ['perneiras', 'calca'], botas: ['botas', 'botasPesadas'],
         capa: ['capaLonga', 'capaEstandarte'], nucleo: ['cristal', 'chama'],
-        acessorio: ['katanaCostas', 'estandarte']
+        acessorio: ['estandarte', 'corrente']
       }
     },
     livre: {
@@ -394,7 +396,7 @@
   // Vista central: os dois modelos sempre comparáveis, mesma câmera/escala.
   const VIEW_MODES = Object.freeze({
     classico: { label: 'Clássico 64×32', showsClassic: true, showsVolumetric: false },
-    volumetrico: { label: 'Volumétrico / Robótico (Meka)', showsClassic: false, showsVolumetric: true },
+    volumetrico: { label: 'Volumétrico da classe ativa', showsClassic: false, showsVolumetric: true },
     ladoALado: { label: 'Lado a lado', showsClassic: true, showsVolumetric: true }
   });
   function normalizeViewMode(mode) {

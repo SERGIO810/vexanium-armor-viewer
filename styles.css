@@ -595,3 +595,9 @@ body[data-area="mao-livre"] .modelo-figura canvas { max-width: 260px; }
   border: 1px solid var(--borda, #2b4a73); border-radius: 10px; padding: 0.6rem 0.8rem; margin: 0.6rem 0; }
 .extras-sacerdote[hidden] { display: none; }
 .extras-sacerdote label { display: inline-flex; gap: 0.35rem; align-items: center; }
+
+.lista-qualidade { display: grid; gap: .55rem; margin-top: .7rem; }
+.lista-qualidade[hidden] { display: none; }
+.item-qualidade h3 { margin: 0 0 .3rem; font-size: .98rem; }
+.selo-status { color: var(--ciano, #22d3ee); font-size: .78rem; }
+@media (max-width: 760px) { .item-qualidade { padding: .6rem; } }

@@ -45,12 +45,20 @@ test('espessura altera dimensões reais das placas e dos limites', () => {
 });
 
 test('módulos ligam e desligam cuboides fora do escopo vanilla', () => {
-  const sem = A.generateAdvancedArmor({ modules: [] });
-  const com = A.generateAdvancedArmor({ modules: Object.keys(A.MODULES) });
+  const sem = A.generateAdvancedArmor({ line: 'ciborgue', modules: [] });
+  const robo = ['pauldrons', 'jetpack', 'core', 'antennae', 'visor',
+    'gauntlets', 'kneePads', 'reinforcedBoots', 'backFins'];
+  const com = A.generateAdvancedArmor({ line: 'ciborgue', modules: robo });
   assert.equal(sem.cuboids.some(c => c.module), false);
-  for (const modulo of Object.keys(A.MODULES)) {
+  for (const modulo of robo) {
     assert.ok(com.cuboids.some(c => c.module === modulo), modulo);
   }
+  // Módulo de outra classe é rejeitado, não aplicado.
+  const estrangeiro = A.generateAdvancedArmor({
+    line: 'samurai', modules: ['visor', 'antennae', 'core', 'jetpack'] });
+  assert.deepEqual(estrangeiro.rejectedModules,
+    ['visor', 'antennae', 'core', 'jetpack']);
+  assert.equal(estrangeiro.cuboids.some(c => c.module), false);
   assert.ok(com.cuboids.length > sem.cuboids.length + 30);
   assert.ok(com.bounds.min[2] < -8, 'jetpack precisa sair para trás da silhueta');
   assert.ok(com.bounds.max[1] > 36, 'antenas precisam sair acima da cabeça');

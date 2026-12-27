@@ -20,12 +20,12 @@ test('elenco principal + extras, cada um com acessórios coerentes', () => {
     ['Samurai', 'Ninja', 'Robô', 'Bárbaro', 'Sacerdote', 'Mago',
      'Evangeline / ASJ', 'Simbionte']);
   const esperado = {
-    samurai: ['Katana nas costas', 'Kabuto'],
-    ninja: ['Kunai/shuriken', 'Cachecol', 'Máscara'],
+    samurai: ['Kabuto', 'Sode'],
+    ninja: ['Cachecol', 'Máscara', 'Lamelas leves'],
     ciborgue: ['Mochila jetpack', 'Antenas', 'Núcleo'],
-    darkMedieval: ['Machado nas costas', 'Pele no ombro', 'Chifres'],
-    sagrado: ['Cajado sagrado', 'Halo'],
-    arcanoAlmas: ['Cajado arcano', 'Chapéu de mago', 'Runas']
+    darkMedieval: ['Pele no ombro', 'Ombreira única', 'Correias cruzadas'],
+    sagrado: ['Auréola', 'Asas de luz'],
+    arcanoAlmas: ['Chapéu de mago', 'Runas', 'Capa longa']
   };
   for (const [line, acessorios] of Object.entries(esperado)) {
     const card = ST.characterCard(line);
@@ -39,12 +39,12 @@ test('elenco principal + extras, cada um com acessórios coerentes', () => {
 
 test('selecionar abre o modelo padrão próprio de cada personagem', () => {
   const padrao = {
-    samurai: ['kabuto', 'katanaCostas'],
-    ninja: ['mascara', 'kunaiShuriken'],
+    samurai: ['kabuto', 'estandarte'],
+    ninja: ['capuzAberto', 'cachecol'],
     ciborgue: ['viseira', 'mochilaJetpack'],
-    darkMedieval: ['cabeloLongo', 'machadoCostas'],
-    sagrado: ['cabeloGrisalho', 'cajadoSagrado'],
-    arcanoAlmas: ['capuz', 'cajadoArcano'],
+    darkMedieval: ['cabeloLongo', 'peleOmbro'],
+    sagrado: ['cabeloGrisalho', 'estandarte'],
+    arcanoAlmas: ['capuz', 'cristalOmbro'],
     evangeline: ['viseira', 'sensor'],
     simbionte: ['chifres', 'lanterna']
   };
@@ -62,10 +62,9 @@ test('selecionar abre o modelo padrão próprio de cada personagem', () => {
 
 test('100 rolagens por personagem nunca trazem variante de outro', () => {
   const assinaturas = {
-    katanaCostas: 'samurai', kunaiShuriken: 'ninja', cachecol: 'ninja',
-    mochilaJetpack: 'ciborgue', machadoCostas: 'darkMedieval',
-    peleOmbro: 'darkMedieval', cajadoSagrado: 'sagrado',
-    cajadoArcano: 'arcanoAlmas', kabuto: 'samurai', chapeuMago: 'arcanoAlmas'
+    cachecol: 'ninja', mochilaJetpack: 'ciborgue',
+    peleOmbro: 'darkMedieval', cordaoDourado: 'samurai',
+    kabuto: 'samurai', chapeuMago: 'arcanoAlmas'
   };
   for (const line of ST.CHARACTERS) {
     // Mesmo pedindo mistura: Livre, secundário e efeito de fora são ignorados.
@@ -130,7 +129,7 @@ test('todo subestilo/efeito do personagem tem repertório só dele; setas obedec
   const ninja = estadoPersonagem('ninja');
   assert.equal(CL.setVariant(ninja, 'acessorio', 'katanaCostas').changed, false);
   assert.equal(CL.setVariant(ninja, 'acessorio', 'cajadoSagrado').changed, false);
-  assert.equal(CL.setVariant(ninja, 'acessorio', 'cachecol').changed, true);
+  assert.equal(CL.setVariant(ninja, 'acessorio', 'frasco').changed, true);
   // Efeito fora do escopo volta ao padrão do personagem.
   assert.equal(ST.normalizeTaxonomy({ line: 'ninja', effect: 'sagrado' }).effect, 'nenhum');
   assert.equal(ST.normalizeTaxonomy({ line: 'ciborgue', effect: 'alma' }).effect, 'tecnologico');
@@ -148,9 +147,9 @@ test('fluxo escolha → personalizar → voltar, slots e conjuntos nomeados', ()
   // Trocar de personagem preserva o salvo de cada um.
   let slots = ST.createCharacterSlots();
   slots = ST.storeCharacterSlot(slots, 'ninja', { acessorio: 'cachecol' });
-  slots = ST.storeCharacterSlot(slots, 'samurai', { acessorio: 'katanaCostas' });
+  slots = ST.storeCharacterSlot(slots, 'samurai', { acessorio: 'estandarte' });
   assert.equal(ST.readCharacterSlot(slots, 'ninja').acessorio, 'cachecol');
-  assert.equal(ST.readCharacterSlot(slots, 'samurai').acessorio, 'katanaCostas');
+  assert.equal(ST.readCharacterSlot(slots, 'samurai').acessorio, 'estandarte');
   let sets = ST.saveNamedSet({}, 'Ninja furtivo', { line: 'ninja' });
   assert.equal(sets['Ninja furtivo'].line, 'ninja');
   sets = ST.removeNamedSet(sets, 'Ninja furtivo');

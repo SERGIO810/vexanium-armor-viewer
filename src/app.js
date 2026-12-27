@@ -58,6 +58,7 @@
     conjuntosSalvos: {}
   };
 
+  preencherSelects();
   const editor = $('editor');
   const ectx = editor.getContext('2d');
   ectx.imageSmoothingEnabled = false;
@@ -72,8 +73,8 @@
       .map(([k, label]) => `<option value="${k}">${label}</option>`).join('');
     $('preset-avancado').innerHTML = Object.entries(A.ADVANCED_PRESETS)
       .map(([k, p]) => `<option value="${k}">${p.label}</option>`).join('');
-    $('modulos-avancados').innerHTML = Object.entries(A.MODULES)
-      .map(([k, label]) => `<label><input type="checkbox" data-modulo="${k}"> ${label}</label>`).join('');
+    // Biblioteca de dependências: preenchida por classe em
+    // atualizarBibliotecaUI() — nunca a lista global de módulos.
     $('classe').innerHTML = ST.CHARACTERS.map(line => {
       const k = ST.LINES[line].classId;
       return `<option value="${k}">${CL.CLASSES[k].label}</option>`;
@@ -84,17 +85,15 @@
       .map(k => `<button type="button" data-line="${k}" aria-pressed="false">${ST.LINES[k].label}</button>`).join('');
     $('efeito-taxonomia').innerHTML = Object.entries(ST.EFFECTS)
       .map(([k, def]) => `<button type="button" data-effect-tax="${k}" aria-pressed="false">${def.label}</button>`).join('');
-    $('linha-secundaria').innerHTML = '<option value="">Nenhum (escopo fechado)</option>';
     $('parte-guiada').innerHTML = Object.entries(CL.PARTS)
       .map(([k, label]) => `<option value="${k}">${label}</option>`).join('');
     $('parte-guiada').value = 'visor';
-    const temasParte = '<option value="geral">Só este personagem</option>';
     $('personagens-grade').innerHTML = ST.CHARACTERS.map(line => {
       const card = ST.characterCard(line);
       return `<button type="button" class="personagem-carta" role="option"
         data-personagem="${line}" aria-selected="false"
         aria-label="Escolher personagem ${card.label}">
-        <canvas width="180" height="250" data-personagem-canvas="${line}"
+        <canvas width="144" height="200" data-personagem-canvas="${line}"
           aria-hidden="true"></canvas>
         <strong>${card.label}</strong>
         <span class="personagem-tags">${card.tags.join(' · ')}</span>
@@ -116,9 +115,7 @@
         <span class="origem-variante" data-origem="${k}"></span>
         <div class="miniaturas" data-miniaturas="${k}"
           aria-label="Miniaturas das variantes de ${label} dentro do tema"></div>
-        <label>Tema desta parte
-          <select data-tema-parte="${k}">${temasParte}</select>
-        </label>
+        <span class="nota">Tema: só este personagem (escopo fechado)</span>
         <span class="acoes-parte">
           <button type="button" data-rolar="${k}">🎲 Rolar</button>
           <label><input type="checkbox" data-trava="${k}"> Travar</label>
@@ -326,7 +323,9 @@
     canvas.getContext('2d').putImageData(
       new ImageData(render.data, render.width, render.height), 0, 0);
     $('legenda-volumetrico-centro').textContent =
-      'Volumétrico / Robótico (Meka) · ' + SC.formatSize(estado.avancado.bounds.size) +
+      'Volumétrico do ' + (estado.avancado.classDesign
+        ? estado.avancado.classDesign.lineLabel : 'personagem') +
+      ' · ' + SC.formatSize(estado.avancado.bounds.size) +
       ' · ' + estado.avancado.recipe.modules.length + ' módulos · mesma escala do clássico';
   }
   function definirVistaModelo(modo) {
@@ -341,14 +340,53 @@
     desenharModelo();
   }
   function desenharModelo() {
+    // Só redesenha o que está visível: comparação e avançado vivem em
+    // áreas ocultas e custavam vários renders por clique.
     renderizarEm($('modelo-3d'), estado.layer1, estado.layer2);
     renderVolumetricoCentro();
-    desenharComparacao();
-    desenharAvancado();
+    if (estado.menu.activeArea === 'comparar') desenharComparacao();
+    if (['partes', 'efeitos', 'itens'].includes(estado.menu.activeArea)) {
+      desenharAvancado();
+    }
   }
 
   function modulosSelecionados() {
-    return [...document.querySelectorAll('[data-modulo]:checked')].map(input => input.dataset.modulo);
+    // Relevo ativo = só o que a biblioteca da classe selecionou.
+    return designClasseAtual().modules.slice();
+  }
+  const EMBLEMAS_CLASSE = {
+    samurai: ['lua', 'chama', 'nenhum'], ninja: ['lua', 'nenhum'],
+    ciborgue: ['engrenagem', 'nenhum'], meka: ['engrenagem', 'nenhum'],
+    darkMedieval: ['chama', 'olho', 'nenhum'],
+    sagrado: ['chama', 'nenhum'], arcanoAlmas: ['runa', 'lua', 'nenhum'],
+    evangeline: ['sinal', 'nenhum'], simbionte: ['olho', 'nenhum'],
+    morte: ['lua', 'olho', 'nenhum']
+  };
+  // Ícones de seleção = biblioteca da classe ativa, e só dela.
+  // Trocar de classe troca a biblioteca inteira (capa incluída).
+  function atualizarBibliotecaUI() {
+    const design = designClasseAtual();
+    const caixa = $('modulos-avancados');
+    if (!caixa) return;
+    $('biblioteca-titulo').textContent =
+      'Biblioteca do ' + design.lineLabel + ' — dependências da classe';
+    caixa.innerHTML = design.library.map(item =>
+      `<label><input type="checkbox" data-biblioteca="${item.id}"` +
+      (item.selected ? ' checked' : '') +
+      `> <span aria-hidden="true">${item.icon}</span> ${item.label}</label>`).join('');
+    $('biblioteca-nota').textContent =
+      'Só dependências do ' + design.lineLabel + ': nenhum ícone de outra ' +
+      'classe aparece aqui, e rolar sorteia só dentro desta biblioteca.';
+    const capaItem = design.library.find(item => item.kind === 'capa');
+    $('capa-titulo').textContent = capaItem
+      ? capaItem.label + ' (biblioteca do ' + design.lineLabel + ')'
+      : 'Capa do ' + design.lineLabel;
+    const emblemas = EMBLEMAS_CLASSE[design.line] || ['nenhum'];
+    const atual = $('capa-emblema').value;
+    $('capa-emblema').innerHTML = emblemas
+      .map(k => `<option value="${k}">${CL.EMBLEMS[k]}</option>`).join('');
+    $('capa-emblema').value = emblemas.includes(atual)
+      ? atual : emblemas[0];
   }
 
   function visualAtual() {
@@ -412,7 +450,7 @@
       novo.parts[parte].recent = anterior.parts[parte].recent || [];
       novo.parts[parte].seed = base + ':' + parte + ':' + novo.parts[parte].counter;
     }
-    estado.classeState = novo;
+    estado.classeState = CL.normalizeState(novo);
   }
   function sincronizarCapaUI() {
     const capa = estado.classeState.cape;
@@ -462,9 +500,6 @@
     $('efeito-descricao').textContent = ST.EFFECTS[taxonomy.effect].description;
     $('criatividade').value = taxonomy.creativity;
     $('criatividade-valor').textContent = taxonomy.creativity + '%';
-    $('linha-secundaria').value = taxonomy.secondaryLine || '';
-    $('peso-secundario').value = taxonomy.secondaryWeight;
-    $('peso-secundario-valor').textContent = taxonomy.secondaryWeight + '%';
     const parte = $('parte-guiada').value || 'visor';
     const parteAtual = designClasseAtual().parts[parte];
     $('parte-guiada-atual').textContent = CL.PARTS[parte] + ' atual: “' +
@@ -546,8 +581,6 @@
       if (semente) semente.textContent = 'semente: ' + design.parts[parte].seed;
       if (trava) trava.checked = design.parts[parte].locked;
       if (botao) botao.disabled = design.parts[parte].locked;
-      const tema = document.querySelector(`[data-tema-parte="${parte}"]`);
-      if (tema) tema.value = design.parts[parte].theme || 'geral';
     }
     atualizarArquetiposUI(design);
     atualizarClasseUI();
@@ -568,10 +601,8 @@
     $('estilo').value = def.style;
     $('tema-efeito').value = ST.EFFECTS[taxonomy.effect].theme;
     $('espessura').value = designClasseAtual().thickness;
-    document.querySelectorAll('[data-modulo]').forEach(input => {
-      input.checked = def.modules.includes(input.dataset.modulo);
-    });
     sincronizarCapaUI();
+    atualizarBibliotecaUI();
     atualizarPartesUI();
   }
   function rolarParteUI(parte) {
@@ -674,7 +705,13 @@
   function escolherVarianteUI(parte, variante) {
     estado.categoriaAtual = parte;
     const resultado = CL.setVariant(estado.classeState, parte, variante);
-    if (!resultado.changed) { atualizarPartesUI(); return; }
+    if (!resultado.changed) {
+      atualizarPartesUI();
+      $('rolagem-status').textContent = resultado.toLabel
+        ? CL.PARTS[parte] + ': “' + resultado.toLabel + '” já está selecionada.'
+        : CL.PARTS[parte] + ' está travada ou a variante não é deste personagem.';
+      return;
+    }
     estado.classeState = resultado.state;
     gerar();
     $('rolagem-status').textContent = CL.PARTS[parte] + ': “' +
@@ -691,6 +728,7 @@
       cores: { primaria: $('cor-primaria').value,
         secundaria: $('cor-secundaria').value, acento: $('cor-acento').value },
       espessura: $('espessura').value, modulos: modulosSelecionados(),
+      biblioteca: estado.classeState.library.selected.slice(),
       temaEfeito: $('tema-efeito').value,
       contorno: $('contorno').value, limpeza: $('limpeza-visual').value,
       nomeConjunto: $('nome-conjunto').value
@@ -698,7 +736,10 @@
   }
   function restaurarSnapshot(snap) {
     if (!snap) return false;
-    estado.classeState = JSON.parse(JSON.stringify(snap.classeState));
+    // Snapshot antigo/localStorage: arma ou viseira estrangeira
+    // guardada não volta — normaliza antes de aplicar.
+    estado.classeState = CL.normalizeState(
+      JSON.parse(JSON.stringify(snap.classeState)));
     $('preset').value = snap.preset || 'asj';
     $('estilo').value = snap.estilo || $('estilo').value;
     $('preset-avancado').value = snap.presetAvancado || 'evangelineMeka';
@@ -710,10 +751,11 @@
       $('cor-pincel').value = snap.cores.acento;
     }
     if (snap.espessura) $('espessura').value = snap.espessura;
-    if (Array.isArray(snap.modulos)) {
-      document.querySelectorAll('[data-modulo]').forEach(input => {
-        input.checked = snap.modulos.includes(input.dataset.modulo);
-      });
+    if (Array.isArray(snap.biblioteca)) {
+      // Snapshot antigo/estrangeiro: só itens da biblioteca atual entram.
+      const norm = CL.normalizeLibrary(estado.classeState.taxonomy.line,
+        snap.biblioteca);
+      estado.classeState.library.selected = norm.selected;
     }
     if (snap.temaEfeito) $('tema-efeito').value = snap.temaEfeito;
     if (snap.contorno != null) $('contorno').value = snap.contorno;
@@ -721,6 +763,7 @@
     if (snap.nomeConjunto) $('nome-conjunto').value = snap.nomeConjunto;
     $('classe').value = estado.classeState.classId;
     sincronizarCapaUI();
+    atualizarBibliotecaUI();
     atualizarPartesUI();
     gerar({ historico: false });
     return true;
@@ -854,7 +897,7 @@
       `${d.presetLabel}: ${d.cuboids.length} cuboides, atlas 256×256, ` +
       `medindo ${SC.formatSize(d.bounds.size)} ` +
       `(armadura clássica/gabarito: ${SC.formatSize(SC.VANILLA_ARMOR.size)}). ` +
-      `Módulos ativos: ${d.recipe.modules.length}. Design ${d.visual.cleanliness}% limpo, contorno ${d.visual.outline}%, efeito ${FX.THEMES[d.visual.theme].label}. Semente “${d.seed}”.` +
+      `Biblioteca do ${d.classDesign ? d.classDesign.lineLabel : ''}: ${d.classDesign ? d.classDesign.librarySelected.length : 0} dependências ativas.  Design ${d.visual.cleanliness}% limpo, contorno ${d.visual.outline}%, efeito ${FX.THEMES[d.visual.theme].label}. Semente “${d.seed}”.` +
       (d.classDesign
         ? ` Classe ${d.classDesign.classLabel} (${d.classDesign.tags.join(', ')}); ` +
           `capa ${d.classDesign.cape.enabled ? 'ativada (' + d.classDesign.parts.capa.label + ')' : 'desativada'}.`
@@ -1216,9 +1259,9 @@
     }[$('preset-avancado').value] || 'tecnologico';
     if ($('preset-avancado').value === 'simbionteParasita') $('preset').value = 'simbionte';
     if ($('preset-avancado').value === 'evangelineMeka') $('preset').value = 'asj';
-    document.querySelectorAll('[data-modulo]').forEach(input => {
-      input.checked = preset.modules.includes(input.dataset.modulo);
-    });
+    // Preset volumétrico não injeta módulo: a biblioteca da classe
+    // ativa continua mandando no relevo.
+    atualizarBibliotecaUI();
     atualizarAvancado();
   }
 
@@ -1259,7 +1302,8 @@
   }
 
   function desenharTudo() {
-    desenharEditor();
+    // Editor 1024×512 só redesenha quando a mão livre está visível.
+    if (estado.menu.activeArea === 'mao-livre') desenharEditor();
     desenharModelo();
     desenharPreview($('preview-frente'), 'front');
     desenharPreview($('preview-costas'), 'back');
@@ -1564,12 +1608,13 @@
     timerGuiado = setTimeout(() => {
       gerar({ historico: false });
       status('Atualizado: ' + motivo + ' — clássico e volumétrico no centro já mostram.');
-    }, 160);
+    }, 60);
   }
   $('preset').addEventListener('change', () => {
     if ($('preset').value === 'simbionte' &&
         estado.classeState.taxonomy.line !== 'simbionte') {
-      $('preset').value = 'asj';
+    
+  $('preset').value = 'asj';
       status('Preset Simbionte é do personagem Simbionte (escopo fechado).');
     }
     aplicarPreset();
@@ -1879,7 +1924,7 @@
   });
   for (const id of ['capa-ativada', 'capa-comprimento', 'capa-largura', 'capa-rasgo',
                     'capa-ondulacao', 'capa-cor-externa', 'capa-cor-interna', 'capa-emblema']) {
-    $(id).addEventListener('input', () => { lerCapaUI(); regenerarGuiado('capa'); });
+    $(id).addEventListener('input', () => { lerCapaUI(); atualizarBibliotecaUI(); regenerarGuiado('capa'); });
     $(id).addEventListener('change', () => { lerCapaUI(); gerar({ historico: false }); });
   }
   document.querySelectorAll('[data-rolar]').forEach(botao => {
@@ -1895,7 +1940,8 @@
   });
   $('btn-rolar-tudo').addEventListener('click', () => {
     const resultado = CL.rollAll(estado.classeState);
-    estado.classeState = resultado.state;
+    estado.classeState = CL.rollLibrary(resultado.state).state;
+    sincronizarCapaUI(); atualizarBibliotecaUI();
     gerar();
     $('rolagem-status').textContent = resultado.rolled.length
       ? 'Roladas: ' + resultado.rolled.map(p => CL.PARTS[p]).join(', ') +
@@ -1914,10 +1960,7 @@
     $('rolagem-status').textContent = 'Última rolagem desfeita: sementes e capa voltaram.';
   });
   $('btn-simbionte').addEventListener('click', () => {
-    $('preset-avancado').value = 'simbionteParasita';
-    aplicarPresetAvancado();
-    $('nome-conjunto').value = 'simbionte_parasita';
-    gerar();
+    selecionarPersonagem('simbionte');
     avancadoStatus('Simbionte Parasita aplicado: maw, costelas, tentáculos, núcleo pulsante, almas e aura negra no preview.');
   });
   for (const id of ['pulso-velocidade', 'pulso-intensidade', 'aura-intensidade', 'almas-intensidade']) {
@@ -1973,13 +2016,37 @@
   });
   $('mostrar-gabarito').addEventListener('change', desenharMedidorEscala);
   $('modulos-avancados').addEventListener('change', e => {
-    atualizarAvancado(); desenharModelo();
-    avancadoStatus('Módulo ' + (A.MODULES[e.target.dataset.modulo] || '') +
+    const id = e.target.dataset.biblioteca;
+    if (!id) return;
+    const resultado = CL.setLibraryItem(estado.classeState, id, e.target.checked);
+    estado.classeState = resultado.state;
+    if (!resultado.changed) {
+      atualizarBibliotecaUI();
+      avancadoStatus('Recusado: ' + resultado.motivo + '.');
+      return;
+    }
+    sincronizarCapaUI();
+    atualizarBibliotecaUI();
+    gerar({ historico: false });
+    avancadoStatus(resultado.item.label +
       (e.target.checked ? ' ligado' : ' desligado') +
-      ' — volumétrico no centro: ' + estado.avancado.cuboids.length + ' cuboides, ' +
-      SC.formatSize(estado.avancado.bounds.size) + '.');
+      ' — biblioteca do ' + designClasseAtual().lineLabel +
+      '; volumétrico no centro: ' + estado.avancado.cuboids.length +
+      ' cuboides, ' + SC.formatSize(estado.avancado.bounds.size) + '.');
+  });
+  $('btn-rolar-biblioteca').addEventListener('click', () => {
+    const resultado = CL.rollLibrary(estado.classeState);
+    estado.classeState = resultado.state;
+    sincronizarCapaUI();
+    atualizarBibliotecaUI();
+    gerar({ historico: false });
+    avancadoStatus('Biblioteca do ' + designClasseAtual().lineLabel +
+      ' rolada: ' + (resultado.labels.join(', ') || 'nenhuma dependência') +
+      '. Só itens desta classe entraram no sorteio.');
   });
   $('btn-variacao-avancada').addEventListener('click', () => {
+    estado.classeState = CL.rollLibrary(estado.classeState).state;
+    sincronizarCapaUI(); atualizarBibliotecaUI();
     $('btn-semente').click();
     avancadoStatus('Nova variação volumétrica gerada com a semente “' + estado.avancado.seed + '”.');
   });
@@ -2342,37 +2409,15 @@
     status('Surpreenda-me: ' + taxonomy.lineLabel + ' → ' + taxonomy.substyleLabel +
       ' → ' + ST.EFFECTS[taxonomy.effect].label + ', criatividade ' + taxonomy.creativity + '%.');
   });
-  for (const id of ['criatividade', 'peso-secundario']) {
-    $(id).addEventListener('input', () => {
-      estado.classeState = CL.setTaxonomy(estado.classeState, {
-        creativity: Number($('criatividade').value),
-        secondaryWeight: Number($('peso-secundario').value),
-        secondaryLine: $('linha-secundaria').value || null
-      });
-      atualizarTaxonomiaUI();
-      regenerarGuiado(id === 'criatividade' ? 'criatividade' : 'peso do tema secundário');
+  $('criatividade').addEventListener('input', () => {
+    estado.classeState = CL.setTaxonomy(estado.classeState, {
+      creativity: Number($('criatividade').value),
+      secondaryWeight: 0, secondaryLine: null
     });
-  }
-  $('linha-secundaria').addEventListener('change', () => {
-    aplicarTaxonomia({
-      secondaryLine: $('linha-secundaria').value || null,
-      secondaryWeight: $('linha-secundaria').value
-        ? Math.max(25, Number($('peso-secundario').value)) : 0
-    }, false);
-  });
-  document.addEventListener('change', e => {
-    const select = e.target.closest('[data-tema-parte]');
-    if (!select) return;
-    estado.classeState = CL.setPartTheme(
-      estado.classeState, select.dataset.temaParte, select.value);
-    atualizarPartesUI();
-    $('rolagem-status').textContent = CL.PARTS[select.dataset.temaParte] +
-      ' agora rola no tema ' +
-      (select.value === 'geral' ? 'geral' : ST.LINES[select.value].label) + '.';
+    atualizarTaxonomiaUI();
+    regenerarGuiado('criatividade');
   });
 
-
-  preencherSelects();
 
   // ---- Fluxo de jogo: eventos ----
   document.querySelectorAll('[data-personagem]').forEach(botao => {
@@ -2416,6 +2461,7 @@
     $(id).addEventListener('change', () => {
       estado.classeState = CL.setExtras(estado.classeState,
         { [chave]: $(id).checked });
+      atualizarBibliotecaUI();
       gerar({ historico: false });
       status((chave === 'halo' ? 'Auréola de anjo ' : 'Asas de luz ') +
         ($(id).checked ? 'adicionada.' : 'removida.'));
@@ -2489,6 +2535,40 @@
       $('conjuntos-status').textContent = 'Conjunto excluído.';
     }
   });
+
+  // Aba Erros e melhorias: dados da camada de design system.
+  (function montarQualidade() {
+    const DS = window.ArmorDesignSystem;
+    if (!DS || !$('lista-erros')) return;
+    const esc = t => String(t).replace(/[&<>"]/g, c =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    $('lista-erros').innerHTML = DS.ERROR_TAXONOMY.map(e =>
+      '<article class="cartao item-qualidade"><h3>' + esc(e.categoria) +
+      ' <span class="selo-status">' + esc(e.status) + '</span></h3><p>' +
+      esc(e.exemplos) + '</p><p class="nota">Verificação: ' +
+      esc(e.verificacao) + '</p></article>').join('');
+    $('lista-backlog').innerHTML = DS.IMPROVEMENT_BACKLOG.map(b =>
+      '<article class="cartao item-qualidade"><h3>' + esc(b.camada) +
+      ' · ' + esc(b.item) + '</h3><p class="nota">Impacto ' + esc(b.impacto) +
+      ' · esforço ' + esc(b.esforco) + ' · status ' + esc(b.status) +
+      '</p></article>').join('');
+    $('lista-camadas').innerHTML = DS.LAYERS.map(l =>
+      '<article class="cartao item-qualidade"><h3>' + esc(l.nome) +
+      '</h3><p class="nota">' + esc(l.arquivos) + '</p><p>' +
+      esc(l.regra) + '</p></article>').join('');
+    const abas = [['aba-erros', 'lista-erros', 'Erros por categoria'],
+      ['aba-backlog', 'lista-backlog', 'Backlog de melhorias'],
+      ['aba-camadas', 'lista-camadas', 'Arquitetura em camadas']];
+    for (const [btn, lista, rotulo] of abas) {
+      $(btn).addEventListener('click', () => {
+        for (const [b2, l2] of abas) {
+          $(b2).setAttribute('aria-pressed', String(b2 === btn));
+          $(l2).hidden = l2 !== lista;
+        }
+        $('melhorias-status').textContent = rotulo + ' exibido.';
+      });
+    }
+  })();
 
   $('preset').value = 'asj';
   $('preset-avancado').value = 'evangelineMeka';

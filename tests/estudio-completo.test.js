@@ -89,7 +89,7 @@ test('auditoria guiada: cada controle muda pixel/cuboide visível', () => {
     contorno: gerarTudo(state, { visual: { outline: 90 } }),
     limpeza: gerarTudo(state, { visual: { cleanliness: 20 } }),
     espessura: gerarTudo(state, { thickness: 2.5 }),
-    modulos: gerarTudo(state, { modules: [] }),
+    modulos: gerarTudo(CL.setLibraryItem(state, 'evangeline:antena-sinal', true).state),
     capaOff: gerarTudo(CL.setCape(state, { enabled: false })),
     capaMuda: gerarTudo(CL.setCape(state,
       { length: 9, width: 8, tear: 0.9, outer: '#dc2626', emblem: 'chama' }))

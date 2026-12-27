@@ -8,11 +8,20 @@ O núcleo é nativo **64×32**: cada pixel da tela é um pixel Minecraft — sem
 
 **Acesse:** https://sergio810.github.io/vexanium-armor-viewer/
 
+## Arquitetura em camadas
+
+Núcleo de formato/escala (gabarito) · domínio de classes · design system
+por classe · render · canvas · UI/abas · exportação. Detalhes em
+`docs/ARQUITETURA.md`; pesquisa de design em
+`docs/PESQUISA-DESIGN-ARMADURAS.md`; erros classificados e backlog na
+aba **Erros e melhorias** do site (`docs/ERROS.md`, `docs/MELHORIAS.md`).
+Tecnologia tipo MekaSuit fica restrita a Robô/Evangeline.
+
 ## O que o estúdio faz
 
 - **Menus laterais em tela única, sem scroll da página** — **esquerda**:
   funções principais sempre visíveis (**Personagem**, **Mão livre**, **Personalizar**,
-  **Efeitos**, **Comparar**, **Itens**, **Exportar**); **centro**: preview do
+  **Efeitos**, **Comparar**, **Itens**, **Exportar**, **Erros e melhorias**); **centro**: preview do
   modelo sempre visível, com Gerar, Rolar tudo, Desfazer e Vanilla × GeckoLib
   encostados nele; **direita**: opções secundárias só da função selecionada
   (único painel que rola internamente). Gerar não exige procurar menu longe.
@@ -23,10 +32,10 @@ O núcleo é nativo **64×32**: cada pixel da tela é um pixel Minecraft — sem
   **Samurai, Ninja, Robô, Bárbaro, Sacerdote, Mago** e os extras
   **Evangeline/ASJ** e **Simbionte**. Selecionar mostra o personagem grande no
   centro; **Personalizar** entra na tela 2. Cada personagem tem **modelo
-  padrão próprio** (Ninja abre máscara + kunai/shuriken nas costas; Samurai
-  kabuto + lamelas + katana; Robô viseira + jetpack; Bárbaro chifres + pele +
-  machado; Sacerdote coroa/halo + cajado sagrado; Mago chapéu + cajado
-  arcano) e **guarda o próprio conjunto**: trocar de personagem e voltar não
+  padrão próprio** (Ninja abre capuz + máscara + cachecol; Samurai
+  kabuto + lamelas + sode; Robô viseira + jetpack; Bárbaro barba + pele +
+  correias; Sacerdote túnica + auréola/asas; Mago capuz + manto)
+  e **guarda o próprio conjunto**: trocar de personagem e voltar não
   perde o que foi personalizado. **Conjuntos nomeados** salvam/carregam no
   navegador (localStorage).
 - **Personalizar com escopo fechado** — categorias por parte como em jogo
@@ -41,8 +50,10 @@ O núcleo é nativo **64×32**: cada pixel da tela é um pixel Minecraft — sem
   personagem/subestilo/efeito; rolar, setas e miniaturas só alcançam variantes
   compatíveis com o personagem + subestilo + efeito escolhidos. Não existe
   Livre/Misturar nem tema secundário vazando: criatividade varia **dentro** do
-  personagem. Variante de outro personagem (katana no Ninja, cajado sagrado
-  no Mago) é recusada. A receita exportada registra a origem de cada variante.
+  personagem. Variante de outro personagem (kabuto no Ninja, viseira no
+  Samurai) é recusada. **Só armadura vestível**: arma/item (katana, kunai,
+  machado, cajado) é item do jogo e nunca entra no modelo nem nas
+  bibliotecas — no máximo ícone separado na vitrine de itens. A receita exportada registra a origem de cada variante.
 - **Rolagem de verdade** — cada parte principal (capacete, **visor/olhos**,
   peitoral, braços, calça, botas, capa, núcleo, acessório) tem **pelo menos 6
   silhuetas nomeadas**. O visor sozinho tem faixa única, olhos separados, T,
@@ -184,7 +195,7 @@ O núcleo é nativo **64×32**: cada pixel da tela é um pixel Minecraft — sem
   fábrica clássica do centro. Presets próprios **Simbionte Parasita**,
   **Evangeline Meka** (preto/azul/ciano ASJ NET), **Titã**, **Recon** e
   **Paladino Tech**, controle
-  de espessura das placas e módulos ligáveis fora da silhueta vanilla:
+  de espessura das placas e biblioteca de dependências da classe (ícones só dela: sode/kusazuri no Samurai, viseira/antenas no Robô, capa de cada classe na sua biblioteca):
   ombreiras grandes em camadas, mochila/jetpack com tanques e bocais, núcleo
   de energia no peito, antenas/sensores, viseira reforçada, manoplas,
   joelheiras, saias laterais da cintura, botas reforçadas, aletas nas costas e,
@@ -417,12 +428,12 @@ contador de variedade na tela.
 - **Samurai** (referências do Sergio, redesenhadas sem copiar pixels):
   Ronin Carmesim, Shogun Dourado e Oni Vermelho — lamelas vermelhas/pretas
   em faixas, sode, kusazuri, kabuto com maedate/chifres, menpo/máscara oni,
-  cordões dourados e katana nas costas.
+  cordões dourados. Sem arma no modelo.
 - **Ninja**: Furtivo Petróleo, Sombra Roxa e Vulto Negro.
 - **Robô**: Combate Carmesim, Médico Branco e Glitch RGB (neon só nos focais).
 - **Bárbaro**: Guerreiro Barbudo, Fera Selvagem e Mercenário de Couro —
   peito nu/correias desenhados na layer clássica; volumétrico com
-  ombreira, correia e machado.
+  ombreira única e correias cruzadas. Sem arma no modelo.
 - **Sacerdote**: Ancião da Cruz, Estola Roxa e Manto Branco, com
   **auréola de anjo e asas de luz** em toggles independentes
   (geometria exportável no volumétrico/GeckoLib, desenho simulado
@@ -432,6 +443,10 @@ contador de variedade na tela.
   coerentes, prontos para refinamento se Sergio enviar referências deles.
   As 6 classes principais (Samurai, Ninja, Robô, Bárbaro, Sacerdote e
   Mago) já usam as 3 referências enviadas por ele: 18 arquétipos.
+
+Diretrizes do que vai em cada classe (faceMode aberto/máscara/sombrio/
+visor, proibições e como registrar variação nova):
+[`docs/DIRETRIZES-CLASSES.md`](docs/DIRETRIZES-CLASSES.md).
 
 Verificação profunda (`coverageMatrix`): matriz classe × arquétipo ×
 parte com variantes distintas por parte e diferença mínima de pixels

@@ -91,23 +91,46 @@
     simbionte: 'Simbionte / alma do Warden'
   });
 
+  const cacheHex = new Map();
   function hexToRgb(hex) {
-    const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
-    if (!m) throw new Error('Cor inválida: ' + hex);
-    const n = parseInt(m[1], 16);
-    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    const chave = String(hex || '').trim();
+    let rgb = cacheHex.get(chave);
+    if (!rgb) {
+      const m = /^#?([0-9a-f]{6})$/i.exec(chave);
+      if (!m) throw new Error('Cor inválida: ' + hex);
+      const n = parseInt(m[1], 16);
+      rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      if (cacheHex.size > 4096) cacheHex.clear();
+      cacheHex.set(chave, rgb);
+    }
+    return rgb;
   }
   function rgbToHex(r, g, b) {
     return '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
   }
+  const cacheCor = new Map();
   function shade(hex, amount) {
-    const [r, g, b] = hexToRgb(hex);
-    const f = v => amount >= 0 ? v + (255 - v) * amount : v * (1 + amount);
-    return rgbToHex(f(r), f(g), f(b));
+    const chave = 's' + hex + '|' + amount;
+    let cor = cacheCor.get(chave);
+    if (!cor) {
+      const [r, g, b] = hexToRgb(hex);
+      const f = v => amount >= 0 ? v + (255 - v) * amount : v * (1 + amount);
+      cor = rgbToHex(f(r), f(g), f(b));
+      if (cacheCor.size > 8192) cacheCor.clear();
+      cacheCor.set(chave, cor);
+    }
+    return cor;
   }
   function mix(a, b, t) {
-    const A = hexToRgb(a), B = hexToRgb(b);
-    return rgbToHex(A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t);
+    const chave = 'm' + a + '|' + b + '|' + t;
+    let cor = cacheCor.get(chave);
+    if (!cor) {
+      const A = hexToRgb(a), B = hexToRgb(b);
+      cor = rgbToHex(A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t);
+      if (cacheCor.size > 8192) cacheCor.clear();
+      cacheCor.set(chave, cor);
+    }
+    return cor;
   }
 
   function hashSeed(seed) {
