@@ -80,7 +80,8 @@
       secondary: opts.secondary || '#020a0e',
       accent: '#083f47', // acento apagado da base; o brilho vem do pulso
       style: 'simbionte',
-      seed
+      seed,
+      visual: Object.assign({ theme: 'magico' }, opts.visual || {})
     });
     const layer1 = base.layer1.slice();
     const layer2 = base.layer2.slice();
@@ -145,16 +146,13 @@
     }
 
     // Braços: veia descendo e garras de osso na mão.
-    for (let ly = 1; ly <= 10; ly++) mark(1, layer1, 'arm', 'front', ly % 3 === 0 ? 2 : 1, ly, 'vein');
+    for (let ly = 1; ly <= 10; ly += 2) mark(1, layer1, 'arm', 'front', 1, ly, 'vein');
     for (const lx of [0, 2]) bone(1, layer1, 'arm', 'front', lx, 11);
     mark(1, layer1, 'arm', 'front', 1, 11, 'vein');
     for (let ly = 2; ly <= 9; ly += 2) mark(1, layer1, 'arm', 'left', 1, ly, 'vein');
 
     // Calça (layer 2): veias e tiras rasgadas; botas (layer 1): garras.
-    for (let ly = 0; ly <= 8; ly++) {
-      mark(2, layer2, 'leg', 'front', ly % 3 === 0 ? 2 : 1, ly, 'vein');
-      if (ly % 2 === 0) dark(2, layer2, 'leg', 'front', 3, ly);
-    }
+    for (let ly = 0; ly <= 8; ly += 2) mark(2, layer2, 'leg', 'front', 1, ly, 'vein');
     for (let ly = 8; ly <= 11; ly++) mark(1, layer1, 'leg', 'front', 1, ly, 'vein');
     for (const lx of [0, 2]) bone(1, layer1, 'leg', 'front', lx, 11);
     mark(1, layer1, 'leg', 'front', 1, 11, 'vein');
@@ -334,7 +332,8 @@
       phase: effects.phase,
       pulseIntensity: effects.pulseIntensity,
       primary: design.colors.primary,
-      secondary: design.colors.secondary
+      secondary: design.colors.secondary,
+      visual: design.visual
     });
     return {
       design,

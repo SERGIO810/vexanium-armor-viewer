@@ -34,30 +34,38 @@ test('design avançado é determinístico por semente e muda com outra semente',
 
 test('espessura altera dimensões reais das placas e dos limites', () => {
   const fina = A.generateAdvancedArmor({ thickness: 0.5, modules: [] });
-  const grossa = A.generateAdvancedArmor({ thickness: 3, modules: [] });
+  const grossa = A.generateAdvancedArmor({ thickness: 2.5, modules: [] });
   const peitoFino = fina.cuboids.find(c => c.id === 'chest_shell');
   const peitoGrosso = grossa.cuboids.find(c => c.id === 'chest_shell');
   assert.ok(peitoGrosso.size[0] > peitoFino.size[0]);
   assert.ok(peitoGrosso.size[2] > peitoFino.size[2]);
   assert.ok(grossa.bounds.size[0] > fina.bounds.size[0]);
-  assert.equal(A.clampThickness(99), 3);
+  assert.equal(A.clampThickness(99), 2.5, 'teto de espessura calibrado');
   assert.equal(A.clampThickness(-2), 0.5);
 });
 
 test('módulos ligam e desligam cuboides fora do escopo vanilla', () => {
-  const sem = A.generateAdvancedArmor({ modules: [] });
-  const com = A.generateAdvancedArmor({ modules: Object.keys(A.MODULES) });
+  const sem = A.generateAdvancedArmor({ line: 'ciborgue', modules: [] });
+  const robo = ['pauldrons', 'jetpack', 'core', 'antennae', 'visor',
+    'gauntlets', 'kneePads', 'reinforcedBoots', 'backFins'];
+  const com = A.generateAdvancedArmor({ line: 'ciborgue', modules: robo });
   assert.equal(sem.cuboids.some(c => c.module), false);
-  for (const modulo of Object.keys(A.MODULES)) {
+  for (const modulo of robo) {
     assert.ok(com.cuboids.some(c => c.module === modulo), modulo);
   }
+  // Módulo de outra classe é rejeitado, não aplicado.
+  const estrangeiro = A.generateAdvancedArmor({
+    line: 'samurai', modules: ['visor', 'antennae', 'core', 'jetpack'] });
+  assert.deepEqual(estrangeiro.rejectedModules,
+    ['visor', 'antennae', 'core', 'jetpack']);
+  assert.equal(estrangeiro.cuboids.some(c => c.module), false);
   assert.ok(com.cuboids.length > sem.cuboids.length + 30);
   assert.ok(com.bounds.min[2] < -8, 'jetpack precisa sair para trás da silhueta');
   assert.ok(com.bounds.max[1] > 36, 'antenas precisam sair acima da cabeça');
 });
 
 test('UV de todos os cuboides fica dentro do atlas 256×256', () => {
-  const design = A.generateAdvancedArmor({ preset: 'titan', thickness: 3 });
+  const design = A.generateAdvancedArmor({ preset: 'titan', thickness: 2.5 });
   for (const cuboid of design.cuboids) {
     const fp = A.uvFootprint(cuboid.size);
     assert.ok(cuboid.uv[0] >= 0 && cuboid.uv[1] >= 0, cuboid.id);
